@@ -1,0 +1,11 @@
+COMO USAR (2 minutos)
+
+1. Crie uma pasta no desktop, por exemplo "pneustore".
+2. Coloque dentro dela SÓ o arquivo CLAUDE.md (o que veio junto deste texto).
+3. Abra o terminal nessa pasta e rode:   claude --chrome
+   (Precisa ter o Claude Code instalado, a extensão "Claude in Chrome" ativa e o Git logado no GitHub.)
+4. Digite:   continue
+5. Quando aparecer CAPTCHA ou "human check" no Chrome, resolva na aba e o Claude segue sozinho.
+
+O Claude vai baixar o projeto do GitHub, ler o site atual no seu Chrome, refazer a loja igual
+e testar. Ele NÃO publica nada e NÃO vira o domínio sem você aprovar.
