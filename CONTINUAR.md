@@ -11,15 +11,17 @@ Observação: o site atual **não é SAP Commerce**; é a plataforma **Verum Com
 - Nada foi publicado: sem Worker, sem domínio, sem deploy. Só o código no GitHub (`painelpagamentos/pneustore`, branch `main`).
 
 ## Estado em 28/11/2026
-### Pronto (vitrine nova, igual à atual) — AGUARDANDO APROVAÇÃO DO USUÁRIO
+### Pronto (vitrine nova, igual à atual) — VISUAL APROVADO PELO USUÁRIO em 28/11/2026
 - Referência do site atual capturada pelo Chrome do usuário em `pneustore-ref/`: HTML renderizado, CSS, fontes, estilos computados (`styles/*.json`), links, prints (`screens/`, desktop 1440 e celular 390) de home, listagem, produto, tela de serviços, checkout e carrinho (gaveta), menus abertos.
 - Vitrine refeita copiando cores (`#4e008e`, `#68dcfa`, `#320061`), fonte (Arial), logo, topo (faixa, testeira, busca, menu com submenus, CEP), banners, buscador (medida/veículo/placa + tipos), vitrines, marcas, categorias, serviços, newsletter, rodapé, listagem com filtros/ordenação/paginação, página de produto (galeria, Inmetro, preço Pix + parcelas, abas) e carrinho em gaveta lateral. Arquivos: `src/layout.mjs`, `src/pages.mjs`, `src/icons.mjs`, `public/css/site.css`, `public/js/site.js`.
 - Comparativos lado a lado (atual × nova): `pneustore-ref/compare/*.jpg` (gerados por `scripts/compare-shots.mjs`).
 - **URLs iguais às do site atual** (produto `/pneu-...-ID`, categoria `/pneus/pneus-de-carro/passeio`, marca `/marca/x`, `/promocoes`, `/todos`). Produtos sem estoque: o 404 redireciona para a categoria (`data/oos.json`).
-- Catálogo real extraído pelo Chrome: 11.670 produtos; **5.191 com estoque viraram páginas** (`data/products.json`, preço em centavos = preço no Pix do site atual; ficha técnica de 5.016). Fotos principais em `public/img/p/` (webp 500px + miniatura 256px; 156 produtos sem foto no servidor de origem usam `sem-foto.svg`). Banners/marcas/selos em `public/img/s/`.
+- Catálogo real extraído pelo Chrome: 11.670 produtos; **5.191 com estoque viraram páginas** (`data/products.json`, preço em centavos = preço no Pix do site atual; ficha técnica de 5.016). Fotos em `public/img/p/` (webp 500px, até 3 por produto, só uma versão de cada para caber no limite de arquivos; produtos sem foto no servidor de origem usam `sem-foto.svg`). Banners/marcas/selos em `public/img/s/`. Nenhuma imagem é carregada do servidor da plataforma antiga.
+- Páginas institucionais com o texto do site atual (`data/pages.json`, via `scripts/import-pages.mjs`): garantia, privacidade, informações técnicas, trocas, montagem, Protect, nossas lojas, serviços e FAQ com as 7 áreas (perguntas e respostas). Atenção: o texto do FAQ de pagamento fala de cartão/boleto como no site atual.
 - Checkout com a marca certa (roxo, logo, CPX Distribuidora S/A, CNPJ 10.158.356/0001-01).
 
 ### Testado (local, `wrangler dev` + gateway Pix simulado em 127.0.0.1:9101)
+- (2º teste, depois das páginas e fotos novas: 2 pneus = R$ 473,58, pago no painel.)
 - Produto → carrinho (4 pneus = R$ 947,16, mesmo total do site atual) → checkout com UTMs → Pix gerado → webhook pago → `/api/order` = paid → painel mostra pago com total e UTMs → rastreio por CPF ok. Valor enviado ao gateway: 94716 centavos.
 - Rotas 200: home, categorias, marca, promoções, todos, busca, produto, carrinho, checkout, obrigado, rastreio, `/_data/*`, `/assets/*`. Sem 404 em `/api`, `/_data`, `/assets` (só o favicon antigo, já corrigido).
 - Desktop 1440 e celular 390 comparados por print.
@@ -27,9 +29,9 @@ Observação: o site atual **não é SAP Commerce**; é a plataforma **Verum Com
 ### Não feito / diferenças conhecidas
 - **Avaliações (DriverReviews) e Perguntas e Respostas (GoBots)** da página de produto são widgets de terceiros: não estão na nova vitrine.
 - **Busca por veículo e por placa**: o site atual usa base externa; na nova aparece o aviso "ainda não disponível" (a busca por medida funciona).
-- Páginas institucionais (garantia, privacidade, FAQ, entrega, trocas, montagem, protect, serviços, nossas lojas) estão com texto provisório "em migração": falta copiar o texto do site atual.
 - "Entrar"/minha conta não existe (o link vai para o rastreio). Comparador de produtos é só o ícone.
-- Fotos extras da galeria (2ª a 6ª) ainda apontam para `static.verumcommerce.com.br` (baixar antes da virada: `pneustore-ref/assets-prod.json` tem a lista).
+- Galeria com no máximo 3 fotos por produto (o site atual chega a 6-10 em alguns). Mais fotos exigem o plano pago do Workers (100.000 arquivos) ou guardar imagens no R2.
+- `/nossas-lojas` e `/vitrine-servicos`: o texto foi copiado, mas o buscador de lojas e a contratação de serviço por CEP não existem; a página manda para o WhatsApp.
 - Newsletter manda para `/api/lead` com `stage:'newsletter'` (não conferido se o painel guarda esse tipo).
 - O site mostra "10x sem juros" (igual ao atual), mas o checkout é **só Pix**: decidir antes de publicar.
 
@@ -41,5 +43,5 @@ Observação: o site atual **não é SAP Commerce**; é a plataforma **Verum Com
 ## Próximos passos
 1. **Usuário aprovar o visual** pelos comparativos (ou pedir ajustes).
 2. Decisões: Pix ou cartão (e o texto "10x sem juros"); regra de frete (CEP/transportadora); instalação/agendamento (o site atual tem a tela "Que tal já sair com os pneus instalados?"); preço e estoque ao vivo (D1) ou só no build; gateways e chaves; Utmify; Resend e domínio de envio; DNS/MX/SPF/DKIM; exportação de pedidos antigos.
-3. Copiar textos das páginas institucionais; baixar fotos extras da galeria.
-4. Deploy só com aprovação: Worker ligado ao repositório, `NOINDEX=1` no endereço de teste, variáveis (`ADMIN_TOKEN`, chave do gateway, `UTMIFY_API_TOKEN`, `RESEND_API_KEY`, `PUBLIC_BASE_URL`). Atenção ao limite de arquivos do Workers (hoje `dist/` tem ~15.800 arquivos; plano grátis aceita 20.000). Nunca virar o domínio sem checkout testado e aprovação.
+3. Revisar textos que citam cartão/parcelamento se a decisão for só Pix.
+4. Deploy só com aprovação: Worker ligado ao repositório, `NOINDEX=1` no endereço de teste, variáveis (`ADMIN_TOKEN`, chave do gateway, `UTMIFY_API_TOKEN`, `RESEND_API_KEY`, `PUBLIC_BASE_URL`). Atenção ao limite de arquivos do Workers: hoje `dist/` tem ~18.900 arquivos (o build já tira as imagens sem uso); plano grátis aceita 20.000, ou seja, cabem só ~1.000 produtos novos. Com o plano pago (US$ 5/mês) o limite é 100.000. Nunca virar o domínio sem checkout testado e aprovação.

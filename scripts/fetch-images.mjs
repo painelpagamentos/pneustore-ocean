@@ -1,5 +1,5 @@
 // Converte as imagens baixadas do site atual (pneustore-ref/cdn e pneustore-ref/img) para public/img
-//  - produtos: public/img/p/<nome>.webp (500px) e miniatura <nome>-s.webp (256px)
+//  - produtos: public/img/p/<nome>.webp (500px, até 3 fotos por produto; uma versão só, para caber no limite de arquivos)
 //  - banners, marcas, selos e ícones: public/img/s/<caminho> (cópia)
 // Gera data/image-map.json { urlOriginal: caminhoLocal }. Uso: node scripts/fetch-images.mjs
 import fs from 'node:fs';
@@ -37,7 +37,7 @@ for (const f of walk(`${REF}/img/images`)) {
 const products = JSON.parse(fs.readFileSync('data/products.json', 'utf8'));
 const site = fs.existsSync('data/site.json') ? JSON.parse(fs.readFileSync('data/site.json', 'utf8')) : {};
 const want = new Map(); // url -> tipo
-for (const p of products) if (p.images[0]) want.set(p.images[0], 'p');
+for (const p of products) for (const u of p.images.slice(0, 3)) want.set(u, 'p'); // até 3 fotos por produto (limite de 20.000 arquivos do plano grátis da Cloudflare)
 const siteUrls = JSON.stringify(site).match(/https:\/\/static\.verumcommerce\.com\.br\/product\/[^"]+/g) || [];
 for (const u of siteUrls) want.set(u, 's');
 fs.mkdirSync('public/img/p', { recursive: true });
@@ -54,12 +54,11 @@ const work = async ([u, kind]) => {
     if (!fs.existsSync(out)) fs.copyFileSync(src, out);
     map[u] = '/' + web(path.relative('public', out));
   } else {
-    const big = `public/img/p/${name}.webp`, small = `public/img/p/${name}-s.webp`;
-    if (!fs.existsSync(big) || !fs.existsSync(small)) {
+    const big = `public/img/p/${name}.webp`;
+    if (!fs.existsSync(big)) {
       try {
         const img = sharp(src).flatten({ background: '#ffffff' });
         await img.clone().resize(500, 500, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 72 }).toFile(big);
-        await img.clone().resize(256, 256, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 70 }).toFile(small);
         conv++;
       } catch (e) { miss++; return; }
     }

@@ -14,8 +14,13 @@ export const slugify = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').t
 
 // Imagens: usa a cópia local (public/img) quando existe; senão, o endereço original
 const MAP = fs.existsSync('data/image-map.json') ? read('data/image-map.json') : {};
-export const img = u => (u ? MAP[u] || MAP[u.replace(/ /g, '%20')] || MAP[decodeURI(u)] || u : '');
-export const pimg = (p, small) => { const u = p.images && p.images[0]; const l = u && MAP[u]; if (l) return small ? l.replace(/\.webp$/, '-s.webp') : l; return u || '/img/site/sem-foto.svg'; };
+// (o Windows junta pastas que só mudam maiúsculas, como "Brands" e "brands": por isso a busca também ignora maiúsculas)
+const LMAP = {}; for (const k in MAP) LMAP[k.toLowerCase()] = MAP[k];
+const look = u => MAP[u] || LMAP[u.toLowerCase()];
+export const img = u => { if (!u) return ''; let d = u; try { d = decodeURI(u); } catch (e) { } return look(u) || look(u.replace(/ /g, '%20')) || look(d) || u; };
+export const pimg = p => { const u = p.images && p.images[0]; return (u && MAP[u]) || '/img/site/sem-foto.svg'; };
+// galeria: só as fotos já copiadas em public/img (nada carregado do servidor da plataforma antiga)
+export const gallery = p => { const g = p.images.slice(0, 3).map(u => MAP[u]).filter(Boolean); return g.length ? g : ['/img/site/sem-foto.svg']; };
 
 export function loadData() {
   const products = read('data/products.json');

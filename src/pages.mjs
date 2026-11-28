@@ -1,4 +1,4 @@
-import { SITE, esc, brl, img, pimg, slugify } from './lib.mjs';
+import { SITE, esc, brl, img, pimg, gallery, slugify } from './lib.mjs';
 import { head, header, footer, crumbs } from './layout.mjs';
 import { I } from './icons.mjs';
 const page = (D, meta, body) => head(meta) + header(D) + `<main id="main-content">${body}</main>` + footer() + '</body></html>';
@@ -70,7 +70,7 @@ ${FILTERS.map(f => `<div class="fbox" data-f="${f[0]}"><button type="button">${f
 
 // ----- Produto -----
 export const product = (D, p, related) => {
-  const imgs = [pimg(p), ...p.images.slice(1, 6)];
+  const imgs = gallery(p);
   const cents = brl(p.price).split(',');
   const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.title, sku: p.id, gtin13: p.ean || undefined, brand: { '@type': 'Brand', name: p.brand }, image: imgs.map(u => u.startsWith('http') ? u : SITE.url + u), aggregateRating: p.ratingCount ? { '@type': 'AggregateRating', ratingValue: p.rating, reviewCount: p.ratingCount } : undefined, offers: { '@type': 'Offer', url: SITE.url + purl(p), priceCurrency: 'BRL', price: (p.price / 100).toFixed(2), availability: 'https://schema.org/InStock' } };
   const cat = p.cat.map((n, k) => [n, '/' + p.cat.slice(0, k + 1).map(slugify).join('/')]);

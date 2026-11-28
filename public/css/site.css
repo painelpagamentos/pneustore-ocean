@@ -462,3 +462,10 @@ ul{list-style:none}
 @media (max-width:1024px){.simple{padding:12px}}
 .toast{position:fixed;left:50%;top:20px;transform:translateX(-50%);background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.12);border-radius:8px;padding:10px 16px;font-size:14px;z-index:3000;display:none}
 .toast.on{display:block}
+.simple .txt a{color:var(--p);text-decoration:underline}
+.simple .txt h2{font-size:18px;line-height:28px;margin:20px 0 8px;color:#000}
+.simple .txt h3{font-size:16px;line-height:24px;margin:16px 0 6px;color:#000}
+.simple .txt h4,.simple .txt h5{font-size:14px;margin:12px 0 4px;color:#000}
+.simple .txt ul,.simple .txt ol{margin:0 0 12px 20px}.simple .txt ul{list-style:disc}.simple .txt li{margin-bottom:4px}
+.simple .txt table{border-collapse:collapse;margin:12px 0}.simple .txt td,.simple .txt th{border:1px solid #f0f0f0;padding:6px 10px}
+.simple .txt img{margin:12px 0}

@@ -38,13 +38,11 @@ for (const p of D.products) {
   write(purl(p), product(D, p, rel));
 }
 
-// Páginas institucionais: o texto do site atual ainda não foi copiado (a fazer); ficam com o conteúdo de data/pages.json se existir
+// Páginas institucionais: texto copiado do site atual (data/pages.json, gerado por scripts/import-pages.mjs)
 const pages = fs.existsSync('data/pages.json') ? read('data/pages.json') : [];
-const INST = [['/politica-de-garantia', 'Política de garantia'], ['/politica-de-privacidade', 'Política de privacidade'], ['/faq', 'Perguntas frequentes'], ['/faq/entrega', 'Entrega'], ['/informacao-tecnica-pneus', 'Informações técnicas de pneus'], ['/politica-de-troca-e-devolucao', 'Trocas e devoluções'], ['/montagem-em-parceiros', 'Montagem em nossos parceiros'], ['/protect', 'Proteção para seus pneus'], ['/vitrine-servicos', 'Contratar serviço'], ['/nossas-lojas', 'Nossas lojas']];
-for (const [p, t] of INST) {
-  const pg = pages.find(x => '/' + x.slug === p || '/' + x.slug + '/' === p);
-  write(p, simple(D, t, p, pg ? pg.html : `<p>Conteúdo desta página em migração. Fale com a gente pelo <a href="${SITE.wa}" style="color:var(--p);text-decoration:underline">WhatsApp</a> ou pelo telefone (47) 3046-2551.</p>`));
-}
+for (const pg of pages) write('/' + pg.slug, simple(D, pg.title, '/' + pg.slug, pg.html));
+const INST = [['/politica-de-garantia', 'Política de garantia'], ['/politica-de-privacidade', 'Política de privacidade'], ['/faq', 'Perguntas frequentes'], ['/informacao-tecnica-pneus', 'Informações técnicas de pneus'], ['/politica-de-troca-e-devolucao', 'Trocas e devoluções'], ['/montagem-em-parceiros', 'Montagem em nossos parceiros'], ['/protect', 'Proteção para seus pneus'], ['/vitrine-servicos', 'Contratar serviço'], ['/nossas-lojas', 'Nossas lojas']];
+for (const [p, t] of INST) if (!pages.some(x => '/' + x.slug === p)) write(p, simple(D, t, p, `<p>Fale com a gente pelo <a href="${SITE.wa}" style="color:var(--p);text-decoration:underline">WhatsApp</a> ou pelo telefone (47) 3046-2551.</p>`));
 write('/marcas', simple(D, 'Marcas', '/marcas', `<ul style="columns:4;font-size:14px;line-height:28px">${D.brands.map(b => `<li><a href="/marca/${b.slug}" style="color:var(--p)">${esc(b.name)}</a> <small style="color:rgba(0,0,0,.45)">(${b.products.length})</small></li>`).join('')}</ul>`));
 write('/carrinho/', simple(D, 'Carrinho', '/carrinho/', '<div id="cart-root"><p>Carregando…</p></div>', true), false);
 write('/404.html', simple(D, 'Página não encontrada', '/404.html', '<p id="nf">Não encontramos esta página. <a href="/todos" style="color:var(--p)">Ver todos os produtos</a>.</p><script>(function(){var m=location.pathname.match(/-(\\w*\\d{6,})\\/?$/);if(!m)return;document.getElementById("nf").textContent="Procurando o produto…";fetch("/_data/oos.json").then(function(r){return r.json()}).then(function(o){location.replace(o[m[1]]||"/todos")}).catch(function(){location.replace("/todos")})})();</script>', true), false);
@@ -75,5 +73,12 @@ fs.writeFileSync(path.join(OUT, 'robots.txt'), process.env.NOINDEX === '1' ? 'Us
 const redFile = 'data/redirects.txt';
 fs.writeFileSync(path.join(OUT, '_redirects'), (fs.existsSync(redFile) ? fs.readFileSync(redFile, 'utf8').trim() + '\n' : '') + '/cart /carrinho/ 301\n/checkout/v2/* /checkout 302\n/conta/* /rastreio/ 302\n');
 fs.writeFileSync(path.join(OUT, '_headers'), ['/img/*', '/css/*', '/js/*'].map(r => r + '\n  Cache-Control: public, max-age=31536000, immutable').join('\n') + '\n/assets/*\n  Cache-Control: public, max-age=604800\n/_data/*\n  Cache-Control: public, max-age=300\n/products-index.json\n  Cache-Control: public, max-age=300\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n');
-const count = d => fs.readdirSync(d, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? count(path.join(d, e.name)) : 1), 0);
+// Tira do dist/ as imagens de site (img/s) que nenhuma página usa: o plano grátis do Workers aceita até 20.000 arquivos
+{
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
+  let txt = ''; for (const f of walk(OUT)) if (/\.(html|css|js|json)$/.test(f) && !f.includes(path.join(OUT, 'img'))) txt += fs.readFileSync(f, 'utf8');
+  let rm = 0; for (const f of walk(path.join(OUT, 'img', 's'))) { const web = '/' + path.relative(OUT, f).split(path.sep).join('/'); if (!txt.includes(web) && !txt.includes(encodeURI(web))) { fs.unlinkSync(f); rm++; } }
+  console.log('imagens de site sem uso retiradas do dist', rm);
+}
+const count = d =>fs.readdirSync(d, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? count(path.join(d, e.name)) : 1), 0);
 console.log('páginas', urls.length, 'categorias', D.categories.length, 'marcas', D.brands.length, 'produtos', D.products.length, 'arquivos em dist', count(OUT));
