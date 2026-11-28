@@ -23,7 +23,7 @@ function loadVariants(request, env) {
 
 // Link de recuperação: refaz o carrinho e os dados do cliente no navegador e abre o checkout
 function recoverPage(sid) {
-  const body = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Recuperando seu pedido…</title></head><body style="font-family:sans-serif;text-align:center;padding:40px;color:#0b4ea2">Recuperando seu pedido…<script>
+  const body = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Recuperando seu pedido…</title></head><body style="font-family:sans-serif;text-align:center;padding:40px;color:#4e008e">Recuperando seu pedido…<script>
 fetch('/api/recover/${sid}').then(function(r){return r.json()}).then(function(d){
   if(!d.ok){location.replace('/');return}
   try{

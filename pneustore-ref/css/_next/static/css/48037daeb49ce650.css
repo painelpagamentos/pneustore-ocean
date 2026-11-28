@@ -1,0 +1,1 @@
+#app-root:has(.checkout-page) #footer-items,#app-root:has(.checkout-page) #header-items{display:none!important}

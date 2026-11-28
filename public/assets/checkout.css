@@ -1,7 +1,7 @@
 /* Checkout Pneustore: 3 etapas, mobile first */
 :root {
   --ck-bg: #faf8f4; --ck-card: #fff; --ck-ink: #231f1d; --ck-mute: #6f6860; --ck-line: #e5dfd6;
-  --ck-brand: #0b4ea2; --ck-brand-d: #083a7a; --ck-green: #1f7a52; --ck-green-d: #17603f; --ck-gold: #b49a5a; --ck-err: #b42318;
+  --ck-brand: #4e008e; --ck-brand-d: #3e0075; --ck-green: #1f7a52; --ck-green-d: #17603f; --ck-gold: #b49a5a; --ck-err: #b42318;
   --ck-r: 2px;
 }
 * { box-sizing: border-box; }
@@ -15,7 +15,7 @@ a { color: var(--ck-brand); }
 /* topo */
 .ck-top { background: #fff; border-bottom: 1px solid var(--ck-line); }
 .ck-top__in { display: flex; align-items: center; justify-content: space-between; min-height: 72px; }
-.ck-logo img { height: 52px; width: auto; }
+.ck-logo img { height: 25px; width: auto; }
 .ck-secure { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--ck-green-d); font-weight: 700; font-size: .95rem; }
 .ck-secure svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -230,7 +230,7 @@ a { color: var(--ck-brand); }
 
 .ck-qty { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin: 0 0 14px; padding: 12px 14px; border: 1px solid #e3d6a8; background: #fff8e1; border-radius:2px; font-size: .92rem; line-height: 1.4; }
 .ck-qty p { margin: 0; }
-.ck-qty a { white-space: nowrap; font-weight: 700; color: var(--ck-brand, #0b4ea2); text-decoration: underline; }
+.ck-qty a { white-space: nowrap; font-weight: 700; color: var(--ck-brand, #4e008e); text-decoration: underline; }
 .ck-btn--wa { margin-top: 10px; margin-bottom: 14px; background: #25d366; color: #fff !important; text-decoration: none; }
 .ck-btn--wa:hover { background: #1ebe5a; }
 
@@ -241,14 +241,14 @@ a { color: var(--ck-brand); }
 
 /* Upsell: kit para espumante a R$ 59,90 para quem leva o kit Sphere */
 .ck-bump { margin: 0 0 14px; padding: 12px; border: 2px dashed #c9a23a; background: #fffaf0; border-radius:2px; }
-.ck-bump__tag { display: inline-block; margin: 0 0 8px; padding: 3px 9px; border-radius: 2px; background: #0b4ea2; color: #fff; font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.ck-bump__tag { display: inline-block; margin: 0 0 8px; padding: 3px 9px; border-radius: 2px; background: #4e008e; color: #fff; font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
 .ck-bump__row { display: flex; gap: 12px; align-items: flex-start; }
 .ck-bump__row img { width: 84px; height: 84px; object-fit: cover; border-radius:2px; flex: none; background: #eee; }
 .ck-bump__body { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: .92rem; line-height: 1.25; }
 .ck-bump__price s { color: #8a7a7e; font-size: .85rem; }
-.ck-bump__price strong { color: #0b4ea2; font-size: 1.1rem; }
+.ck-bump__price strong { color: #4e008e; font-size: 1.1rem; }
 .ck-bump__cores { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
 .ck-bump__cor { padding: 5px 10px; border: 1.5px solid #d8cfa8; border-radius: 2px; background: #fff; color: #3a2a2e; font-size: .8rem; cursor: pointer; }
-.ck-bump__cor.is-on { border-color: #0b4ea2; background: #0b4ea2; color: #fff; font-weight: 700; }
+.ck-bump__cor.is-on { border-color: #4e008e; background: #4e008e; color: #fff; font-weight: 700; }
 .ck-bump__add { width: 100%; margin-top: 10px; padding: 12px; border: 0; border-radius:2px; background: #1a7f37; color: #fff; font-weight: 800; font-size: .95rem; cursor: pointer; }
 .ck-bump__add:active { transform: scale(.99); }

@@ -273,7 +273,7 @@ export async function sendTestMail(env, to, type = 'pix') {
   if (!validEmail(to)) return { error: 'E-mail de destino inválido.' };
   const fake = { sid: 'a'.repeat(32), customer: { name: 'Cliente Teste', email: to }, orderHash: 'TESTE', pixCode: '00020126580014br.gov.bcb.pix0136exemplo-de-codigo-pix-copia-e-cola5204000053039865406109.905802BR5913Pneustore6007SaoPaulo62070503***6304ABCD',
     pixExpiresAt: new Date(Date.now() + 3600e3).toISOString(), total: 10990, shipping: { price: 0 }, address: { street: 'Rua das Flores', number: '10', neighborhood: 'Centro', city: 'São Paulo', state: 'SP' },
-    items: [{ name: 'Jogo de lençol Morada', image: '/img/site/logo.png', quantity: 1, price: 10990 }] };
+    items: [{ name: 'Pneu Itaro Aro 15 IT203 195/55R15 85V', image: '/img/site/logo.png', quantity: 1, price: 10990 }] };
   try {
     const m = await build(env, type, fake, { code: 'AA123456789BR', carrier: 'correios' });
     m.subject = '[TESTE] ' + m.subject; m.tags = [{ name: 'tipo', value: 'teste' }];

@@ -1,47 +1,79 @@
 // Gera o site estático em dist/ a partir de data/*.json e public/
 import fs from 'node:fs'; import path from 'node:path';
-import { SITE, loadData, read, imgOf, pixPrice } from '../src/lib.mjs';
-import { home, listing, catalog, product, simple } from '../src/pages.mjs';
-import { UTMIFY } from '../src/layout.mjs';
+import { SITE, loadData, read, img, pimg, slugify, esc } from '../src/lib.mjs';
+import { home, listing, product, simple, purl } from '../src/pages.mjs';
+import { UTMIFY, V } from '../src/layout.mjs';
 const D = loadData();
-const OUT = 'dist'; fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
+const OUT = 'dist'; fs.rmSync(OUT, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); fs.mkdirSync(OUT, { recursive: true });
 fs.cpSync('public', OUT, { recursive: true });
 const urls = [];
-const write = (p, html, sitemap = true) => { const f = path.join(OUT, p.endsWith('/') ? p + 'index.html' : p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); if (sitemap) urls.push(p); };
+// "/a/b" vira dist/a/b.html (servido em /a/b, sem barra no fim, igual ao site atual); "/x/" vira dist/x/index.html
+const write = (p, html, sitemap = true) => { const f = path.join(OUT, p === '/' ? 'index.html' : p.endsWith('/') ? p + 'index.html' : p.endsWith('.html') ? p : p + '.html'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); if (sitemap) urls.push(p); };
+const byId = new Map(D.products.map(p => [p.id, p]));
+const title = s => s.replace(/\b\w/g, c => c.toUpperCase());
 
-write('/', home(D));
-write('/pneus/', catalog(D));
-D.medidas.forEach(m => write(`/pneus/${m.slug}/`, listing(`Pneus ${m.name}`, `/pneus/${m.slug}/`, m.products, [['Início', '/'], ['Pneus', '/pneus/'], [m.name, `/pneus/${m.slug}/`]], `Pneus medida ${m.name}: compare marcas e preços.`)));
-D.marcas.forEach(m => write(`/marca/${m.slug}/`, listing(`Pneus ${m.name}`, `/marca/${m.slug}/`, m.products, [['Início', '/'], ['Pneus', '/pneus/'], [m.name, `/marca/${m.slug}/`]])));
-D.products.forEach(p => write(`/produto/${p.slug}/`, product(D, p)));
-for (const pg of read('data/pages.json')) write(`/${pg.slug}/`, simple(pg.title, `/${pg.slug}/`, pg.html));
-write('/carrinho/', simple('Carrinho', '/carrinho/', '<div id="cart-root" class="cart"><p>Carregando…</p></div>', true), false);
-write('/busca/', simple('Buscar', '/busca/', '<p class="count" id="s-count"></p><div class="grid" id="s-grid"></div>', true), false);
-write('/404.html', simple('Página não encontrada', '/404.html', '<p>Não encontramos esta página. <a href="/pneus/">Ver todos os pneus</a>.</p>', true), false);
+// Home: mesmos produtos da vitrine "Aproveite nossos descontos especiais" do site atual (quando ainda têm estoque)
+let featured = (fs.existsSync('data/featured.json') ? read('data/featured.json') : []).map(id => byId.get(id)).filter(Boolean);
+if (featured.length < 8) featured = featured.concat(D.products.filter(p => !featured.includes(p)).slice(0, 12 - featured.length));
+write('/', home(D, featured.slice(0, 16)));
+
+// Categorias (mesmos caminhos do site atual)
+for (const c of D.categories) {
+  const items = D.byCat[c.path] || [];
+  const segs = c.path.split('/').filter(Boolean);
+  const trail = [['Todas as Categorias', '/todos'], ...segs.map((s, k) => [s, '/' + segs.slice(0, k + 1).join('/')])];
+  const name = c.depth === 0 ? c.name : title(c.name);
+  write(c.path, listing(D, { title: c.depth === 0 ? name : `${name}`, path: c.path, items, trail, scope: { cat: c.path } }));
+}
+write('/todos', listing(D, { title: 'Todos os produtos', path: '/todos', items: D.products, trail: [['Todas as Categorias', '/todos']], scope: {} }));
+const promo = D.products.filter(p => p.regular > p.price).sort((a, b) => (b.regular - b.price) / b.regular - (a.regular - a.price) / a.regular);
+write('/promocoes', listing(D, { title: 'Promoções', path: '/promocoes', items: promo, trail: [['Todas as Categorias', '/todos'], ['promocoes']], scope: { promo: 1 } }));
+for (const b of D.brands) write(`/marca/${b.slug}`, listing(D, { title: `Pneus ${b.name}`, path: `/marca/${b.slug}`, items: b.products, trail: [['Todas as Categorias', '/todos'], ['marca'], [b.slug]], scope: { brand: b.name } }));
+write('/busca/', listing(D, { title: 'Resultado da busca', path: '/busca/', items: [], trail: [['Todas as Categorias', '/todos'], ['busca']], scope: { search: 1 } }), false);
+
+// Produtos (URL igual à do site atual: /pneu-marca-...-ID)
+for (const p of D.products) {
+  const same = D.products.filter(x => x.id !== p.id && x.width && x.width === p.width && x.profile === p.profile && x.rim === p.rim);
+  const rel = (same.length >= 4 ? same : same.concat(D.products.filter(x => x.id !== p.id && x.catPath === p.catPath && !same.includes(x)))).slice(0, 8);
+  write(purl(p), product(D, p, rel));
+}
+
+// Páginas institucionais: o texto do site atual ainda não foi copiado (a fazer); ficam com o conteúdo de data/pages.json se existir
+const pages = fs.existsSync('data/pages.json') ? read('data/pages.json') : [];
+const INST = [['/politica-de-garantia', 'Política de garantia'], ['/politica-de-privacidade', 'Política de privacidade'], ['/faq', 'Perguntas frequentes'], ['/faq/entrega', 'Entrega'], ['/informacao-tecnica-pneus', 'Informações técnicas de pneus'], ['/politica-de-troca-e-devolucao', 'Trocas e devoluções'], ['/montagem-em-parceiros', 'Montagem em nossos parceiros'], ['/protect', 'Proteção para seus pneus'], ['/vitrine-servicos', 'Contratar serviço'], ['/nossas-lojas', 'Nossas lojas']];
+for (const [p, t] of INST) {
+  const pg = pages.find(x => '/' + x.slug === p || '/' + x.slug + '/' === p);
+  write(p, simple(D, t, p, pg ? pg.html : `<p>Conteúdo desta página em migração. Fale com a gente pelo <a href="${SITE.wa}" style="color:var(--p);text-decoration:underline">WhatsApp</a> ou pelo telefone (47) 3046-2551.</p>`));
+}
+write('/marcas', simple(D, 'Marcas', '/marcas', `<ul style="columns:4;font-size:14px;line-height:28px">${D.brands.map(b => `<li><a href="/marca/${b.slug}" style="color:var(--p)">${esc(b.name)}</a> <small style="color:rgba(0,0,0,.45)">(${b.products.length})</small></li>`).join('')}</ul>`));
+write('/carrinho/', simple(D, 'Carrinho', '/carrinho/', '<div id="cart-root"><p>Carregando…</p></div>', true), false);
+write('/404.html', simple(D, 'Página não encontrada', '/404.html', '<p id="nf">Não encontramos esta página. <a href="/todos" style="color:var(--p)">Ver todos os produtos</a>.</p><script>(function(){var m=location.pathname.match(/-(\\w*\\d{6,})\\/?$/);if(!m)return;document.getElementById("nf").textContent="Procurando o produto…";fetch("/_data/oos.json").then(function(r){return r.json()}).then(function(o){location.replace(o[m[1]]||"/todos")}).catch(function(){location.replace("/todos")})})();</script>', true), false);
 const rt = '<link rel="stylesheet" href="/assets/rastreio.css?v=3"><div id="rastreio-app"></div><script src="/assets/rastreio.js?v=5" defer></script>';
-write('/rastreio/', simple('Rastrear pedido', '/rastreio/', rt, true), false);
+write('/rastreio/', simple(D, 'Meus pedidos', '/rastreio/', rt, true), false);
 
-// ---------- Checkout (mesmo da Casa Estrelada): catálogo para o servidor, checkout e obrigado ----------
+// ---------- Checkout (mesmo da Casa Estrelada) ----------
 // Contrato: dist/_data/variants.json { id: { id, productId, handle, productTitle, variantTitle, price(centavos), compare, image, available, sku } }
-// O servidor SEMPRE recalcula o preço por aqui (nunca confia no navegador). Cada pneu é um item sem variação (id = id do produto).
+// O servidor SEMPRE recalcula o preço por aqui. Cada pneu é um item sem variação (id = id do produto). Preço = preço no Pix do site atual.
 const variants = {};
-D.products.forEach(p => {
-  variants[p.id] = { id: p.id, productId: p.id, handle: p.slug, productTitle: p.title, variantTitle: '', price: pixPrice(p.price), compare: p.regular > p.price ? p.regular : 0, image: imgOf(p), available: p.inStock, sku: p.sku || '' };
-});
+for (const p of D.products) variants[p.id] = { id: p.id, productId: p.id, handle: p.slug, productTitle: p.title, variantTitle: '', price: p.price, compare: p.regular > p.price ? p.regular : 0, image: pimg(p, true), available: true, sku: p.id };
 fs.mkdirSync(path.join(OUT, '_data'), { recursive: true });
 fs.writeFileSync(path.join(OUT, '_data', 'variants.json'), JSON.stringify(variants));
 fs.writeFileSync(path.join(OUT, '_data', 'reviews.json'), '{}');
-const INJECT = UTMIFY + '<script src="/js/tracking.js?v=1"></script><script src="/assets/wa.js?v=1"></script><script src="/assets/rec/loader.js?v=5" defer></script>';
+// produtos sem estoque (sem página): o 404 manda para a categoria deles
+fs.copyFileSync('data/oos.json', path.join(OUT, '_data', 'oos.json'));
+const INJECT = UTMIFY + `<script src="/js/tracking.js?v=${V}"></script><script src="/assets/wa.js?v=1"></script><script src="/assets/rec/loader.js?v=5" defer></script>`;
 const fromTpl = f => fs.readFileSync(f, 'utf8').replace(/<head([^>]*)>/i, m => m + INJECT);
 fs.writeFileSync(path.join(OUT, 'checkout.html'), fromTpl('src/checkout-page.html'));
 fs.writeFileSync(path.join(OUT, 'obrigado.html'), fromTpl('src/obrigado-page.html'));
 
-// busca e filtros no navegador
-fs.writeFileSync(path.join(OUT, 'products-index.json'), JSON.stringify(D.products.map(p => ({ i: p.id, s: p.slug, b: p.brand, m: p.model, w: p.width, pf: p.profile, r: p.rim, li: p.load || '', sp: p.speed || '', t: p.type || '', p: pixPrice(p.price), rg: p.regular > p.price ? p.regular : 0, im: imgOf(p), st: p.inStock ? 1 : 0, ti: p.title, md: p.medida }))));
+// Índice para busca, filtros e paginação no navegador
+const sp = (p, ...c) => { const s = p.specs.find(x => c.includes(x.c)); return s ? String(s.v) : ''; };
+const IDX = D.products.map((p, k) => ({ i: p.id, s: p.slug, t: p.title, b: p.brand, bi: p.brandImg ? img(p.brandImg) : '', c: p.catPath, p: p.price, r: p.regular, n: p.inst.n, v: p.inst.value, rt: p.rating, rc: p.ratingCount, im: pimg(p, true), se: p.seal ? img(p.seal) : '', e: p.inmetro ? p.inmetro.energyEfficiency || '' : '', w: p.inmetro ? p.inmetro.waterAdhesion || '' : '', nz: p.inmetro ? p.inmetro.externalNoise || '' : '', wd: p.width, pf: p.profile, rm: p.rim, ld: (p.load || '').split(' ')[0], vl: (p.speed || '').split(' ')[0], tr: sp(p, 'Tipo de Terreno'), rf: sp(p, 'RFT - Run Flat'), fs: p.freeShip ? 1 : 0, k }));
+fs.writeFileSync(path.join(OUT, 'products-index.json'), JSON.stringify(IDX));
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE.url}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
-fs.writeFileSync(path.join(OUT, 'robots.txt'), process.env.NOINDEX === '1' ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\nDisallow: /carrinho/\nDisallow: /checkout/\nDisallow: /busca/\nSitemap: ${SITE.url}/sitemap.xml\n`);
-// Redirecionamentos das URLs antigas (SAP Commerce): preencher depois de ver o mapa de URLs do site atual
+fs.writeFileSync(path.join(OUT, 'robots.txt'), process.env.NOINDEX === '1' ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\nDisallow: /carrinho/\nDisallow: /checkout\nDisallow: /busca/\nSitemap: ${SITE.url}/sitemap.xml\n`);
 const redFile = 'data/redirects.txt';
-fs.writeFileSync(path.join(OUT, '_redirects'), (fs.existsSync(redFile) ? fs.readFileSync(redFile, 'utf8').trim() + '\n' : '') + '/cart /carrinho/ 301\n/checkout/* /checkout 302\n');
+fs.writeFileSync(path.join(OUT, '_redirects'), (fs.existsSync(redFile) ? fs.readFileSync(redFile, 'utf8').trim() + '\n' : '') + '/cart /carrinho/ 301\n/checkout/v2/* /checkout 302\n/conta/* /rastreio/ 302\n');
 fs.writeFileSync(path.join(OUT, '_headers'), ['/img/*', '/css/*', '/js/*'].map(r => r + '\n  Cache-Control: public, max-age=31536000, immutable').join('\n') + '\n/assets/*\n  Cache-Control: public, max-age=604800\n/_data/*\n  Cache-Control: public, max-age=300\n/products-index.json\n  Cache-Control: public, max-age=300\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n');
-console.log('páginas', urls.length, 'medidas', D.medidas.length, 'marcas', D.marcas.length, 'produtos', D.products.length);
+const count = d => fs.readdirSync(d, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? count(path.join(d, e.name)) : 1), 0);
+console.log('páginas', urls.length, 'categorias', D.categories.length, 'marcas', D.brands.length, 'produtos', D.products.length, 'arquivos em dist', count(OUT));

@@ -1,32 +1,33 @@
 import fs from 'node:fs';
-// DADOS DA LOJA: confira e ajuste antes da virada (razão social, CNPJ, endereço, WhatsApp, Instagram).
+// DADOS DA LOJA (iguais aos do site atual; confira antes da virada)
 export const SITE = {
   name: 'Pneustore', url: process.env.SITE_URL || 'https://www.pneustore.com.br',
-  wa: 'https://wa.me/5500000000000?text=Olá+Pneustore', ig: 'https://www.instagram.com/',
-  hours: 'seg. a sex. 8h às 18h', company: '[RAZÃO SOCIAL]', cnpj: '[CNPJ]', addr: '[ENDEREÇO DA LOJA]'
+  wa: 'https://wa.me/5516997648401', waText: 'Whatsapp (16) 99764-8401', tel: 'Televendas (47) 3046-2551',
+  fb: 'https://www.facebook.com/PneuStore/', ig: 'https://www.instagram.com/pneustore/', yt: 'https://www.youtube.com/channel/UCy0OhkL_min2OoFiEykb-PA',
+  company: 'CPX Distribuidora S/A', cnpj: '10.158.356/0001-01',
+  addr: 'Rodovia SC 486 - Antonio Heil, 800 - Bairro Itaipava - CEP 88316001 - Itajaí/SC'
 };
 export const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const brl = c => 'R$ ' + (c / 100).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 export const read = f => JSON.parse(fs.readFileSync(f, 'utf8'));
 export const slugify = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-// Parcelas (só informativo no site; o checkout é Pix): ajuste se decidirem por cartão.
-export const PIX_OFF = Number(process.env.PIX_OFF || 0); // % de desconto no Pix (0 = sem desconto)
-export const pixPrice = c => (PIX_OFF ? Math.round(c * (100 - PIX_OFF) / 100) : c);
-export const medida = p => `${p.width}/${p.profile} R${p.rim}`;
-export const medidaSlug = p => `${p.width}-${p.profile}-r${p.rim}`;
-export const imgOf = p => p.image || '/img/site/pneu.svg';
+
+// Imagens: usa a cópia local (public/img) quando existe; senão, o endereço original
+const MAP = fs.existsSync('data/image-map.json') ? read('data/image-map.json') : {};
+export const img = u => (u ? MAP[u] || MAP[u.replace(/ /g, '%20')] || MAP[decodeURI(u)] || u : '');
+export const pimg = (p, small) => { const u = p.images && p.images[0]; const l = u && MAP[u]; if (l) return small ? l.replace(/\.webp$/, '-s.webp') : l; return u || '/img/site/sem-foto.svg'; };
 
 export function loadData() {
-  const products = read('data/products.json').filter(p => p.active !== false);
-  products.forEach(p => {
-    p.id = String(p.id); p.slug = p.slug || slugify(`${p.brand} ${p.model} ${medida(p)} ${p.load || ''}${p.speed || ''}`);
-    p.medida = medida(p); p.mslug = medidaSlug(p); p.bslug = slugify(p.brand);
-    p.title = `Pneu ${p.brand} ${p.model} ${p.width}/${p.profile} R${p.rim}${p.load ? ' ' + p.load + (p.speed || '') : ''}`;
-    p.inStock = (p.stock == null ? 1 : p.stock) > 0;
-  });
-  const group = key => { const m = new Map(); products.forEach(p => { const k = p[key]; if (!m.has(k)) m.set(k, []); m.get(k).push(p); }); return m; };
-  const medidas = [...group('mslug')].map(([slug, ps]) => ({ slug, name: ps[0].medida, products: ps })).sort((a, b) => b.products.length - a.products.length);
-  const marcas = [...group('bslug')].map(([slug, ps]) => ({ slug, name: ps[0].brand, products: ps })).sort((a, b) => a.name.localeCompare(b.name));
-  const tipos = [...group('type')].map(([slug, ps]) => ({ slug: slugify(slug || 'outros'), name: slug || 'Outros', products: ps }));
-  return { products, medidas, marcas, tipos };
+  const products = read('data/products.json');
+  const categories = read('data/categories.json');
+  const site = fs.existsSync('data/site.json') ? read('data/site.json') : {};
+  const byCat = {};
+  for (const p of products) {
+    let acc = '';
+    for (const n of p.cat) { acc += '/' + slugify(n); (byCat[acc] = byCat[acc] || []).push(p); }
+    p.bslug = slugify(p.brand);
+  }
+  const brands = {};
+  for (const p of products) (brands[p.bslug] = brands[p.bslug] || { slug: p.bslug, name: p.brand, products: [] }).products.push(p);
+  return { products, categories, site, byCat, brands: Object.values(brands).sort((a, b) => a.name.localeCompare(b.name)) };
 }

@@ -1,5 +1,5 @@
 /* Rastreio do pedido (login por CPF). Cores: --rt-accent, --rt-accent-2, --rt-ink, --rt-bg, --rt-line */
-.rt{--rt-accent:#0b4ea2;--rt-accent-2:#c6a35c;--rt-ink:#262626;--rt-bg:#faf7f2;--rt-line:#e6dfd3;--rt-ok:#1f7a4d;max-width:760px;margin:0 auto;padding:28px 16px 56px;color:var(--rt-ink);line-height:1.55;font-family:inherit}
+.rt{--rt-accent:#4e008e;--rt-accent-2:#c6a35c;--rt-ink:#262626;--rt-bg:#faf7f2;--rt-line:#e6dfd3;--rt-ok:#1f7a4d;max-width:760px;margin:0 auto;padding:28px 16px 56px;color:var(--rt-ink);line-height:1.55;font-family:inherit}
 .rt *{box-sizing:border-box}
 .rt-hero{text-align:center;margin-bottom:20px}
 .rt-hero h1{margin:0 0 8px;font-size:clamp(24px,4.2vw,34px);line-height:1.2;color:var(--rt-accent)}
@@ -53,7 +53,7 @@
 .rt-rcpt h2{font-size:17px;margin:0 0 4px}.rt-rcpt p{margin:0 0 12px;color:#555;font-size:14px}
 .rt-file{display:block;border:1.5px dashed #c9b88c;border-radius:10px;padding:14px;text-align:center;cursor:pointer;margin-bottom:12px;background:#fffdf8;font-size:14px;word-break:break-all}
 .rt-file input{position:absolute;opacity:0;width:1px;height:1px}
-.rt-file:focus-within{outline:2px solid #0b4ea2}
+.rt-file:focus-within{outline:2px solid #4e008e}
 .rt-rcpt .rt-btn{width:100%}
 .rt-msg{margin:12px 0 0;font-size:14px;font-weight:600}.rt-msg.is-ok{color:#1d7a3a}.rt-msg.is-err{color:#b3261e}
 

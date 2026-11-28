@@ -3,3 +3,8 @@ dist/
 .wrangler/
 _crawl/
 data/*_raw.json
+# referência bruta do site atual (grande, fica só no computador; os dados já estão em data/ e public/img)
+pneustore-ref/cdn/
+pneustore-ref/catalog/
+pneustore-ref/cdn-fail-*.json
+pneustore-ref/assets-prod.json

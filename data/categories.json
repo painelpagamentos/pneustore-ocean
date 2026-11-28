@@ -1,0 +1,224 @@
+[
+ {
+  "path": "/acessorios",
+  "name": "Acessorios",
+  "depth": 0,
+  "count": 145
+ },
+ {
+  "path": "/acessorios/acessorios-para-bicicleta",
+  "name": "Acessorios para bicicleta",
+  "depth": 1,
+  "count": 1
+ },
+ {
+  "path": "/acessorios/acessorios-para-bicicleta/camaras-de-ar",
+  "name": "Camaras de Ar",
+  "depth": 2,
+  "count": 1
+ },
+ {
+  "path": "/acessorios/acessorios-para-caminhao-e-onibus",
+  "name": "Acessorios para caminhao e onibus",
+  "depth": 1,
+  "count": 107
+ },
+ {
+  "path": "/acessorios/acessorios-para-caminhao-e-onibus/camaras-de-ar",
+  "name": "Camaras de ar",
+  "depth": 2,
+  "count": 72
+ },
+ {
+  "path": "/acessorios/acessorios-para-caminhao-e-onibus/protetor-de-aro",
+  "name": "Protetor de aro",
+  "depth": 2,
+  "count": 35
+ },
+ {
+  "path": "/acessorios/acessorios-para-moto",
+  "name": "Acessorios para moto",
+  "depth": 1,
+  "count": 27
+ },
+ {
+  "path": "/acessorios/acessorios-para-moto/camaras-de-ar",
+  "name": "Camaras de ar",
+  "depth": 2,
+  "count": 27
+ },
+ {
+  "path": "/acessorios/acessorios-para-otr",
+  "name": "Acessorios para OTR",
+  "depth": 1,
+  "count": 10
+ },
+ {
+  "path": "/acessorios/acessorios-para-otr/sapatas",
+  "name": "Sapatas",
+  "depth": 2,
+  "count": 10
+ },
+ {
+  "path": "/pneus",
+  "name": "Pneus",
+  "depth": 0,
+  "count": 5000
+ },
+ {
+  "path": "/pneus/pneus-agricolas",
+  "name": "Pneus agricolas",
+  "depth": 1,
+  "count": 346
+ },
+ {
+  "path": "/pneus/pneus-de-bicicleta",
+  "name": "Pneus de bicicleta",
+  "depth": 1,
+  "count": 30
+ },
+ {
+  "path": "/pneus/pneus-de-caminhao-e-onibus",
+  "name": "Pneus de caminhao e onibus",
+  "depth": 1,
+  "count": 213
+ },
+ {
+  "path": "/pneus/pneus-de-caminhao-e-onibus/misto",
+  "name": "Misto",
+  "depth": 2,
+  "count": 82
+ },
+ {
+  "path": "/pneus/pneus-de-caminhao-e-onibus/regional",
+  "name": "Regional",
+  "depth": 2,
+  "count": 32
+ },
+ {
+  "path": "/pneus/pneus-de-caminhao-e-onibus/rodoviario",
+  "name": "Rodoviario",
+  "depth": 2,
+  "count": 92
+ },
+ {
+  "path": "/pneus/pneus-de-caminhao-e-onibus/urbano",
+  "name": "Urbano",
+  "depth": 2,
+  "count": 7
+ },
+ {
+  "path": "/pneus/pneus-de-carro",
+  "name": "Pneus de carro",
+  "depth": 1,
+  "count": 3413
+ },
+ {
+  "path": "/pneus/pneus-de-carro/alta-performance",
+  "name": "Alta Performance",
+  "depth": 2,
+  "count": 337
+ },
+ {
+  "path": "/pneus/pneus-de-carro/passeio",
+  "name": "Passeio",
+  "depth": 2,
+  "count": 1528
+ },
+ {
+  "path": "/pneus/pneus-de-carro/suv-caminhonete",
+  "name": "Suv Caminhonete",
+  "depth": 2,
+  "count": 1359
+ },
+ {
+  "path": "/pneus/pneus-de-carro/vans-e-utilitarios",
+  "name": "Vans E Utilitarios",
+  "depth": 2,
+  "count": 189
+ },
+ {
+  "path": "/pneus/pneus-de-moto",
+  "name": "Pneus de moto",
+  "depth": 1,
+  "count": 683
+ },
+ {
+  "path": "/pneus/pneus-de-moto/big-trail",
+  "name": "Big Trail",
+  "depth": 2,
+  "count": 64
+ },
+ {
+  "path": "/pneus/pneus-de-moto/custom",
+  "name": "Custom",
+  "depth": 2,
+  "count": 94
+ },
+ {
+  "path": "/pneus/pneus-de-moto/fora-de-estrada",
+  "name": "Fora De Estrada",
+  "depth": 2,
+  "count": 74
+ },
+ {
+  "path": "/pneus/pneus-de-moto/racing-sport-touring",
+  "name": "Racing Sport Touring",
+  "depth": 2,
+  "count": 127
+ },
+ {
+  "path": "/pneus/pneus-de-moto/scooter",
+  "name": "Scooter",
+  "depth": 2,
+  "count": 72
+ },
+ {
+  "path": "/pneus/pneus-de-moto/trail",
+  "name": "Trail",
+  "depth": 2,
+  "count": 69
+ },
+ {
+  "path": "/pneus/pneus-de-moto/urbano",
+  "name": "Urbano",
+  "depth": 2,
+  "count": 183
+ },
+ {
+  "path": "/pneus/pneus-de-otr",
+  "name": "Pneus de otr",
+  "depth": 1,
+  "count": 288
+ },
+ {
+  "path": "/pneus/pneus-de-quadriciclo",
+  "name": "Pneus de quadriciclo",
+  "depth": 1,
+  "count": 27
+ },
+ {
+  "path": "/rodas",
+  "name": "Rodas",
+  "depth": 0,
+  "count": 46
+ },
+ {
+  "path": "/rodas/rodas-de-caminhao",
+  "name": "Rodas de caminhao",
+  "depth": 1,
+  "count": 46
+ },
+ {
+  "path": "/rodas/rodas-de-caminhao/aco",
+  "name": "Aco",
+  "depth": 2,
+  "count": 22
+ },
+ {
+  "path": "/rodas/rodas-de-caminhao/aluminio",
+  "name": "Aluminio",
+  "depth": 2,
+  "count": 24
+ }
+]

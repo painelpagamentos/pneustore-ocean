@@ -22,7 +22,7 @@
     '.bp-photo{width:108px;height:108px;border-radius:14px;object-fit:cover;background:#f1ece4;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.12)}' +
     '.bp-hero__body{flex:1;min-width:220px}' +
     '.bp-name{font-weight:800;font-size:1.05rem;line-height:1.25;margin:4px 0}' +
-    '.bp-price s{color:#999;margin-right:6px}.bp-price b{font-size:1.35rem;color:#0b4ea2}' +
+    '.bp-price s{color:#999;margin-right:6px}.bp-price b{font-size:1.35rem;color:#4e008e}' +
     '.bp-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.74rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase}' +
     '.bp-pill--on{background:#e3f6e8;color:#14612c}.bp-pill--off{background:#fde8e6;color:#9a1c12}.bp-pill--part{background:#fff3d6;color:#8a5a00}' +
     '.bp-switches{display:grid;gap:8px;min-width:250px;flex:1}' +

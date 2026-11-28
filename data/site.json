@@ -1,0 +1,510 @@
+{
+ "testeira": {
+  "desk": "https://static.verumcommerce.com.br/other/Pneustore/RotatingBanner/testeira-1600x66px-75568e053bbd4a6c8dd6cd82eb742a26.webp",
+  "mob": "https://static.verumcommerce.com.br/other/Pneustore/RotatingBanner/testeira-800x33px-7de49a13f46f461296914ae1cef7b781.webp",
+  "alt": "Compre pneus com 5 anos de garantia de fábrica | ATÉ 20% OFF pagando no PIX"
+ },
+ "banners": [
+  {
+   "href": "/promodasemana",
+   "desk": "https://static.verumcommerce.com.br/other/Pneustore/RotatingBanner/verum-desktop-1920x400px-3-b74e0cc472074df7b5c21bdd0f19f8ab.webp",
+   "tab": "https://static.verumcommerce.com.br/other/Pneustore/RotatingBanner/app-e-verum-tablet-768x250px-4-60fae6b557e04068ac307e7f0ac5ba4d.webp",
+   "mob": "https://static.verumcommerce.com.br/other/Pneustore/RotatingBanner/verum-mobile-375x200px-2-b95781eeeac64e158775c798b8e12aeb.webp",
+   "alt": "ATÉ 20% NO PIX"
+  },
+  {
+   "href": "https://www.rotapremiada.pneustore.com.br/",
+   "desk": "https://static.verumcommerce.com.br/other/Pneustore/RotatingBanner/verum-desktop-1920x400px-2-7e27338cef0941c98655841bfe4b186a.webp",
+   "tab": "https://static.verumcommerce.com.br/other/Pneustore/RotatingBanner/app-e-verum-tablet-768x250px-3-0d447159704846c5a99d1862feed178c.webp",
+   "mob": "https://static.verumcommerce.com.br/other/Pneustore/RotatingBanner/verum-mobile-375x200px-1-534bff1210bf40c2a6f497282957405a.webp",
+   "alt": "BANNER CADASTROS"
+  },
+  {
+   "href": "/rotapremiada",
+   "desk": "https://static.verumcommerce.com.br/other/Pneustore/RotatingBanner/1920x400px-quero-participar-0ca1f7e2fc3b42858a1d4a434d128ddb.webp",
+   "tab": "https://static.verumcommerce.com.br/other/Pneustore/RotatingBanner/728x200-quero-participar-407d937906fe4e5aa63a0af779b1c73d.webp",
+   "mob": "https://static.verumcommerce.com.br/other/Pneustore/RotatingBanner/375x200-quero-participar-5422c048eecf4c81b8fef2f89b6b1fd4.webp",
+   "alt": "ROTA PREMIADA"
+  },
+  {
+   "href": "/ate500off",
+   "desk": "https://static.verumcommerce.com.br/other/Pneustore/RotatingBanner/black-friday-de-grandes-ofertas-mktd-26059-verum-desktop-1920x400px-a2464b3d746d4c8aa12d2da9f3b947af.webp",
+   "tab": "https://static.verumcommerce.com.br/other/Pneustore/RotatingBanner/black-friday-de-grandes-ofertas-mktd-26059-app-e-verum-tablet-768x250px-da0308428be243c4a13244fc8ac1e57c.webp",
+   "mob": "https://static.verumcommerce.com.br/other/Pneustore/RotatingBanner/black-friday-de-grandes-ofertas-mktd-26059-verum-mobile-e-app-375x200px-e1a4305e5e804495ba3d477dad61a529.webp",
+   "alt": "500 OFF"
+  },
+  {
+   "href": "/480off",
+   "desk": "https://static.verumcommerce.com.br/other/Pneustore/RotatingBanner/bd-e-fs-ata-480-off-verum-desktop-1920x400px-b082fdc4302249099f4cbc5dd5c937ee.webp",
+   "tab": "https://static.verumcommerce.com.br/other/Pneustore/RotatingBanner/bd-e-fs-ata-480-off-app-e-verum-tablet-768x250px-cf52ff9a9dd44e5bb1bba1974f0ad77e.webp",
+   "mob": "https://static.verumcommerce.com.br/other/Pneustore/RotatingBanner/bd-e-fs-ata-480-off-app-e-verum-mobile-375x200px-eadd862afe2349cf9edd290c13dcfb93.webp",
+   "alt": "480OFF"
+  },
+  {
+   "href": "/niver11",
+   "desk": "https://static.verumcommerce.com.br/other/Pneustore/RotatingBanner/verum-desktop-1920x400px-1-b5de9e71eecf42758f36ffee724a2595.webp",
+   "tab": "https://static.verumcommerce.com.br/other/Pneustore/RotatingBanner/app-e-verum-tablet-768x250px-2-b5c5960f88d841878f3142e22a17b995.webp",
+   "mob": "https://static.verumcommerce.com.br/other/Pneustore/RotatingBanner/verum-mobile-375x200px-418951e2c0544bc8b27c2a983d4d4ecf.webp",
+   "alt": "Promoção ate 2000OFF"
+  },
+  {
+   "href": "/selecaofrete",
+   "desk": "https://static.verumcommerce.com.br/product/Pneustore/276f0d6c6241b5481640.webp",
+   "tab": "https://static.verumcommerce.com.br/product/Pneustore/34fea637c123f0e10d51.webp",
+   "mob": "https://static.verumcommerce.com.br/product/Pneustore/e5b78e5c389adfa05a1c.webp",
+   "alt": "Frete Gratis"
+  },
+  {
+   "href": "/rotapremiada-michelin",
+   "desk": "https://static.verumcommerce.com.br/product/Pneustore/95f1e34fa4d54e1e8542.webp",
+   "tab": "https://static.verumcommerce.com.br/product/Pneustore/10b1a0013397c36be99e.webp",
+   "mob": "https://static.verumcommerce.com.br/product/Pneustore/fe85d18ee5f5e2c411cb.webp",
+   "alt": "ROTA PREMIADA MICHELIN"
+  },
+  {
+   "href": "/rotapremiada-speedmax",
+   "desk": "https://static.verumcommerce.com.br/product/Pneustore/3091dbe4256ab1f903cc.webp",
+   "tab": "https://static.verumcommerce.com.br/product/Pneustore/f164614666aaa881ab77.webp",
+   "mob": "https://static.verumcommerce.com.br/product/Pneustore/e041e8dd4015e0bc70a8.webp",
+   "alt": "ROTA PREMIADA SPEEDMAX"
+  },
+  {
+   "href": "/ayrtonsenna",
+   "desk": "https://static.verumcommerce.com.br/product/Pneustore/f21b67dc323845d36db9.webp",
+   "tab": "https://static.verumcommerce.com.br/product/Pneustore/143e68714e5aeb6ba1f0.webp",
+   "mob": "https://static.verumcommerce.com.br/product/Pneustore/477b1e0c9192ddb92f59.webp",
+   "alt": "PARCERIA INSTITUTO AYTON SENNA"
+  },
+  {
+   "href": "/speedmax",
+   "desk": "https://static.verumcommerce.com.br/product/Pneustore/cd4afe1cbdaf949aa5ac.webp",
+   "tab": "https://static.verumcommerce.com.br/product/Pneustore/ab7b4782fde99df6af73.webp",
+   "mob": "https://static.verumcommerce.com.br/product/Pneustore/574edae5eb9302cd4ccb.webp",
+   "alt": "Garantia Speedmax Infinity"
+  }
+ ],
+ "brands": [
+  {
+   "href": "/marca/itaro",
+   "name": "Itaro",
+   "img": "https://static.verumcommerce.com.br/other/Pneustore/brands/ItaroBanner.webp"
+  },
+  {
+   "href": "/marca/speedmax",
+   "name": "Speedmax",
+   "img": "https://static.verumcommerce.com.br/other/Pneustore/banners/marca_SpeedmaxBanner.png"
+  },
+  {
+   "href": "/marca/continental",
+   "name": "Continental",
+   "img": "https://static.verumcommerce.com.br/other/Pneustore/brands/Continental_banner_teste.webp"
+  },
+  {
+   "href": "/marca/roadx",
+   "name": "ROADX",
+   "img": "https://static.verumcommerce.com.br/other/Pneustore/Brands/150x70-760a3883007b46e593f02790cb9ffa2d.webp"
+  },
+  {
+   "href": "/marca/arcron",
+   "name": "Arcron",
+   "img": "https://static.verumcommerce.com.br/other/Pneustore/Brands/ARCRON-150-70.webp"
+  },
+  {
+   "href": "/marca/suzuka",
+   "name": "Suzuka",
+   "img": "https://static.verumcommerce.com.br/other/Pneustore/Brands/SUZUKA 150.webp"
+  },
+  {
+   "href": "/marca/easymax",
+   "name": "Easymax",
+   "img": "https://static.verumcommerce.com.br/other/Pneustore/Brands/EASYMAX 150.webp"
+  },
+  {
+   "href": "/marca/pirelli",
+   "name": "Pirelli",
+   "img": "https://static.verumcommerce.com.br/other/Pneustore/Brands/150x70-bbc8ab1f7c1546dbafbac995ed9d49da.webp"
+  },
+  {
+   "href": "/marca/michelin",
+   "name": "Michelin",
+   "img": "https://static.verumcommerce.com.br/other/Pneustore/Brands/MICHELIN.webp"
+  },
+  {
+   "href": "/marca/firestone",
+   "name": "Firestone",
+   "img": "https://static.verumcommerce.com.br/other/Pneustore/brands/Firestone_banner.webp"
+  },
+  {
+   "href": "/marca/bridgestone",
+   "name": "Bridgestone",
+   "img": "https://static.verumcommerce.com.br/other/Pneustore/banners/marca_BridgeStoneBanner.png"
+  },
+  {
+   "href": "/marca/barum",
+   "name": "Barum",
+   "img": "https://static.verumcommerce.com.br/other/Pneustore/brands/Barum_banner.webp"
+  },
+  {
+   "href": "/marca/goodyear",
+   "name": "Goodyear",
+   "img": "https://static.verumcommerce.com.br/other/Pneustore/banners/marca_GoodYearBanner.png"
+  },
+  {
+   "href": "/marca/ceat",
+   "name": "Ceat",
+   "img": "https://static.verumcommerce.com.br/other/Pneustore/brands/Ceat_banner.webp"
+  },
+  {
+   "href": "/marca/onyx",
+   "name": "Onyx",
+   "img": "https://static.verumcommerce.com.br/other/Pneustore/brands/Onyx_banner.webp"
+  },
+  {
+   "href": "/marca/kumho",
+   "name": "Kumho",
+   "img": "https://static.verumcommerce.com.br/other/Pneustore/Brands/150x70-57996af3aded41469ecbb3f7fd5ecb34.webp"
+  },
+  {
+   "href": "/marca/gripmaster",
+   "name": "Gripmaster",
+   "img": "https://static.verumcommerce.com.br/other/Pneustore/brands/Gripmaster_banner_01.webp"
+  },
+  {
+   "href": "/marca/general-tire",
+   "name": "General Tire",
+   "img": "https://static.verumcommerce.com.br/other/Pneustore/brands/General Tyre_banner.webp"
+  },
+  {
+   "href": "/marca/dynamo",
+   "name": "Dynamo",
+   "img": "https://static.verumcommerce.com.br/other/Pneustore/brands/Dynamo_banner.webp"
+  },
+  {
+   "href": "/marca/aeolus",
+   "name": "Aeolus",
+   "img": "https://static.verumcommerce.com.br/other/Pneustore/Brands/AEOLUS.webp"
+  },
+  {
+   "href": "/marca/bfgoodrich",
+   "name": "Bfgoodrich",
+   "img": "https://static.verumcommerce.com.br/other/Pneustore/Brands/BFG.webp"
+  },
+  {
+   "href": "/marca/evergreen",
+   "name": "Evergreen",
+   "img": "https://static.verumcommerce.com.br/other/Pneustore/brands/Evergreen_banner.webp"
+  },
+  {
+   "href": "/marca/hankook",
+   "name": "Hankook",
+   "img": "https://static.verumcommerce.com.br/other/Pneustore/Brands/HANKOOK.webp"
+  },
+  {
+   "href": "/marca/maggion",
+   "name": "Maggion",
+   "img": "https://static.verumcommerce.com.br/other/Pneustore/Brands/MAGGION.webp"
+  }
+ ],
+ "cats": [
+  {
+   "href": "/pneus/pneus-de-carro",
+   "name": "Carros",
+   "img": "https://static.verumcommerce.com.br/product/Pneustore/0f7f0c7cb1fe801980c6.webp"
+  },
+  {
+   "href": "/pneus/pneus-de-caminhao-e-onibus",
+   "name": "Caminhão e ônibus",
+   "img": "https://static.verumcommerce.com.br/product/Pneustore/2e98db7e0cd9df548df5.webp"
+  },
+  {
+   "href": "/pneus/pneus-de-moto",
+   "name": "Motos",
+   "img": "https://static.verumcommerce.com.br/product/Pneustore/c9df565892fdbfa4e61b.webp"
+  }
+ ],
+ "mid": {
+  "href": "/todos?title=xm2&page=1&pageSize=20&sortBy=Relevance",
+  "img": "https://static.verumcommerce.com.br/product/Pneustore/0f5443aaedd50b9bd042.webp"
+ },
+ "menu": [
+  {
+   "name": "Pneus",
+   "href": "/pneus",
+   "groups": [
+    {
+     "name": "Carro",
+     "href": "/pneus/pneus-de-carro",
+     "items": [
+      {
+       "name": "Suv Caminhonete",
+       "href": "/pneus/pneus-de-carro/suv-caminhonete"
+      },
+      {
+       "name": "Passeio",
+       "href": "/pneus/pneus-de-carro/passeio"
+      },
+      {
+       "name": "Alta Performance",
+       "href": "/pneus/pneus-de-carro/alta-performance"
+      },
+      {
+       "name": "Vans E Utilitarios",
+       "href": "/pneus/pneus-de-carro/vans-e-utilitarios"
+      }
+     ]
+    },
+    {
+     "name": "Moto",
+     "href": "/pneus/pneus-de-moto",
+     "items": [
+      {
+       "name": "Urbano",
+       "href": "/pneus/pneus-de-moto/urbano"
+      },
+      {
+       "name": "Big Trail",
+       "href": "/pneus/pneus-de-moto/big-trail"
+      },
+      {
+       "name": "Trail",
+       "href": "/pneus/pneus-de-moto/trail"
+      },
+      {
+       "name": "Scooter",
+       "href": "/pneus/pneus-de-moto/scooter"
+      },
+      {
+       "name": "Custom",
+       "href": "/pneus/pneus-de-moto/custom"
+      },
+      {
+       "name": "Fora De Estrada",
+       "href": "/pneus/pneus-de-moto/fora-de-estrada"
+      },
+      {
+       "name": "Racing Sport Touring",
+       "href": "/pneus/pneus-de-moto/racing-sport-touring"
+      }
+     ]
+    },
+    {
+     "name": "Caminhão e ônibus",
+     "href": "/pneus/pneus-de-caminhao-e-onibus",
+     "items": [
+      {
+       "name": "Rodoviario",
+       "href": "/pneus/pneus-de-caminhao-e-onibus/rodoviario"
+      },
+      {
+       "name": "Regional",
+       "href": "/pneus/pneus-de-caminhao-e-onibus/regional"
+      },
+      {
+       "name": "Misto",
+       "href": "/pneus/pneus-de-caminhao-e-onibus/misto"
+      },
+      {
+       "name": "Urbano",
+       "href": "/pneus/pneus-de-caminhao-e-onibus/urbano"
+      },
+      {
+       "name": "Fora de estrada",
+       "href": "/pneus/pneus-de-caminhao-e-onibus/fora-de-estrada"
+      },
+      {
+       "name": "Pneus de OTR",
+       "href": "/pneus/pneus-de-otr"
+      },
+      {
+       "name": "Bicicleta",
+       "href": "/pneus/pneus-de-bicicleta"
+      },
+      {
+       "name": "Agricola",
+       "href": "/pneus/pneus-agricolas"
+      },
+      {
+       "name": "Quadriciclo",
+       "href": "/pneus/pneus-de-quadriciclo"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Acessórios",
+   "href": "/acessorios",
+   "groups": [
+    {
+     "name": "Moto",
+     "href": "/acessorios/acessorios-para-moto",
+     "items": [
+      {
+       "name": "Câmaras de Ar",
+       "href": "/acessorios/acessorios-para-moto/camaras-de-ar"
+      },
+      {
+       "name": "Mousse",
+       "href": "/acessorios/acessorios-para-moto/mousse"
+      }
+     ]
+    },
+    {
+     "name": "Caminhão e Ônibus",
+     "href": "/acessorios/acessorios-para-caminhao-e-onibus",
+     "items": [
+      {
+       "name": "Câmaras de ar",
+       "href": "/acessorios/acessorios-para-caminhao-e-onibus/camaras-de-ar"
+      },
+      {
+       "name": "Protetor de aro",
+       "href": "/acessorios/acessorios-para-caminhao-e-onibus/protetor-de-aro"
+      }
+     ]
+    },
+    {
+     "name": "Bicicleta",
+     "href": "/acessorios/acessorios-para-bicicleta",
+     "items": [
+      {
+       "name": "Câmaras de Ar",
+       "href": "/acessorios/acessorios-para-bicicleta/camaras-de-ar"
+      }
+     ]
+    },
+    {
+     "name": "OTR",
+     "href": "/acessorios/acessorios-para-otr",
+     "items": [
+      {
+       "name": "Sapatas",
+       "href": "/acessorios/acessorios-para-otr/sapatas"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Rodas",
+   "href": "/rodas",
+   "groups": [
+    {
+     "name": "Caminhão",
+     "href": "/rodas/rodas-de-caminhao",
+     "items": [
+      {
+       "name": "Aço",
+       "href": "/rodas/rodas-de-caminhao/aco"
+      },
+      {
+       "name": "Alumínio",
+       "href": "/rodas/rodas-de-caminhao/aluminio"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Promoções",
+   "href": "/promocoes",
+   "groups": []
+  },
+  {
+   "name": "Revenda",
+   "href": "https://www.speedmaxpneus.com.br/",
+   "groups": []
+  },
+  {
+   "name": "Nossas lojas",
+   "href": "/nossas-lojas",
+   "groups": []
+  }
+ ],
+ "foot": {
+  "Ajuda": [
+   {
+    "name": "Suporte PneuStore",
+    "href": "https://pneustoreatendimento.zendesk.com/hc/pt-br"
+   },
+   {
+    "name": "Perguntas frequentes",
+    "href": "/faq"
+   },
+   {
+    "name": "Entrega",
+    "href": "/faq/entrega"
+   },
+   {
+    "name": "Meus pedidos",
+    "href": "/conta/configuracoes/pedidos"
+   },
+   {
+    "name": "Informações técnica de pneus",
+    "href": "/informacao-tecnica-pneus"
+   },
+   {
+    "name": "Trocas e devoluções",
+    "href": "/politica-de-troca-e-devolucao"
+   },
+   {
+    "name": "Seja um parceiro de serviços",
+    "href": "https://parceiro.pneustore.com.br/"
+   },
+   {
+    "name": "Montagem em nossos parceiros",
+    "href": "/montagem-em-parceiros"
+   },
+   {
+    "name": "Proteção para seus pneus",
+    "href": "/protect"
+   },
+   {
+    "name": "(47) 3046-2551",
+    "href": "/"
+   },
+   {
+    "name": "(Ligações de qualquer origem - Cobrança de Acordo com Operadora)",
+    "href": "/"
+   },
+   {
+    "name": "4000-2313",
+    "href": "/"
+   },
+   {
+    "name": "(Para capitais e regiões metropolitanas) ou 0800-602-2013 (Demais regiões)",
+    "href": "/"
+   }
+  ],
+  "Serviço": [
+   {
+    "name": "Seja um parceiro de serviços",
+    "href": "https://parceiro.pneustore.com.br/"
+   },
+   {
+    "name": "Montagem em nossos parceiros",
+    "href": "/montagem-em-parceiros"
+   },
+   {
+    "name": "Proteção para seus pneus",
+    "href": "/protect"
+   },
+   {
+    "name": "(47) 3046-2551",
+    "href": "/"
+   },
+   {
+    "name": "(Ligações de qualquer origem - Cobrança de Acordo com Operadora)",
+    "href": "/"
+   },
+   {
+    "name": "4000-2313",
+    "href": "/"
+   },
+   {
+    "name": "(Para capitais e regiões metropolitanas) ou 0800-602-2013 (Demais regiões)",
+    "href": "/"
+   }
+  ]
+ }
+}
