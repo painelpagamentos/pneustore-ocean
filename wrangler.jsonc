@@ -1,0 +1,20 @@
+{
+  "name": "pneustore",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-01",
+  // `wrangler deploy` roda o build antes (gera dist/)
+  "build": { "command": "node scripts/build.mjs" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+    // só estas rotas passam pelo Worker; o resto do site sai direto dos arquivos estáticos
+    "run_worker_first": ["/api/*", "/webhooks/*", "/email/*", "/admin", "/admin/*", "/pedido/*", "/recuperar/*"]
+  },
+  // Banco D1 (pedidos, clientes, comprovantes e configurações do painel): criado sozinho no 1º deploy; as tabelas o próprio Worker cria
+  "d1_databases": [{ "binding": "DB", "database_name": "pneustore-pedidos" }],
+  // Rotina (a cada 10 min): Pix pendentes, e-mails de lembrete e carrinho abandonado, limpeza das gravações
+  "triggers": { "crons": ["*/10 * * * *"] },
+  "keep_vars": true
+}

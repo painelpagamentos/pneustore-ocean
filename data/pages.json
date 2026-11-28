@@ -1,0 +1,8 @@
+[
+  { "slug": "sobre", "title": "Sobre", "html": "<p>[TEXTO A PREENCHER: história da Pneustore.]</p>" },
+  { "slug": "frete", "title": "Frete e entrega", "html": "<p>[REGRAS DE FRETE A DEFINIR: transportadora, prazos e áreas atendidas.]</p>" },
+  { "slug": "trocas-e-devolucoes", "title": "Trocas e garantia", "html": "<p>[POLÍTICA DE TROCAS E GARANTIA A PREENCHER.]</p>" },
+  { "slug": "termos", "title": "Termos de uso", "html": "<p>[TERMOS A PREENCHER.]</p>" },
+  { "slug": "politica-de-privacidade", "title": "Política de privacidade", "html": "<p>[POLÍTICA DE PRIVACIDADE A PREENCHER.]</p>" },
+  { "slug": "contato", "title": "Fale conosco", "html": "<p>Atendimento pelo WhatsApp ou pelo e-mail da loja. [DADOS A PREENCHER.]</p>" }
+]

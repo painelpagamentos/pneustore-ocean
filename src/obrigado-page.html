@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b4ea2">
+<title>Pedido confirmado | Pneustore</title>
+<link rel="icon" type="image/png" href="/img/site/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/checkout.css?v=10">
+</head>
+<body>
+<header class="ck-top">
+  <div class="ck-wrap ck-top__in">
+    <a class="ck-logo" href="/" aria-label="Pneustore - voltar à loja"><img src="/img/site/logo.png" alt="Pneustore" width="112" height="52"></a>
+    <p class="ck-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Compra segura</span></p>
+  </div>
+</header>
+
+<main class="ck-wrap ty" id="ty" data-state="loading">
+  <section class="ck-card ty-state" id="ty-loading"><span class="ck-spin" aria-hidden="true"></span><p>Carregando seu pedido…</p></section>
+
+  <section class="ck-card ty-state" id="ty-waiting" hidden>
+    <div class="ck-status" data-s="waiting"><span class="ck-spin" aria-hidden="true"></span><b>Aguardando a confirmação do pagamento</b></div>
+    <h1>Quase lá!</h1>
+    <p class="ck-sub">Assim que o Pix for confirmado esta página se atualiza sozinha. Se já pagou, aguarde alguns instantes.</p>
+    <a class="ck-btn ck-btn--full" id="ty-wait-link" href="/checkout">Voltar ao pagamento</a>
+  </section>
+
+  <section class="ck-card ty-state" id="ty-missing" hidden>
+    <h1>Não encontramos o pedido</h1>
+    <p class="ck-sub">Confira o link ou fale com a gente pelo WhatsApp que ajudamos você.</p>
+    <a class="ck-btn ck-btn--pix" id="ty-help" href="#" target="_blank" rel="noopener">Falar no WhatsApp</a>
+    <a class="ck-btn ck-btn--ghost" href="/">Voltar à loja</a>
+  </section>
+
+  <div class="ty-grid" id="ty-ok" hidden>
+    <section class="ck-card ty-hero">
+      <div class="ck-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+      <h1 id="ty-title">Pagamento confirmado!</h1>
+      <p class="ck-sub" id="ty-sub"></p>
+      <p class="ty-order">Pedido <b id="ty-order"></b></p>
+      <a class="ck-btn ck-btn--pix ck-btn--full ty-track" id="ty-track" href="/rastreio">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8m18 0-9 5m9-5v8l-9 5m0-8L3 8m9 5v8M3 8v8l9 5"/></svg>Rastrear pedido
+      </a>
+      <p class="ty-hint">Entre com o <b>CPF usado na compra</b> para acompanhar o seu pedido. O código de rastreio será enviado em até <b>24 horas</b>.</p>
+      <ol class="ty-steps">
+        <li class="is-done"><b>Pagamento confirmado</b><small id="ty-paid-at"></small></li>
+        <li><b>Separação e conferência</b><small>Preparamos o seu pedido com todo o cuidado.</small></li>
+        <li><b>Envio</b><small>Você recebe o código de rastreio por e-mail e WhatsApp.</small></li>
+        <li><b>Entrega</b><small id="ty-eta"></small></li>
+      </ol>
+      <div class="ck-bump" id="ty-bump" hidden></div>
+      <div class="ck-actions"><a class="ck-btn ck-btn--ghost" href="/pneus/">Continuar comprando</a><a class="ck-btn ck-btn--ghost" id="ty-help2" href="#" target="_blank" rel="noopener">Falar com a gente</a></div>
+    </section>
+
+    <aside class="ck-card ty-detail">
+      <h2>Resumo do pedido</h2>
+      <div class="ck-sum-body" id="ty-items"></div>
+      <dl class="ck-totals">
+        <div><dt>Subtotal</dt><dd id="ty-sub-v"></dd></div>
+        <div><dt id="ty-ship-l">Frete</dt><dd id="ty-ship-v"></dd></div>
+        <div class="ck-grand"><dt>Total pago no Pix</dt><dd id="ty-total"></dd></div>
+      </dl>
+      <h3 class="ty-h3">Entrega</h3>
+      <p class="ty-p" id="ty-addr" data-rec-mask></p>
+      <h3 class="ty-h3">Seus dados</h3>
+      <p class="ty-p" id="ty-cust" data-rec-mask></p>
+      <p class="ck-company">M C C Pereira ME · CNPJ [CNPJ]</p>
+    </aside>
+  </div>
+</main>
+<script src="/assets/obrigado.js?v=2"></script>
+</body>
+</html>
