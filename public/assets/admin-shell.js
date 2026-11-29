@@ -1,4 +1,4 @@
-// Estrutura comum do painel /admin (menu lateral, barra superior e área de conteúdo).
+// Estrutura comum do painel /velocidade (menu lateral, barra superior e área de conteúdo).
 // É a mesma nas lojas; só muda window.ADM = { name, logo, flags } definido pela página.
 (function () {
   'use strict';
@@ -33,19 +33,19 @@
 
   // [chave, rótulo, endereço, grupo, só aparece se a flag existir]
   var NAV = [
-    ['visao', 'Visão geral', '/admin#visao', ''],
-    ['pedidos', 'Pedidos', '/admin#pedidos', 'Vendas'],
-    ['abandonados', 'Carrinhos abandonados', '/admin#abandonados', 'Vendas'],
-    ['envios', 'Envios', '/admin#envios', 'Logística'],
-    ['rotina', 'Rotina automática', '/admin/historico-etapas', 'Logística'],
-    ['entrega', 'Formas de entrega', '/admin#entrega', 'Logística'],
-    ['bump', 'Order bump', '/admin/order-bump', 'Marketing', 'bump'], // só aparece se a loja ligar o recurso (flags.bump em ADM)
-    ['gravacoes', 'Ao vivo e gravações', '/admin/gravacoes', 'Monitoramento'],
-    ['auditoria', 'Auditoria do dia', '/admin/auditoria', 'Monitoramento'],
-    ['gateways', 'Pagamentos', '/admin#gateways', 'Configurações'],
-    ['atendimento', 'WhatsApp', '/admin#atendimento', 'Configurações'],
-    ['emails', 'E-mails', '/admin#emails', 'Configurações'],
-    ['sistema', 'Sistema e dados', '/admin#sistema', 'Configurações']
+    ['visao', 'Visão geral', '/velocidade#visao', ''],
+    ['pedidos', 'Pedidos', '/velocidade#pedidos', 'Vendas'],
+    ['abandonados', 'Carrinhos abandonados', '/velocidade#abandonados', 'Vendas'],
+    ['envios', 'Envios', '/velocidade#envios', 'Logística'],
+    ['rotina', 'Rotina automática', '/velocidade/historico-etapas', 'Logística'],
+    ['entrega', 'Formas de entrega', '/velocidade#entrega', 'Logística'],
+    ['bump', 'Order bump', '/velocidade/order-bump', 'Marketing', 'bump'], // só aparece se a loja ligar o recurso (flags.bump em ADM)
+    ['gravacoes', 'Ao vivo e gravações', '/velocidade/gravacoes', 'Monitoramento'],
+    ['auditoria', 'Auditoria do dia', '/velocidade/auditoria', 'Monitoramento'],
+    ['gateways', 'Pagamentos', '/velocidade#gateways', 'Configurações'],
+    ['atendimento', 'WhatsApp', '/velocidade#atendimento', 'Configurações'],
+    ['emails', 'E-mails', '/velocidade#emails', 'Configurações'],
+    ['sistema', 'Sistema e dados', '/velocidade#sistema', 'Configurações']
   ];
 
   function sidebar(active) {
@@ -58,7 +58,7 @@
     return '<div class="adm-brand' + (C.logoPlate === false ? ' bare' : '') + '">' + (C.logo ? '<img src="' + esc(C.logo) + '" alt="' + esc(C.name || '') + '">' : '<b>' + esc(C.name || 'Painel') + '</b>') + '<small>Painel da loja</small></div>' +
       '<nav class="adm-nav">' + out + '</nav>' +
       '<div class="adm-side__foot"><a class="adm-nav__item" href="/" target="_blank" rel="noopener"><svg class="adm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>Ver a loja</span></a>' +
-      '<a class="adm-nav__item" href="/admin/logout">' + icon('sair') + '<span>Sair</span></a></div>';
+      '<a class="adm-nav__item" href="/velocidade/logout">' + icon('sair') + '<span>Sair</span></a></div>';
   }
 
 
@@ -67,7 +67,7 @@
   window.AdminLive = LIVE;
   function startLive(sh) {
     if (C.noLive || window.__admLiveTimer) return;
-    var url = C.liveUrl || '/admin/api/rec/sessions?live=1';
+    var url = C.liveUrl || '/velocidade/api/rec/sessions?live=1';
     var headers = C.liveAuth ? { Authorization: 'Bearer ' + (function () { try { return sessionStorage.getItem(C.liveAuth) || ''; } catch (e) { return ''; } })() } : {};
     function tick() {
       if (document.hidden) return;

@@ -1,4 +1,4 @@
-// /admin/order-bump — o order bump em 3 blocos simples: a oferta (foto, preço, liga/desliga), como ela está vendendo (adesão com barra de progresso)
+// /velocidade/order-bump — o order bump em 3 blocos simples: a oferta (foto, preço, liga/desliga), como ela está vendendo (adesão com barra de progresso)
 // e a conversão do checkout antes e depois dele. Detalhes (dia a dia, gateways, data de início) ficam recolhidos no fim.
 // Servidor: src/worker/bump.js > bumpView
 (function () {
@@ -11,8 +11,8 @@
   var fmtDay = function (d) { var p = String(d).split('-'); return p[2] + '/' + p[1]; };
   var fmtFull = function (d) { var p = String(d).split('-'); return p[2] + '/' + p[1] + '/' + p[0]; };
   var GOAL = 10; // meta de adesão (%): 10 em cada 100 compradores do kit Sphere levam o espumante
-  function get() { return fetch('/admin/api/bump', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { if (r.status === 401) { location.href = '/admin'; throw new Error('401'); } return r.json(); }); }
-  function post(body) { return fetch('/admin/api/bump', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'x-admin': '1' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
+  function get() { return fetch('/velocidade/api/bump', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { if (r.status === 401) { location.href = '/velocidade'; throw new Error('401'); } return r.json(); }); }
+  function post(body) { return fetch('/velocidade/api/bump', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'x-admin': '1' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
 
   var CSS = '<style>' +
     '.bp{display:grid;gap:16px;max-width:980px}' +

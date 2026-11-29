@@ -1,4 +1,4 @@
-// /admin/gravacoes — clientes ao vivo e replay das sessões gravadas (rrweb). Servidor: src/worker/rec.js
+// /velocidade/gravacoes — clientes ao vivo e replay das sessões gravadas (rrweb). Servidor: src/worker/rec.js
 (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -15,7 +15,7 @@
   function api(path, opt) {
     var init = { credentials: 'same-origin', cache: 'no-store' };
     if (opt && opt.post) { init.method = 'POST'; init.headers = { 'Content-Type': 'application/json', 'x-admin': '1' }; init.body = '{}'; }
-    return fetch(path, init).then(function (r) { if (r.status === 401) { location.href = '/admin'; throw new Error('401'); } return r.json(); });
+    return fetch(path, init).then(function (r) { if (r.status === 401) { location.href = '/velocidade'; throw new Error('401'); } return r.json(); });
   }
   function stage(r) {
     if (r.status === 'paid') return '<span class="a-badge b-paid">Pago</span>';
@@ -53,7 +53,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'), function (b) { b.classList.toggle('on', b.dataset.mode === S.mode); });
     var dy = $('#r-day'); if (dy) dy.style.display = S.mode === 'live' ? 'none' : '';
     var q = S.mode === 'live' ? 'live=1&watch=1' : 'day=' + encodeURIComponent($('#r-day').value || today());
-    return api('/admin/api/rec/sessions?' + q + (S.onlyCk ? '&checkout=1' : '')).then(function (d) {
+    return api('/velocidade/api/rec/sessions?' + q + (S.onlyCk ? '&checkout=1' : '')).then(function (d) {
       if (!d.ok) { $('#r-list').innerHTML = '<p class="adm-err">' + esc(d.error || 'Falha ao carregar') + '</p>'; return; }
       S.rows = d.rows; list();
     });
@@ -78,7 +78,7 @@
         e.stopPropagation(); e.preventDefault();
         var sid = x.getAttribute('data-x');
         if (!confirm('Fechar este cliente? A gravação dele é apagada e ele some do Ao vivo (se o navegador dele continuar travado, o que ele enviar é ignorado por 12 horas).')) return;
-        api('/admin/api/rec/' + sid + '/delete', { post: true }).then(function () {
+        api('/velocidade/api/rec/' + sid + '/delete', { post: true }).then(function () {
           S.rows = S.rows.filter(function (r) { return r.sid !== sid; });
           if (S.open === sid) { closeRec(); S.open = null; var bx = $('#r-player'); if (bx) bx.innerHTML = '<div class="r-empty">Cliente fechado.</div>'; }
           list();
@@ -94,7 +94,7 @@
   var P = null; // { sid, mode, player, last, poll }
   function closeRec() { if (P) { clearInterval(P.poll); try { P.player && P.player.$destroy && P.player.$destroy(); } catch (e) {} } P = null; }
   function fetchAll(sid, after, acc) {
-    return api('/admin/api/rec/' + sid + '/events?after=' + after).then(function (d) {
+    return api('/velocidade/api/rec/' + sid + '/events?after=' + after).then(function (d) {
       if (!d.ok) throw new Error('Gravação não encontrada (ela pode ter sido apagada pela limpeza automática).');
       acc.events = acc.events.concat(d.events); acc.last = d.last; acc.live = d.live;
       return d.more ? fetchAll(sid, d.last, acc) : acc;
@@ -130,14 +130,14 @@
     if (window.innerWidth <= 860) { try { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} } // no celular o player fica abaixo da lista
     var me = P = { sid: sid, mode: mode };
     var retryLater = function (msg) { box.innerHTML = '<div class="r-empty">' + msg + '</div>'; };
-    Promise.all([fetchAll(sid, 0, { events: [], last: 0 }), api('/admin/api/rec/' + sid + '/marks').catch(function () { return {}; })]).then(function (res) {
+    Promise.all([fetchAll(sid, 0, { events: [], last: 0 }), api('/velocidade/api/rec/' + sid + '/marks').catch(function () { return {}; })]).then(function (res) {
       if (P !== me) return;
       var acc = res[0], marks = (res[1] && res[1].marks) || [];
       var evs = prepare(acc.events);
       if (!evs || evs.length < 2) {
         if (acc.live) { retryLater('O cliente acabou de entrar: a tela inicial ainda não chegou. Tentando de novo…'); setTimeout(function () { if (P === me) openRec(sid, mode); }, 3000); return; }
         retryLater('Esta gravação não guardou a tela inicial (o cliente saiu da página antes de ela ser enviada), então não dá para reproduzir.<br><span class="a-sub">' + (marks.length ? 'Os erros registrados dessa visita aparecem abaixo.' : 'Nenhum erro registrado nessa visita.') + '</span>' + marksHtml(marks) +
-          '<p><a class="a-btn a-btn--sm" href="/admin#' + esc(sid) + '">Ver cliente</a></p>');
+          '<p><a class="a-btn a-btn--sm" href="/velocidade#' + esc(sid) + '">Ver cliente</a></p>');
         return;
       }
       var live = mode === 'live' && acc.live;
@@ -145,7 +145,7 @@
       box.innerHTML = '<div class="r-head"><div><b>' + esc(row.name || 'Visitante') + '</b> ' + (live ? '<span class="a-badge b-live"><span class="a-livedot"></span>AO VIVO</span>' : '<span class="a-badge b-anon">Gravação</span>') +
         '<div class="a-sub" id="r-sub">' + hm(evs[0].timestamp) + ' → ' + hm(last) + ' · ' + dur(evs[0].timestamp, last) + (live ? ' · acompanhando em tempo real' : '') + '</div></div>' +
         '<div class="r-head__act">' + (live ? '<button class="a-btn a-btn--sm" id="r-torec">Assistir a gravação desde o início</button>' : (acc.live ? '<button class="a-btn a-btn--sm a-btn--p" id="r-tolive">Acompanhar ao vivo</button>' : '')) +
-        '<a class="a-btn a-btn--sm" href="/admin#' + esc(sid) + '" id="r-lead">Ver cliente</a><button class="a-btn a-btn--sm" id="r-del" style="color:#b42318">Apagar gravação</button></div></div>' +
+        '<a class="a-btn a-btn--sm" href="/velocidade#' + esc(sid) + '" id="r-lead">Ver cliente</a><button class="a-btn a-btn--sm" id="r-del" style="color:#b42318">Apagar gravação</button></div></div>' +
         '<div id="r-stage"></div>' + (marks.length ? '<div class="a-sec"><h3>Erros e travamentos desta sessão</h3>' + marksHtml(marks) + (live ? '' : '<p class="a-sub">Clique num item para ir até o momento na gravação.</p>') + '</div>' : '');
       var stage = $('#r-stage');
       var Player = window.rrwebPlayer && (window.rrwebPlayer.default || window.rrwebPlayer.Player || window.rrwebPlayer);
@@ -167,12 +167,12 @@
       if (live) { me.base = evs[evs.length - 1].timestamp; me.wall0 = Date.now(); try { me.player.getReplayer().startLive(me.base); } catch (e) {} }
       var tl = $('#r-tolive'); if (tl) tl.onclick = function () { openRec(sid, 'live'); };
       var tr = $('#r-torec'); if (tr) tr.onclick = function () { openRec(sid, 'replay'); };
-      $('#r-del').onclick = function () { if (confirm('Apagar a gravação deste cliente?')) api('/admin/api/rec/' + sid + '/delete', { post: true }).then(function () { closeRec(); S.open = null; box.innerHTML = '<div class="r-empty">Gravação apagada.</div>'; load(); }); };
+      $('#r-del').onclick = function () { if (confirm('Apagar a gravação deste cliente?')) api('/velocidade/api/rec/' + sid + '/delete', { post: true }).then(function () { closeRec(); S.open = null; box.innerHTML = '<div class="r-empty">Gravação apagada.</div>'; load(); }); };
       Array.prototype.forEach.call(box.querySelectorAll('.r-marks li'), function (li) { li.onclick = function () { if (live) return; try { me.player.goto(Math.max(0, +li.dataset.t - me.first - 3000), true); } catch (e) {} }; });
       // ao vivo: novas partes a cada 2 s; na gravação de quem ainda está na loja, as partes novas entram no fim sem interromper o replay
       me.poll = setInterval(function () {
         if (P !== me || document.hidden) return;
-        api('/admin/api/rec/' + sid + '/events?after=' + me.last).then(function (d) {
+        api('/velocidade/api/rec/' + sid + '/events?after=' + me.last).then(function (d) {
           if (P !== me || !d.ok) return;
           me.last = d.last;
           var add = d.events.map(fixSize);
@@ -203,14 +203,14 @@
   function fixSizes(evs) { lastSize = null; return evs.map(fixSize); }
 
   shell();
-  // /admin/gravacoes#<sid> (vindo do painel ou da auditoria): abre a gravação; se o cliente não está
+  // /velocidade/gravacoes#<sid> (vindo do painel ou da auditoria): abre a gravação; se o cliente não está
   // ao vivo, mostra as gravações do dia em que ele esteve na loja
   load().then(function () {
     var h = location.hash.slice(1);
     if (!/^[a-f0-9]{16,64}$/.test(h)) return;
     if (S.rows.some(function (r) { return r.sid === h; })) return openRec(h, 'replay');
     S.mode = 'day';
-    api('/admin/api/rec/sessions?sid=' + h).then(function (d) {
+    api('/velocidade/api/rec/sessions?sid=' + h).then(function (d) {
       var r = d.ok && d.rows[0];
       if (r) $('#r-day').value = new Date(r.updated - 3 * 36e5).toISOString().slice(0, 10);
       return load();

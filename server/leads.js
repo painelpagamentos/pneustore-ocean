@@ -1,5 +1,5 @@
 // Rastreio do checkout: guarda cada cliente (lead) no D1 (tabela leads) desde que abre o /checkout,
-// para o painel /admin mostrar pedidos, carrinhos abandonados (e em que etapa) e permitir recuperação.
+// para o painel /velocidade mostrar pedidos, carrinhos abandonados (e em que etapa) e permitir recuperação.
 // Chave: sid (id aleatório do navegador). Os dados completos ficam em JSON; colunas de resumo servem para listar/filtrar.
 import { dbGetLead, dbSaveLead, dbListLeadMeta, kvGet, kvPut } from './db.js';
 import { getLink, linkVariant, linkShip } from './links.js';
@@ -91,7 +91,7 @@ export function ctxFrom(request) {
 }
 
 // Formas de entrega (iguais às do checkout e da política de frete). Preço em centavos.
-// Formas de entrega: padrão fixo no código; nome, preço (centavos) e prazo podem ser editados no /admin
+// Formas de entrega: padrão fixo no código; nome, preço (centavos) e prazo podem ser editados no /velocidade
 // (Entrega, gravação e uso) e ficam guardados no banco da loja (cfg:shipping). As três chaves (logos do checkout) não mudam.
 export const SHIPPING = {
   correios: { name: 'Frete Grátis - Correios', price: 0, days: '7 a 10 dias' },

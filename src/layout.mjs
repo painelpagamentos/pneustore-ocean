@@ -1,11 +1,13 @@
 import { SITE, esc, img } from './lib.mjs';
 import { I } from './icons.mjs';
+import { SHIELD } from './shield.mjs';
+import { TRAP } from '../server/guard.js';
 const NOIDX = process.env.NOINDEX === '1'; // no endereço de teste (workers.dev) o site fica fora do Google
 const UTMIFY_PIXEL_ID = process.env.UTMIFY_PIXEL_ID || ''; // ID público do pixel da Utmify (variável de build); vazio = sem pixel
 export const UTMIFY = UTMIFY_PIXEL_ID ? `<script>window.pixelId="${UTMIFY_PIXEL_ID}";(function(){var s=document.createElement("script");s.async=true;s.defer=true;s.src="https://cdn.utmify.com.br/scripts/pixel/pixel.js";(document.head||document.documentElement).appendChild(s);})();</script><script src="https://cdn.utmify.com.br/scripts/utms/latest.js" data-utmify-prevent-xcod-sck data-utmify-prevent-subids data-utmify-ignore-classes="no-utm" async defer></script>` : '';
 export const V = process.env.ASSET_V || String(Date.now()).slice(-6);
 
-export const head = ({ title, desc, path, image, extra = '', noindex }) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+export const head = ({ title, desc, path, image, extra = '', noindex }) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${SHIELD}
 <title>${esc(title)}</title>${desc ? `<meta name="description" content="${esc(desc)}">` : ''}
 <link rel="canonical" href="${SITE.url}${path || '/'}">${noindex || NOIDX ? '<meta name="robots" content="noindex">' : ''}
 <meta property="og:title" content="${esc(title)}"><meta property="og:type" content="website"><meta property="og:url" content="${SITE.url}${path || '/'}"><meta property="og:image" content="${image ? (image.startsWith('http') ? image : SITE.url + image) : SITE.url + '/img/site/logo.png'}">
@@ -81,6 +83,7 @@ export const footer = () => `<section class="news" aria-label="Newsletter"><h2>F
 <div class="f4"><h3>Formas de pagamento</h3><div class="row"><svg width="72" height="26" viewBox="0 0 72 26" role="img" aria-label="Pix"><g fill="#32bcad"><path d="M13 2.2 21.8 11a2.8 2.8 0 0 1 0 4L13 23.8a2.8 2.8 0 0 1-4 0L.2 15a2.8 2.8 0 0 1 0-4L9 2.2a2.8 2.8 0 0 1 4 0zm-2 5.3L7.5 11a2.8 2.8 0 0 0 0 4l3.5 3.5 3.5-3.5a2.8 2.8 0 0 0 0-4z"/><text x="27" y="19" font-family="Arial" font-size="18" font-weight="700">pix</text></g></svg><p>Pagamento à vista no Pix, com aprovação na hora e desconto nos produtos selecionados</p></div>
 <p class="cp">© 2022 PneuStore. ${esc(SITE.company)}. ${esc(SITE.addr)}. CNPJ: ${esc(SITE.cnpj)}.</p></div>
 </footer>
+<a class="hp" href="${TRAP}" rel="nofollow" tabindex="-1" aria-hidden="true">Vitrine completa</a>
 <div class="wa"><a href="${SITE.wa}" target="_blank" rel="noopener" aria-label="Abrir conversa no WhatsApp">${I.wa}<span class="hide-d">WhatsApp</span></a></div>
 <div class="shade" id="shade-cart"></div>
 <aside class="drawer" id="drawer" aria-label="Carrinho"><div class="dr-h"><button type="button" data-close-cart aria-label="fechar">${I.close}</button>Carrinho</div><div class="dr-b" id="dr-b"></div><div class="dr-f" id="dr-f"></div></aside>

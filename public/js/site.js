@@ -15,10 +15,15 @@
     minus: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14"/></svg>'
   };
   var INM = { e: '/img/s/images/icons/inmetro/resistencia-ao-rolamento.svg', w: '/img/s/images/icons/inmetro/aderencia-pista-molhada.svg', n: '/img/s/images/icons/inmetro/ruido-externo-2.png' };
+  // fotos: sem arrastar e sem menu do botão direito (dificulta copiar as imagens)
+  document.addEventListener('contextmenu', function (e) { if (e.target && e.target.tagName === 'IMG') e.preventDefault(); });
+  document.addEventListener('dragstart', function (e) { if (e.target && e.target.tagName === 'IMG') e.preventDefault(); });
   var toast = function (t) { var e = $('#toast'); if (!e) return; e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove('on'); }, 2500); };
 
   // ---------- índice de produtos ----------
-  var idx; var loadIdx = function () { return idx ? Promise.resolve(idx) : fetch('/products-index.json').then(function (r) { return r.json(); }).then(function (j) { idx = j; return j; }); };
+  // navegador controlado por robô (Selenium/Puppeteer/Playwright avisam navigator.webdriver): não recebe o catálogo completo
+  var ROBO = !!navigator.webdriver && !/^(localhost|127.0.0.1)$/.test(location.hostname);
+  var idx; var loadIdx = function () { if (ROBO) return Promise.resolve([]); return idx ? Promise.resolve(idx) : fetch('/products-index.json').then(function (r) { return r.json(); }).then(function (j) { idx = j; return j; }); };
 
   // ---------- carrinho ----------
   var getCart = function () { try { var c = JSON.parse(localStorage.getItem('mdn_cart') || '[]'); return Array.isArray(c) ? c.filter(function (l) { return l && l.id && l.q > 0; }) : []; } catch (e) { return []; } };

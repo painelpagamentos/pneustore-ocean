@@ -1,5 +1,5 @@
 // Carrega a gravação da visita (rrweb, ~77 KB) só quando ela é usada: sempre no carrinho/checkout e,
-// nas demais páginas, só se o /admin estiver com "gravar o site inteiro". Assim a loja não baixa nem roda o gravador à toa.
+// nas demais páginas, só se o painel estiver com "gravar o site inteiro". Assim a loja não baixa nem roda o gravador à toa.
 (function () {
   'use strict';
   if (window.__ceRecLoader || /^\/admin/.test(location.pathname)) return;

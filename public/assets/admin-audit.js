@@ -1,4 +1,4 @@
-// /admin/auditoria — o que aconteceu no checkout no dia: funil, onde travam/saem, falhas e conferências.
+// /velocidade/auditoria — o que aconteceu no checkout no dia: funil, onde travam/saem, falhas e conferências.
 // Servidor: src/worker/rec.js > auditDay
 (function () {
   'use strict';
@@ -13,7 +13,7 @@
   function shift(day, n) { var d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
   function dur(ms) { if (ms == null) return '—'; var s = Math.round(ms / 1000); return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + (s % 60 ? (s % 60) + ' s' : ''); }
   function fmtPhone(p) { p = String(p || '').replace(/\D/g, ''); return p.length === 11 ? '(' + p.slice(0, 2) + ') ' + p.slice(2, 7) + '-' + p.slice(7) : p; }
-  function api(path) { return fetch(path, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { if (r.status === 401) { location.href = '/admin'; throw new Error('401'); } return r.json(); }); }
+  function api(path) { return fetch(path, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { if (r.status === 401) { location.href = '/velocidade'; throw new Error('401'); } return r.json(); }); }
 
   var day = (location.hash.slice(1).match(/^\d{4}-\d{2}-\d{2}$/) || [today()])[0];
 
@@ -34,7 +34,7 @@
     $('#u-day').value = day;
     $('#u-next').disabled = day >= today();
     $('#u-body').innerHTML = '<p class="adm-loading">Carregando…</p>';
-    api('/admin/api/audit?day=' + day).then(function (d) {
+    api('/velocidade/api/audit?day=' + day).then(function (d) {
       if (!d.ok) { $('#u-body').innerHTML = '<p class="adm-err">' + esc(d.error || 'Falha ao carregar') + '</p>'; return; }
       render(d);
     }).catch(function () { $('#u-body').innerHTML = '<p class="adm-err">Falha de conexão.</p>'; });
@@ -90,7 +90,7 @@
     // 7. erros no navegador
     h += '<div class="a-sec"><h2>Erros e travamentos no navegador dos clientes</h2>' + (d.marks.length ? '<table class="a-tbl"><thead><tr><th>Tipo</th><th>Detalhe</th><th>Vezes</th><th>Clientes</th><th></th></tr></thead><tbody>' +
       d.marks.map(function (m) {
-        return '<tr><td><span class="a-badge ' + (m.k === 'js_error' || m.k === 'pay_error' ? 'b-fail' : 'b-pix') + '">' + esc(MARK[m.k] || m.k) + '</span></td><td>' + esc(m.x) + '<div class="a-sub">' + esc(m.url || '') + '</div></td><td><b>' + m.n + '</b></td><td>' + m.people + '</td><td><a class="a-btn a-btn--sm" href="/admin/gravacoes#' + esc(m.sid) + '">▶ Ver um caso</a></td></tr>';
+        return '<tr><td><span class="a-badge ' + (m.k === 'js_error' || m.k === 'pay_error' ? 'b-fail' : 'b-pix') + '">' + esc(MARK[m.k] || m.k) + '</span></td><td>' + esc(m.x) + '<div class="a-sub">' + esc(m.url || '') + '</div></td><td><b>' + m.n + '</b></td><td>' + m.people + '</td><td><a class="a-btn a-btn--sm" href="/velocidade/gravacoes#' + esc(m.sid) + '">▶ Ver um caso</a></td></tr>';
       }).join('') + '</tbody></table><p class="a-sub">Campos inválidos e cliques repetidos mostram onde o cliente se confunde; erros de JavaScript e do Pix indicam algo quebrado.</p>' : '<p class="a-sub">✓ Nenhum erro registrado.</p>') + '</div>';
 
     $('#u-body').innerHTML = h;
@@ -103,13 +103,13 @@
     if (!list.length) return '';
     return '<div class="u-plist">' + list.map(function (p) {
       return '<div><b>' + esc(p.name || 'Sem nome') + '</b> <span class="a-sub">' + esc(fmtPhone(p.phone)) + (p.total ? ' · ' + money(p.total) : '') + (p.gateway ? ' · ' + esc(p.gateway) : '') + '</span>' +
-        '<span class="u-pact"><a class="a-btn a-btn--sm" href="/admin/gravacoes#' + esc(p.sid) + '">▶ Gravação</a><a class="a-btn a-btn--sm" href="/admin#' + esc(p.sid) + '">Cliente</a></span></div>';
+        '<span class="u-pact"><a class="a-btn a-btn--sm" href="/velocidade/gravacoes#' + esc(p.sid) + '">▶ Gravação</a><a class="a-btn a-btn--sm" href="/velocidade#' + esc(p.sid) + '">Cliente</a></span></div>';
     }).join('') + '</div>';
   }
   function check(label, total, missing, missLabel) {
     var ok = total - missing.length;
     return '<div class="u-check"><span class="a-badge ' + (missing.length ? 'b-fail' : 'b-paid') + '">' + (missing.length ? '✗' : '✓') + '</span> <b>' + label + ':</b> ' + ok + ' de ' + total +
-      (missing.length ? '<div class="u-plist">' + missing.map(function (o) { return '<div>' + esc(missLabel) + ': <b>' + esc(o.hash) + '</b> · ' + esc(o.name) + ' · ' + money(o.total) + ' <span class="u-pact"><a class="a-btn a-btn--sm" href="/admin#' + esc(o.sid) + '">Cliente</a></span></div>'; }).join('') + '</div>' : '') + '</div>';
+      (missing.length ? '<div class="u-plist">' + missing.map(function (o) { return '<div>' + esc(missLabel) + ': <b>' + esc(o.hash) + '</b> · ' + esc(o.name) + ' · ' + money(o.total) + ' <span class="u-pact"><a class="a-btn a-btn--sm" href="/velocidade#' + esc(o.sid) + '">Cliente</a></span></div>'; }).join('') + '</div>' : '') + '</div>';
   }
 
   shell(); load();

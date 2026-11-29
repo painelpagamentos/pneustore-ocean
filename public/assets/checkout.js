@@ -16,7 +16,7 @@
   // Por isso esses 3 campos usam name neutro (f_nome/f_mail/f_cel) e o nome "de verdade" fica em data-k.
   var key = function (i) { return i.dataset.k || i.name; };
   var root = $('#ck-root');
-  var LINK = (new URLSearchParams(location.search).get('link') || '').toLowerCase().replace(/[^a-z0-9]/g, ''); // link de pedido criado no /admin
+  var LINK = (new URLSearchParams(location.search).get('link') || '').toLowerCase().replace(/[^a-z0-9]/g, ''); // link de pedido criado no painel
 
   // id do cliente neste navegador (liga o checkout ao painel /admin: onde abandonou, recuperação, etc.)
   var sid = (function () {
@@ -56,7 +56,7 @@
   window.addEventListener('pagehide', flushPartial);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushPartial(); });
   var SHIPPING = { correios: { name: 'Correios', price: 0 }, jadlog: { name: 'JadLog', price: 1198 }, loggi: { name: 'Loggi', price: 991 } };
-  // formas de entrega do servidor (editáveis no /admin, com adicionar e remover): refaz a lista de opções na tela;
+  // formas de entrega do servidor (editáveis no painel, com adicionar e remover): refaz a lista de opções na tela;
   // se a leitura falhar, valem as três do HTML
   var shipReady = fetch('/api/shipping', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
     var list = d.shipping || [];
@@ -488,7 +488,7 @@
     else { code.select(); document.execCommand('copy'); done(); }
   });
 
-  // marcações para a auditoria do /admin (erros que o cliente viu); a gravação (rec.js) escuta este evento
+  // marcações para a auditoria do painel (erros que o cliente viu); a gravação (rec.js) escuta este evento
   function recMark(k, x) { try { window.dispatchEvent(new CustomEvent('yb:mark', { detail: { k: k, x: x } })); } catch (e) {} }
   function showPayErr(msg) { var e = $('#ck-pay-err'); e.textContent = msg; e.hidden = !msg; if (msg) recMark('pay_error', msg); }
   $('#ck-gen').addEventListener('click', function () {
@@ -601,7 +601,7 @@
       ready(true); restoreForm(); renderSummary(); syncShipping(); sendLead('view'); renderReviews();
       var saved = store.get('mdn_order');
       if (saved && saved.sig === signature() && saved.expiresAt && new Date(saved.expiresAt) > new Date()) {
-        // se o gateway foi trocado no /admin depois deste Pix, gera um Pix novo no gateway atual (o cliente que não conseguia pagar volta e já vê o novo)
+        // se o gateway foi trocado no painel depois deste Pix, gera um Pix novo no gateway atual (o cliente que não conseguia pagar volta e já vê o novo)
         var keep = function () { showPix(saved); check(saved.hash); };
         fetch('/api/pixstate/' + encodeURIComponent(saved.hash), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
           if (!(d && d.stale)) { keep(); return; }

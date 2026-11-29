@@ -12,14 +12,16 @@ export async function blockedList(env, fresh) {
 }
 export async function isIpBlocked(env, ip) {
   if (!ip) return false;
-  try { return (await blockedList(env)).some(x => x.ip === ip); } catch (e) { return false; }
+  const now = Date.now(); // bloqueio com prazo (armadilha de robô: 24 h) vence sozinho
+  try { return (await blockedList(env)).some(x => x.ip === ip && (!x.until || x.until > now)); } catch (e) { return false; }
 }
 const validIp = ip => /^[0-9a-fA-F:.]{3,45}$/.test(ip) && (ip.includes('.') || ip.includes(':'));
-export async function blockIp(env, ip, note) {
+export async function blockIp(env, ip, note, until) {
   ip = String(ip || '').trim();
   if (!validIp(ip)) return { ok: false, error: 'IP inválido.' };
-  const list = (await blockedList(env, true)).filter(x => x.ip !== ip);
-  list.unshift({ ip, note: String(note || '').slice(0, 120), at: new Date().toISOString() });
+  const now = Date.now();
+  const list = (await blockedList(env, true)).filter(x => x.ip !== ip && (!x.until || x.until > now));
+  list.unshift({ ip, note: String(note || '').slice(0, 120), at: new Date().toISOString(), ...(until ? { until } : {}) });
   await kvPut(env, KEY, list.slice(0, 500));
   cache = { t: Date.now(), list: list.slice(0, 500) };
   return { ok: true, blocked: true, list: cache.list };

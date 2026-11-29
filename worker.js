@@ -1,5 +1,6 @@
 // Worker da Pneustore: arquivos estáticos (dist/) + rotas dinâmicas do checkout (server/app.js).
 import { handle } from './server/app.js';
+import { guard } from './server/guard.js';
 import { mailCron } from './server/mail.js';
 import { recCleanup } from './server/rec.js';
 import { lowConversionAlert } from './server/alerts.js';
@@ -22,12 +23,18 @@ export default {
     const out = new Response(res.body, res);
     out.headers.set('x-content-type-options', 'nosniff');
     out.headers.set('referrer-policy', 'strict-origin-when-cross-origin');
-    out.headers.set('x-frame-options', new URL(request.url).pathname.startsWith('/admin') ? 'DENY' : 'SAMEORIGIN');
+    const adm = new URL(request.url).pathname.startsWith('/velocidade');
+    out.headers.set('x-frame-options', adm ? 'DENY' : 'SAMEORIGIN');
+    // CSP: ninguém coloca a loja dentro de iframe de outro site (clone/golpe); sem <base> trocado e sem plugins
+    out.headers.set('content-security-policy', (adm ? "frame-ancestors 'none'" : "frame-ancestors 'self'") + "; base-uri 'self'; object-src 'none'");
+    if (adm) { out.headers.set('x-robots-tag', 'noindex, nofollow'); out.headers.set('cache-control', 'no-store'); }
     out.headers.set('strict-transport-security', 'max-age=31536000');
     out.headers.set('permissions-policy', 'camera=(), microphone=(), geolocation=()');
     return out;
   },
   async serve(request, env, ctx) {
+    const g = await guard(request, env, ctx); // robôs, raspagem, armadilha e limites (server/guard.js)
+    if (g) return g;
     const r = await handle(request, env, ctx);
     return r || env.ASSETS.fetch(request);
   }

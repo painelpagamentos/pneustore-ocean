@@ -3,9 +3,14 @@ import fs from 'node:fs'; import path from 'node:path';
 import { SITE, loadData, read, img, pimg, slugify, esc } from '../src/lib.mjs';
 import { home, listing, product, simple, purl } from '../src/pages.mjs';
 import { UTMIFY, V } from '../src/layout.mjs';
+import { SHIELD } from '../src/shield.mjs';
+import { TRAP } from '../server/guard.js';
 const D = loadData();
 const OUT = 'dist'; fs.rmSync(OUT, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); fs.mkdirSync(OUT, { recursive: true });
 fs.cpSync('public', OUT, { recursive: true });
+// arquivos do painel saem de /assets (público) e vão para /velocidade/_a, que o Worker só entrega para quem entrou no painel
+fs.mkdirSync(path.join(OUT, 'velocidade', '_a'), { recursive: true });
+for (const f of fs.readdirSync(path.join(OUT, 'assets')).filter(f => /^admin[\w-]*\.(js|css)$/.test(f))) fs.renameSync(path.join(OUT, 'assets', f), path.join(OUT, 'velocidade', '_a', f));
 const urls = [];
 // "/a/b" vira dist/a/b.html (servido em /a/b, sem barra no fim, igual ao site atual); "/x/" vira dist/x/index.html
 const write = (p, html, sitemap = true) => { const f = path.join(OUT, p === '/' ? 'index.html' : p.endsWith('/') ? p + 'index.html' : p.endsWith('.html') ? p : p + '.html'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); if (sitemap) urls.push(p); };
@@ -59,7 +64,7 @@ fs.writeFileSync(path.join(OUT, '_data', 'variants.json'), JSON.stringify(varian
 fs.writeFileSync(path.join(OUT, '_data', 'reviews.json'), '{}');
 // produtos sem estoque (sem página): o 404 manda para a categoria deles
 fs.copyFileSync('data/oos.json', path.join(OUT, '_data', 'oos.json'));
-const INJECT = UTMIFY + `<script src="/js/tracking.js?v=${V}"></script><script src="/assets/wa.js?v=1"></script><script src="/assets/rec/loader.js?v=5" defer></script>`;
+const INJECT = SHIELD + UTMIFY + `<script src="/js/tracking.js?v=${V}"></script><script src="/assets/wa.js?v=1"></script><script src="/assets/rec/loader.js?v=5" defer></script>`;
 const fromTpl = f => fs.readFileSync(f, 'utf8').replace(/<head([^>]*)>/i, m => m + INJECT);
 fs.writeFileSync(path.join(OUT, 'checkout.html'), fromTpl('src/checkout-page.html'));
 fs.writeFileSync(path.join(OUT, 'obrigado.html'), fromTpl('src/obrigado-page.html'));
@@ -69,10 +74,13 @@ const sp = (p, ...c) => { const s = p.specs.find(x => c.includes(x.c)); return s
 const IDX = D.products.map((p, k) => ({ i: p.id, s: p.slug, t: p.title, b: p.brand, bi: p.brandImg ? img(p.brandImg) : '', c: p.catPath, p: p.price, r: p.regular, rt: p.rating, rc: p.ratingCount, im: pimg(p, true), se: p.seal ? img(p.seal) : '', e: p.inmetro ? p.inmetro.energyEfficiency || '' : '', w: p.inmetro ? p.inmetro.waterAdhesion || '' : '', nz: p.inmetro ? p.inmetro.externalNoise || '' : '', wd: p.width, pf: p.profile, rm: p.rim, ld: (p.load || '').split(' ')[0], vl: (p.speed || '').split(' ')[0], tr: sp(p, 'Tipo de Terreno'), rf: sp(p, 'RFT - Run Flat'), fs: p.freeShip ? 1 : 0, k }));
 fs.writeFileSync(path.join(OUT, 'products-index.json'), JSON.stringify(IDX));
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE.url}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
-fs.writeFileSync(path.join(OUT, 'robots.txt'), process.env.NOINDEX === '1' ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\nDisallow: /carrinho/\nDisallow: /checkout\nDisallow: /busca/\nSitemap: ${SITE.url}/sitemap.xml\n`);
+// robots.txt: buscadores entram; robôs de IA e de SEO que copiam conteúdo ficam de fora (o Worker também bloqueia pelo user-agent).
+// A armadilha (TRAP) fica proibida aqui: robô educado não entra, robô de cópia entra e é bloqueado. O caminho do painel NÃO aparece aqui de propósito.
+const NOBOTS = ['GPTBot', 'ChatGPT-User', 'OAI-SearchBot', 'CCBot', 'ClaudeBot', 'Claude-Web', 'anthropic-ai', 'Google-Extended', 'PerplexityBot', 'Bytespider', 'Amazonbot', 'Applebot-Extended', 'cohere-ai', 'Diffbot', 'Omgilibot', 'ImagesiftBot', 'Timpibot', 'AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'PetalBot', 'DataForSeoBot', 'BLEXBot', 'serpstatbot', 'ia_archiver', 'archive.org_bot'];
+fs.writeFileSync(path.join(OUT, 'robots.txt'), process.env.NOINDEX === '1' ? 'User-agent: *\nDisallow: /\n' : `${NOBOTS.map(b => `User-agent: ${b}\nDisallow: /\n`).join('\n')}\nUser-agent: *\nAllow: /\nDisallow: /carrinho/\nDisallow: /checkout\nDisallow: /busca/\nDisallow: /_data/\nDisallow: /products-index.json\nDisallow: ${TRAP}\nSitemap: ${SITE.url}/sitemap.xml\n`);
 const redFile = 'data/redirects.txt';
 fs.writeFileSync(path.join(OUT, '_redirects'), (fs.existsSync(redFile) ? fs.readFileSync(redFile, 'utf8').trim() + '\n' : '') + '/cart /carrinho/ 301\n/checkout/v2/* /checkout 302\n/conta/* /rastreio/ 302\n');
-fs.writeFileSync(path.join(OUT, '_headers'), ['/img/*', '/css/*', '/js/*'].map(r => r + '\n  Cache-Control: public, max-age=31536000, immutable').join('\n') + '\n/assets/*\n  Cache-Control: public, max-age=604800\n/_data/*\n  Cache-Control: public, max-age=300\n/products-index.json\n  Cache-Control: public, max-age=300\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n');
+fs.writeFileSync(path.join(OUT, '_headers'), ['/img/*', '/css/*', '/js/*'].map(r => r + '\n  Cache-Control: public, max-age=31536000, immutable').join('\n') + '\n/assets/*\n  Cache-Control: public, max-age=604800\n/_data/*\n  Cache-Control: public, max-age=300\n/products-index.json\n  Cache-Control: public, max-age=300\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Content-Security-Policy: frame-ancestors \'self\'; base-uri \'self\'; object-src \'none\'\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n');
 // Tira do dist/ as imagens de site (img/s) que nenhuma página usa: o plano grátis do Workers aceita até 20.000 arquivos
 {
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);

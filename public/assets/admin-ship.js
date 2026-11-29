@@ -1,5 +1,5 @@
-// /admin/historico-etapas — Histórico de atualizações das etapas de envio (automáticas e manuais) + horários do cron.
-// Servidor: src/worker/admin-ship-api.js > shipLogApi (GET /admin/api/ship/log)
+// /velocidade/historico-etapas — Histórico de atualizações das etapas de envio (automáticas e manuais) + horários do cron.
+// Servidor: src/worker/admin-ship-api.js > shipLogApi (GET /velocidade/api/ship/log)
 (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -19,8 +19,8 @@
     return 'há ' + Math.round(s / 86400) + ' dia(s)';
   };
   function get() {
-    return fetch('/admin/api/ship/log', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) {
-      if (r.status === 401) { location.href = '/admin'; throw new Error('401'); }
+    return fetch('/velocidade/api/ship/log', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) {
+      if (r.status === 401) { location.href = '/velocidade'; throw new Error('401'); }
       return r.json();
     });
   }

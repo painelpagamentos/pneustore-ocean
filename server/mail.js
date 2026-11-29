@@ -1,5 +1,5 @@
 // E-mails da loja (Resend): Pix gerado, lembrete do Pix, recuperação de carrinho, pagamento confirmado e rastreio.
-// Tudo fica DESLIGADO até a chave do Resend ser cadastrada e o envio ser ligado em /admin → Entrega, gravação e uso → E-mails.
+// Tudo fica DESLIGADO até a chave do Resend ser cadastrada e o envio ser ligado em /velocidade → Entrega, gravação e uso → E-mails.
 // Chave: variável RESEND_API_KEY (Cloudflare) ou campo no /admin. Remetente: MAIL_FROM / MAIL_REPLY_TO ou os campos do /admin.
 import { safeUrl } from './rastreio.js';
 import { kvGet, kvPut } from './db.js';

@@ -1,4 +1,4 @@
-// Link de pedido criado no /admin (nome, valor e gateway): o cliente abre /checkout?link=<id>, preenche os dados e paga o Pix.
+// Link de pedido criado no /velocidade (nome, valor e gateway): o cliente abre /checkout?link=<id>, preenche os dados e paga o Pix.
 // O item mostra o nome informado e a logo da loja; frete grátis. Vale por 30 dias ou até ser pago.
 import { kvGet, kvPut, db } from './db.js';
 

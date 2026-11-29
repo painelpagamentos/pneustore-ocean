@@ -1,10 +1,10 @@
-// Rotas dinâmicas da Pneustore (mesmo checkout da Pneustore): pedido por Pix, painel /admin, gravação das visitas,
+// Rotas dinâmicas da Pneustore (mesmo checkout da Pneustore): pedido por Pix, painel /velocidade, gravação das visitas,
 // recuperação de carrinho e rastreio. O resto do site é estático (dist/).
 import { isIpBlocked } from './block.js';
 import { waPick } from './whatsapp.js';
 import { linkApi } from './links.js';
 import { bumpConfig, bumpInfo, createPix, pixSwitch, pixState, pixCopyBeacon, orderStatus, gatewayWebhook, uploadReceipt } from './pay.js';
-import { adminRoute } from './admin.js';
+import { adminRoute, authed } from './admin.js';
 import { recIngest, recConfig } from './rec.js';
 import { unsubPage } from './mail.js';
 import { rastreioLookup, rastreioComprovante } from './rastreio.js';
@@ -58,7 +58,7 @@ export async function handle(request, env, ctx) {
       if (path === '/api/pixcopy') return await pixCopyBeacon(request, env);
       if (path === '/api/pixswitch') return await pixSwitch(request, env, () => loadVariants(request, env), ctx);
       if (path === '/email/descadastrar') return await unsubPage(request, env);
-      if (path.startsWith('/admin/')) return await adminRoute(request, env, path);
+      if (path.startsWith('/velocidade/')) return await adminRoute(request, env, path);
       if ((m = path.match(/^\/webhooks\/(ironpay|pixzy|invictus|legacy|assetpay|buckpay|fastsoft|aura|unipay|vaultic|deflow|infinigate)$/))) return await gatewayWebhook(request, env, m[1], ctx);
       return new Response('Método não permitido', { status: 405 });
     }
@@ -73,13 +73,15 @@ export async function handle(request, env, ctx) {
     if (path === '/email/descadastrar') return await unsubPage(request, env);
     if (/^\/pedido\/[A-Za-z0-9_-]{4,64}$/.test(path)) return await env.ASSETS.fetch(new URL('/checkout', request.url)); // acompanhamento do pedido: a mesma página do checkout
     if ((m = path.match(/^\/api\/order\/([A-Za-z0-9_-]{4,64})$/))) return await orderStatus(env, m[1]);
-    if (path === '/admin' || path.startsWith('/admin/')) return await adminRoute(request, env, path);
+    // arquivos do painel (JS/CSS): só para quem entrou no painel (o CSS da tela de login é liberado)
+    if ((m = path.match(/^\/velocidade\/_a\/(admin[\w-]*\.(?:js|css))$/))) return (m[1] === 'admin.css' || await authed(request, env)) ? await env.ASSETS.fetch(request) : new Response('Não encontrado', { status: 404 });
+    if (path === '/velocidade' || path.startsWith('/velocidade/')) return await adminRoute(request, env, path);
     if ((m = path.match(/^\/api\/recover\/([a-f0-9]{16,64})$/))) return await recoverData(env, m[1]);
     if ((m = path.match(/^\/recuperar\/([a-f0-9]{16,64})$/)) && validSid(m[1])) return recoverPage(m[1]);
     return null;
   } catch (err) {
     console.error('Erro:', err && err.stack || err);
-    if (path.startsWith('/admin/api/')) return new Response(JSON.stringify({ ok: false, error: 'Erro interno: ' + String(err && err.message || err).slice(0, 300) }), { status: 500, headers: { 'content-type': 'application/json; charset=utf-8' } });
+    if (path.startsWith('/velocidade/api/')) return new Response(JSON.stringify({ ok: false, error: 'Erro interno: ' + String(err && err.message || err).slice(0, 300) }), { status: 500, headers: { 'content-type': 'application/json; charset=utf-8' } });
     return new Response('Erro interno', { status: 500 });
   }
 }

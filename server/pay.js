@@ -201,7 +201,7 @@ export async function bumpInfo(env, ref, getVariants) {
 
 // ------------------------------------------------------------ rotas
 export async function createPix(request, env, getVariants, ctx, opts = {}) {
-  env = await withSettings(env); // liga/desliga e pesos definidos no /admin
+  env = await withSettings(env); // liga/desliga e pesos definidos no /velocidade
   if (!activeGateways(env).length) {
     return json({ ok: false, error: 'Pagamento indisponível no momento (configuração ausente).' }, 503);
   }
@@ -314,7 +314,7 @@ export async function createPix(request, env, getVariants, ctx, opts = {}) {
   return json({ ok: true, order: { hash: orderId, amount, status: tx.status, pixCode: tx.pixCode, pixImage: tx.pixImage, expiresAt, name: customer.name.split(' ')[0] } });
 }
 
-// GET /api/pixstate/<hash> — o checkout pergunta, ao abrir/atualizar com um Pix já gerado, se o gateway foi trocado no /admin DEPOIS de o Pix ser criado
+// GET /api/pixstate/<hash> — o checkout pergunta, ao abrir/atualizar com um Pix já gerado, se o gateway foi trocado no /velocidade DEPOIS de o Pix ser criado
 // (e o Pix está em outro gateway que não é mais o primeiro da fila). Se sim, o checkout gera um Pix novo no gateway atual.
 // Não refaz Pix já pago, nem de link de pedido com gateway fixo, nem se o gateway da fila não mudou.
 export async function pixState(env, hash) {
@@ -367,7 +367,7 @@ export async function pixSwitch(request, env, getVariants, ctx) {
   return createPix(req2, env, getVariants, ctx, { skip });
 }
 
-// POST /api/pixcopy { order } — o cliente tocou em "Copiar código Pix" (o /admin mostra se copiou ou não)
+// POST /api/pixcopy { order } — o cliente tocou em "Copiar código Pix" (o /velocidade mostra se copiou ou não)
 export async function pixCopyBeacon(request, env) {
   const b = await request.json().catch(() => null);
   const hash = b && String(b.order || '');
@@ -399,7 +399,7 @@ export async function orderStatus(env, hash) {
 }
 
 // Postbacks dos gateways. Nunca confiamos no corpo: só descobrimos qual pedido é e reconsultamos o gateway.
-// Registro dos últimos avisos (webhooks) recebidos: mostra se o gateway está avisando e como o pedido ficou (consulta em /admin/api/webhooks)
+// Registro dos últimos avisos (webhooks) recebidos: mostra se o gateway está avisando e como o pedido ficou (consulta em /velocidade/api/webhooks)
 const WH_LOG = 'log:webhooks';
 async function logWebhook(env, row) {
   try { const l = (await kvGet(env, WH_LOG)) || []; l.push(row); await kvPut(env, WH_LOG, l.slice(-80)); } catch (e) { /* log é só diagnóstico */ }

@@ -1,4 +1,4 @@
-// /admin → Order bump: vendas do kit para espumante a R$ 59,90 (oferta para quem leva o Kit Sphere 450 ml) e a conversão do checkout antes e
+// /velocidade → Order bump: vendas do kit para espumante a R$ 59,90 (oferta para quem leva o Kit Sphere 450 ml) e a conversão do checkout antes e
 // depois do order bump. Tudo vem dos pedidos (tabela de leads): funil por dia, kits Sphere pagos, quantos levaram o bump e quanto ele rendeu.
 import { db, kvGet, kvPut } from './db.js';
 

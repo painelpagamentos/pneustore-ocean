@@ -9,12 +9,19 @@
     "binding": "ASSETS",
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash",
-    // só estas rotas passam pelo Worker; o resto do site sai direto dos arquivos estáticos
-    "run_worker_first": ["/api/*", "/webhooks/*", "/email/*", "/admin", "/admin/*", "/pedido/*", "/recuperar/*"]
+    // páginas, dados, API e painel passam pelo Worker (proteções em server/guard.js); imagens, CSS e JS saem direto, sem custo
+    "run_worker_first": ["/*", "!/img/*", "!/css/*", "!/js/*", "!/assets/*", "!/favicon.ico"]
   },
   // Banco D1 (pedidos, clientes, comprovantes e configurações do painel): criado sozinho no 1º deploy; as tabelas o próprio Worker cria
   "d1_databases": [{ "binding": "DB", "database_name": "pneustore-pedidos" }],
   // Rotina (a cada 10 min): Pix pendentes, e-mails de lembrete e carrinho abandonado, limpeza das gravações
   "triggers": { "crons": ["*/10 * * * *"] },
+  // Limite de acessos por IP (server/guard.js): páginas 120/min, buscadores 600/min, API 30/min, login do painel 5/min
+  "ratelimits": [
+    { "name": "RL_PAGE", "namespace_id": "4101", "simple": { "limit": 120, "period": 60 } },
+    { "name": "RL_BOT", "namespace_id": "4102", "simple": { "limit": 600, "period": 60 } },
+    { "name": "RL_API", "namespace_id": "4103", "simple": { "limit": 30, "period": 60 } },
+    { "name": "RL_LOGIN", "namespace_id": "4104", "simple": { "limit": 5, "period": 60 } }
+  ],
   "keep_vars": true
 }

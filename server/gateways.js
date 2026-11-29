@@ -907,8 +907,8 @@ export function pickOrder(env, amount, previousKey, rnd = Math.random()) {
   return [first, ...usable.filter(g => g !== first).sort((a, b) => weight(b) - weight(a))];
 }
 
-// ------------------------------------------------------------ configuração pelo /admin
-// O /admin guarda no KV ("cfg:gateways") quais gateways ficam ligados e o peso de cada um. Vale na hora e tem
+// ------------------------------------------------------------ configuração pelo /velocidade
+// O /velocidade guarda no KV ("cfg:gateways") quais gateways ficam ligados e o peso de cada um. Vale na hora e tem
 // prioridade sobre PAYMENT_GATEWAYS / GATEWAY_WEIGHTS (que continuam como valor inicial). As chaves de API
 // continuam só nas variáveis do Cloudflare (nunca no KV).
 const CFG_KEY = 'cfg:gateways';

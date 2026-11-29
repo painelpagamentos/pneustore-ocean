@@ -1,5 +1,5 @@
 // Rodízio de WhatsApp em esteira: cada cliente NOVO vai para o próximo número ligado da lista (1º, 2º, 3º… e volta ao 1º).
-// A ordem é a do /admin (arrastar para mudar). O cliente mantém o mesmo número nas próximas visitas (cookie wa_id).
+// A ordem é a do /velocidade (arrastar para mudar). O cliente mantém o mesmo número nas próximas visitas (cookie wa_id).
 import { kvGet, kvPut } from './db.js';
 
 const CFG_KEY = 'cfg:whatsapp';

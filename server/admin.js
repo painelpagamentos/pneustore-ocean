@@ -1,4 +1,4 @@
-// Painel /admin: pedidos, carrinhos abandonados, comprovantes e recuperação por WhatsApp.
+// Painel /velocidade: pedidos, carrinhos abandonados, comprovantes e recuperação por WhatsApp.
 // Senha = variável ADMIN_TOKEN. Sessão por cookie HttpOnly (HMAC da senha, nunca a senha em si).
 import { blockedList, blockIp, unblockIp, closeSid } from './block.js';
 import { getLead, saveLead, addEvent, listLeadMeta, validSid, STEP_LABEL, shippingOptions, saveShipping } from './leads.js';
@@ -28,7 +28,7 @@ async function hmac(secret, msg) {
 }
 const cookieOf = (request, name) => (request.headers.get('cookie') || '').split(/;\s*/).map(x => x.split('=')).find(x => x[0] === name)?.[1] || '';
 
-async function authed(request, env) {
+export async function authed(request, env) {
   if (!env.ADMIN_TOKEN) return false;
   const c = cookieOf(request, 'adm');
   if (c && safeEq(c, await hmac(env.ADMIN_TOKEN, 'pneustore-admin-v1'))) return true;
@@ -40,25 +40,25 @@ async function authed(request, env) {
 const PAGE_HEAD = '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="/favicon.ico">';
 
 function loginPage(msg, status = 200) {
-  return new Response(`<!doctype html><html lang="pt-BR"><head>${PAGE_HEAD}<title>Pneustore</title><link rel="stylesheet" href="/assets/admin.css?v=16"></head><body class="adm-login">
-<form class="adm-login__box" method="post" action="/admin/login"><img src="/img/site/logo.png" alt="Pneustore" width="180">${msg ? `<p class="adm-err">${esc(msg)}</p>` : ''}<label>Senha<input type="password" name="password" autocomplete="current-password" autofocus required></label><button type="submit">Entrar</button></form></body></html>`,
+  return new Response(`<!doctype html><html lang="pt-BR"><head>${PAGE_HEAD}<title>Pneustore</title><link rel="stylesheet" href="/velocidade/_a/admin.css?v=16"></head><body class="adm-login">
+<form class="adm-login__box" method="post" action="/velocidade/login"><img src="/img/site/logo.png" alt="Pneustore" width="180">${msg ? `<p class="adm-err">${esc(msg)}</p>` : ''}<label>Senha<input type="password" name="password" autocomplete="current-password" autofocus required></label><button type="submit">Entrar</button></form></body></html>`,
   { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 }
 
 // Identidade e recursos do painel (a estrutura é a mesma nas lojas; muda só isto)
 const ADM_CFG = '<script>window.ADM=' + JSON.stringify({"name": "Pneustore", "slug": "pn", "logo": "/img/site/logo.png", "brand": "#4e008e", "brandDark": "#3e0075", "emojis": ["🚗", "🛞", "✅", "😊"], "hiNamed": ["Olá, {n}! Tudo bem? 🚗", "Oi, {n}! Aqui é da Pneustore ✨", "Oi, {n}! Tudo bem por aí? 😊"], "hiAnon": ["Olá! Tudo bem? 🚗", "Oi! Aqui é da Pneustore ✨"], "bye": ["Qualquer dúvida é só me chamar por aqui 😊", "Se precisar de ajuda para achar a medida certa do seu pneu, é só falar ✨", "Fico à disposição! 🚗"], "gateways": ["aura", "buckpay", "ironpay", "pixzy", "invictus", "legacy", "assetpay", "fastsoft", "unipay", "vaultic", "deflow", "infinigate"], "gwHelp": "Vale na hora, sem novo deploy. As chaves de API ficam nas variáveis do Cloudflare (IRONPAY_*, PIXZY_API_TOKEN, INVICTUS_API_KEY, LEGACY_PUBLIC_KEY e LEGACY_SECRET_KEY, ASSETPAY_SECRET_KEY e ASSETPAY_PUBLIC_KEY, BUCKPAY_API_TOKEN e BUCKPAY_USER_AGENT, UNIPAY_PUBLIC_KEY e UNIPAY_SECRET_KEY, VAULTIC_API_KEY e VAULTIC_WEBHOOK_SECRET, DEFLOW_KEY_ID e DEFLOW_SECRET, INFINIGATE_DEPOSIT_KEY e INFINIGATE_WEBHOOK_KEY), nunca aqui; gateways sem chave não podem ser ligados. Valores abaixo do mínimo de um gateway (Pixzy: R$ 5,00) pulam para o próximo.", "flags": {"receiptsB64": true, "rec": true}}).replace(/</g, '\\u003c') + '</script>';
-const SHELL_JS = '<script src="/assets/admin-shell.js?v=11"></script>';
+const SHELL_JS = '<script src="/velocidade/_a/admin-shell.js?v=11"></script>';
 
 // páginas extras do painel: ao vivo/gravações e auditoria do dia
 function subPage(title, script) {
-  return new Response(`<!doctype html><html lang="pt-BR"><head>${PAGE_HEAD}<title>${title} · Pneustore</title><link rel="stylesheet" href="/assets/admin.css?v=16"><link rel="stylesheet" href="/assets/rec/player.css"></head><body>
-<div id="app"><p class="adm-loading">Carregando…</p></div>${ADM_CFG}${SHELL_JS}<script src="/assets/rec/player.min.js"></script><script src="/assets/${script}?v=10"></script></body></html>`,
+  return new Response(`<!doctype html><html lang="pt-BR"><head>${PAGE_HEAD}<title>${title} · Pneustore</title><link rel="stylesheet" href="/velocidade/_a/admin.css?v=16"><link rel="stylesheet" href="/assets/rec/player.css"></head><body>
+<div id="app"><p class="adm-loading">Carregando…</p></div>${ADM_CFG}${SHELL_JS}<script src="/assets/rec/player.min.js"></script><script src="/velocidade/_a/${script}?v=10"></script></body></html>`,
   { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 }
 
 function appPage() {
-  return new Response(`<!doctype html><html lang="pt-BR"><head>${PAGE_HEAD}<title>Pneustore</title><link rel="stylesheet" href="/assets/admin.css?v=16"></head><body>
-<div id="app"><p class="adm-loading">Carregando…</p></div>${ADM_CFG}${SHELL_JS}<script src="/assets/admin.js?v=50"></script></body></html>`,
+  return new Response(`<!doctype html><html lang="pt-BR"><head>${PAGE_HEAD}<title>Pneustore</title><link rel="stylesheet" href="/velocidade/_a/admin.css?v=16"></head><body>
+<div id="app"><p class="adm-loading">Carregando…</p></div>${ADM_CFG}${SHELL_JS}<script src="/velocidade/_a/admin.js?v=50"></script></body></html>`,
   { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 }
 
@@ -221,7 +221,7 @@ async function migrateStep(env, body) {
     return { ok: true, phase, n: stmts.length, i: next.i, cursor: next.cursor, done: next.i >= KV_PREFIXES.length };
   }
 
-  if (phase === 'receipts') { // só a lista (chave + dados); os arquivos vêm pelo /admin/file/<chave> e voltam por /admin/api/migrate/receipt
+  if (phase === 'receipts') { // só a lista (chave + dados); os arquivos vêm pelo /velocidade/file/<chave> e voltam por /velocidade/api/migrate/receipt
     const r = await env.STORE.list({ prefix: 'rcpt:', limit: 25, cursor: body.cursor || undefined });
     return { ok: true, phase, items: r.keys.map(k => ({ key: k.name, meta: k.metadata || {} })), cursor: r.list_complete ? null : r.cursor, done: r.list_complete };
   }
@@ -277,32 +277,32 @@ export async function adminRoute(request, env, path) {
   const method = request.method;
   if (!env.ADMIN_TOKEN) return new Response('Painel desativado: defina a variável ADMIN_TOKEN.', { status: 503, headers: { 'x-robots-tag': 'noindex' } });
 
-  if (path === '/admin/login' && method === 'POST') {
+  if (path === '/velocidade/login' && method === 'POST') {
     const f = await request.formData().catch(() => null);
     const pw = String((f && f.get('password')) || '');
     if (pw && safeEq(pw, env.ADMIN_TOKEN)) {
       const c = await hmac(env.ADMIN_TOKEN, 'pneustore-admin-v1');
-      return new Response(null, { status: 303, headers: { location: '/admin', 'set-cookie': `adm=${c}; Path=/; Max-Age=604800; HttpOnly; Secure; SameSite=Strict`, 'cache-control': 'no-store' } });
+      return new Response(null, { status: 303, headers: { location: '/velocidade', 'set-cookie': `adm=${c}; Path=/; Max-Age=604800; HttpOnly; Secure; SameSite=Strict`, 'cache-control': 'no-store' } });
     }
     await new Promise(r => setTimeout(r, 800)); // freia tentativas de força bruta
     return loginPage('Senha incorreta.', 401);
   }
-  if (path === '/admin/logout') return new Response(null, { status: 303, headers: { location: '/admin', 'set-cookie': 'adm=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict' } });
+  if (path === '/velocidade/logout') return new Response(null, { status: 303, headers: { location: '/velocidade', 'set-cookie': 'adm=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict' } });
 
   if (!(await authed(request, env))) {
-    if (path.startsWith('/admin/api/')) return json({ ok: false, error: 'unauthorized' }, 401);
+    if (path.startsWith('/velocidade/api/')) return json({ ok: false, error: 'unauthorized' }, 401);
     return loginPage('');
   }
 
-  if (path === '/admin' && method === 'GET') return appPage();
-  if (path === '/admin/gravacoes' && method === 'GET') return subPage('Ao vivo e gravações', 'admin-rec.js');
-  if (path === '/admin/auditoria' && method === 'GET') return subPage('Auditoria do checkout', 'admin-audit.js');
-  if (path === '/admin/order-bump' && method === 'GET') return subPage('Order bump', 'admin-bump.js');
-  if (path === '/admin/historico-etapas' && method === 'GET') return subPage('Rotina automática', 'admin-ship.js');
+  if (path === '/velocidade' && method === 'GET') return appPage();
+  if (path === '/velocidade/gravacoes' && method === 'GET') return subPage('Ao vivo e gravações', 'admin-rec.js');
+  if (path === '/velocidade/auditoria' && method === 'GET') return subPage('Auditoria do checkout', 'admin-audit.js');
+  if (path === '/velocidade/order-bump' && method === 'GET') return subPage('Order bump', 'admin-bump.js');
+  if (path === '/velocidade/historico-etapas' && method === 'GET') return subPage('Rotina automática', 'admin-ship.js');
   if (!env.DB) return json({ ok: false, error: 'Banco D1 (binding DB) não configurado' }, 503);
 
   // arquivo antigo de comprovante direto do KV (só para a migração para o D1)
-  let m = path.match(/^\/admin\/file\/(.+)$/);
+  let m = path.match(/^\/velocidade\/file\/(.+)$/);
   if (m && method === 'GET') {
     const key = decodeURIComponent(m[1]);
     if (!env.STORE || !key.startsWith('rcpt:')) return new Response('Não encontrado', { status: 404 });
@@ -311,29 +311,29 @@ export async function adminRoute(request, env, path) {
     return new Response(r.value, { headers: { 'content-type': (r.metadata && r.metadata.type) || 'application/octet-stream', 'content-disposition': 'inline', 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' } });
   }
   // comprovante do D1: devolve base64 em JSON (o navegador monta o arquivo; o Worker não decodifica, por causa do limite de CPU)
-  if ((m = path.match(/^\/admin\/api\/receipt\/(.+)$/)) && method === 'GET') {
+  if ((m = path.match(/^\/velocidade\/api\/receipt\/(.+)$/)) && method === 'GET') {
     const f = await dbReceiptFile(env, decodeURIComponent(m[1]));
     return f ? json({ ok: true, type: f.type, size: f.size, at: f.at, note: f.note, b64: f.b64 }) : json({ ok: false }, 404);
   }
-  if (path === '/admin/comprovantes') return new Response(null, { status: 303, headers: { location: '/admin' } });
+  if (path === '/velocidade/comprovantes') return new Response(null, { status: 303, headers: { location: '/velocidade' } });
 
-  if (path === '/admin/api/rec/sessions' && method === 'GET') return recSessions(env, new URL(request.url));
-  if ((m = path.match(/^\/admin\/api\/rec\/([a-f0-9]{16,64})\/events$/)) && method === 'GET') return recEvents(env, m[1], new URL(request.url).searchParams.get('after'));
-  if ((m = path.match(/^\/admin\/api\/rec\/([a-f0-9]{16,64})\/marks$/)) && method === 'GET') return json({ ok: true, marks: await recMarksOf(env, m[1]) });
-  if (path === '/admin/api/audit' && method === 'GET') return auditDay(env, new URL(request.url).searchParams.get('day'));
-  if (path === '/admin/api/block-ip' && method === 'GET') return json({ ok: true, list: await blockedList(env, true) });
-  if (path === '/admin/api/config' && method === 'GET') return json({ ok: true, ...(await configApi(env)) });
-  if (path === '/admin/api/leads' && method === 'GET') return listApi(env);
-  if (path === '/admin/api/webhooks' && method === 'GET') return json({ ok: true, log: await webhookLog(env) });
-  if (path === '/admin/api/bump' && method === 'GET') return json(await bumpView(env));
-  if (path === '/admin/api/ship/log' && method === 'GET') return shipLogApi(env);
-  if (path === '/admin/api/export/pedidos.csv' && method === 'GET') return exportPaid(env);
-  if (path === '/admin/api/whatsapp' && method === 'GET') return json(await waView(env));
-  if (path === '/admin/api/links' && method === 'GET') return json({ ok: true, links: await listLinks(env) });
-  if (path === '/admin/api/mail' && method === 'GET') return json(await mailSettingsView(env));
-  if (path === '/admin/api/settings' && method === 'GET') return json({ ok: true, ...(await gatewaySettings(env)) });
-  if (path === '/admin/api/migrate/status' && method === 'GET') return json({ ok: true, legacy: !!env.STORE, migrated: await kvGet(env, 'meta:migrated'), d1: await dbCounts(env) });
-  if ((m = path.match(/^\/admin\/api\/lead\/([a-f0-9]+)$/)) && method === 'GET') return detailApi(request, env, m[1]);
+  if (path === '/velocidade/api/rec/sessions' && method === 'GET') return recSessions(env, new URL(request.url));
+  if ((m = path.match(/^\/velocidade\/api\/rec\/([a-f0-9]{16,64})\/events$/)) && method === 'GET') return recEvents(env, m[1], new URL(request.url).searchParams.get('after'));
+  if ((m = path.match(/^\/velocidade\/api\/rec\/([a-f0-9]{16,64})\/marks$/)) && method === 'GET') return json({ ok: true, marks: await recMarksOf(env, m[1]) });
+  if (path === '/velocidade/api/audit' && method === 'GET') return auditDay(env, new URL(request.url).searchParams.get('day'));
+  if (path === '/velocidade/api/block-ip' && method === 'GET') return json({ ok: true, list: await blockedList(env, true) });
+  if (path === '/velocidade/api/config' && method === 'GET') return json({ ok: true, ...(await configApi(env)) });
+  if (path === '/velocidade/api/leads' && method === 'GET') return listApi(env);
+  if (path === '/velocidade/api/webhooks' && method === 'GET') return json({ ok: true, log: await webhookLog(env) });
+  if (path === '/velocidade/api/bump' && method === 'GET') return json(await bumpView(env));
+  if (path === '/velocidade/api/ship/log' && method === 'GET') return shipLogApi(env);
+  if (path === '/velocidade/api/export/pedidos.csv' && method === 'GET') return exportPaid(env);
+  if (path === '/velocidade/api/whatsapp' && method === 'GET') return json(await waView(env));
+  if (path === '/velocidade/api/links' && method === 'GET') return json({ ok: true, links: await listLinks(env) });
+  if (path === '/velocidade/api/mail' && method === 'GET') return json(await mailSettingsView(env));
+  if (path === '/velocidade/api/settings' && method === 'GET') return json({ ok: true, ...(await gatewaySettings(env)) });
+  if (path === '/velocidade/api/migrate/status' && method === 'GET') return json({ ok: true, legacy: !!env.STORE, migrated: await kvGet(env, 'meta:migrated'), d1: await dbCounts(env) });
+  if ((m = path.match(/^\/velocidade\/api\/lead\/([a-f0-9]+)$/)) && method === 'GET') return detailApi(request, env, m[1]);
 
   // ações (POST): exigem cabeçalho x-admin (proteção extra contra CSRF)
   if (method === 'POST') {
@@ -344,11 +344,11 @@ export async function adminRoute(request, env, path) {
     const shipRes = await handleShipRoutes(path, body, env);
     if (shipRes) return shipRes;
 
-    if (path === '/admin/api/block-ip') {
+    if (path === '/velocidade/api/block-ip') {
       if (body.action === 'remove') return json(await unblockIp(env, body.ip));
       return json(await blockIp(env, body.ip, body.note));
     }
-    if (path === '/admin/api/config') {
+    if (path === '/velocidade/api/config') {
       if (body.purgeRecordings) { const pr = await recPurge(env); return json({ ok: true, purgeLeft: pr && pr.left ? pr.left : 0, ...(await configApi(env)) }); }
       else {
         if (Array.isArray(body.shipping)) { const r = await saveShipping(env, body.shipping); if (r.error) return json({ ok: false, error: r.error }, 400); }
@@ -356,20 +356,20 @@ export async function adminRoute(request, env, path) {
       }
       return json({ ok: true, ...(await configApi(env)) });
     }
-    if ((m = path.match(/^\/admin\/api\/rec\/([a-f0-9]{16,64})\/delete$/))) { await closeSid(env, m[1]); return recDelete(env, m[1]); }
-    if (path === '/admin/api/migrate') return json(await migrateStep(env, body));
-    if (path === '/admin/api/migrate/receipt') return json(await migrateReceipt(env, body));
+    if ((m = path.match(/^\/velocidade\/api\/rec\/([a-f0-9]{16,64})\/delete$/))) { await closeSid(env, m[1]); return recDelete(env, m[1]); }
+    if (path === '/velocidade/api/migrate') return json(await migrateStep(env, body));
+    if (path === '/velocidade/api/migrate/receipt') return json(await migrateReceipt(env, body));
 
-    if (path === '/admin/api/mail') {
+    if (path === '/velocidade/api/mail') {
       const r = await mailSaveSettings(env, body);
       return r.error ? json({ ok: false, error: r.error }, 400) : json(await mailSettingsView(env));
     }
-    if (path === '/admin/api/mail/test') {
+    if (path === '/velocidade/api/mail/test') {
       const r = await sendTestMail(env, String(body.to || '').trim(), String(body.type || 'pix'));
       return r.error ? json({ ok: false, error: r.error }, 400) : json({ ok: true });
     }
     // Botão "Testar" de cada gateway: faz o fluxo do checkout (link de pedido com o gateway fixo) e devolve o Pix de R$ 89,90 para copiar e pagar
-    if (path === '/admin/api/gateway-test') {
+    if (path === '/velocidade/api/gateway-test') {
       const key = String(body.gateway || '');
       const g = GATEWAYS[key];
       if (!g) return json({ ok: false, error: 'Gateway inválido.' }, 400);
@@ -391,32 +391,32 @@ export async function adminRoute(request, env, path) {
       if (!d.ok) return json({ ok: false, error: d.error || 'Não foi possível gerar o Pix neste gateway.' }, res.status >= 400 ? res.status : 502);
       return json({ ok: true, gateway: key, label: g.label, order: d.order });
     }
-    if (path === '/admin/api/links') {
+    if (path === '/velocidade/api/links') {
       if (body.remove) { await removeLink(env, String(body.remove)); return json({ ok: true, links: await listLinks(env) }); }
       const r = await createLink(env, body);
       return r.error ? json({ ok: false, error: r.error }, 400) : json({ ok: true, link: r.link, links: await listLinks(env) });
     }
-    if (path === '/admin/api/whatsapp') {
+    if (path === '/velocidade/api/whatsapp') {
       const r = await waSave(env, body);
       return r.error ? json({ ok: false, error: r.error }, 400) : json(await waView(env));
     }
-    if (path === '/admin/api/mail/bulk-tracking') {
+    if (path === '/velocidade/api/mail/bulk-tracking') {
       const r = await bulkTrackingNotice(env, { dryRun: !!body.dryRun, limit: Number(body.limit) || 20 });
       return r.error ? json({ ok: false, error: r.error }, 400) : json(r);
     }
-    if ((m = path.match(/^\/admin\/api\/lead\/([a-f0-9]+)\/tracking$/))) {
+    if ((m = path.match(/^\/velocidade\/api\/lead\/([a-f0-9]+)\/tracking$/))) {
       const r = await saveTracking(env, m[1], body);
       return r.error ? json({ ok: false, error: r.error }, 400) : json({ ok: true, mail: r.mail });
     }
-    if (path === '/admin/api/settings') {
+    if (path === '/velocidade/api/settings') {
       const r = await saveGatewayConfig(env, body);
       if (r.error) return json({ ok: false, error: r.error }, 400);
       return json({ ok: true, ...(await gatewaySettings(env)) });
     }
 
-    if (path === '/admin/api/bump') return json(body.cfg && typeof body.cfg === 'object' ? await setBumpCfg(env, body.cfg) : await bumpSetSince(env, body.since));
+    if (path === '/velocidade/api/bump') return json(body.cfg && typeof body.cfg === 'object' ? await setBumpCfg(env, body.cfg) : await bumpSetSince(env, body.since));
 
-    if (path === '/admin/api/refresh') {
+    if (path === '/velocidade/api/refresh') {
       // O painel manda os Pix pendentes do PERÍODO escolhido (hoje, 7 dias, mês, máximo...) em lotes de até 25; sem lista, confere os 25 mais recentes
       let hashes = Array.isArray(body.hashes) ? body.hashes.map(String).filter(h => /^[a-z]{2}_[A-Za-z0-9_-]{3,80}$/.test(h)).slice(0, 25) : null;
       if (!hashes) hashes = ((await listLeadMeta(env)) || []).filter(x => x.s === 'pix' && x.h).sort((a, b) => String(b.u).localeCompare(String(a.u))).slice(0, 25).map(x => x.h);
@@ -428,7 +428,7 @@ export async function adminRoute(request, env, path) {
       return json({ ok: true, checked: hashes.length, paid });
     }
 
-    if ((m = path.match(/^\/admin\/api\/lead\/([a-f0-9]+)\/(check|note|event|delete)$/))) {
+    if ((m = path.match(/^\/velocidade\/api\/lead\/([a-f0-9]+)\/(check|note|event|delete)$/))) {
       const sid = m[1], act = m[2];
       const l = await getLead(env, sid);
       if (!l) return json({ ok: false }, 404);

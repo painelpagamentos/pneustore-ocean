@@ -469,3 +469,5 @@ ul{list-style:none}
 .simple .txt ul,.simple .txt ol{margin:0 0 12px 20px}.simple .txt ul{list-style:disc}.simple .txt li{margin-bottom:4px}
 .simple .txt table{border-collapse:collapse;margin:12px 0}.simple .txt td,.simple .txt th{border:1px solid #f0f0f0;padding:6px 10px}
 .simple .txt img{margin:12px 0}
+.hp{position:absolute!important;left:-10000px!important;top:auto;width:1px;height:1px;overflow:hidden}
+img{-webkit-user-drag:none;user-select:none}

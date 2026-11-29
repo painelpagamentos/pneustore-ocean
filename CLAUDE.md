@@ -30,7 +30,7 @@ loja/
   data/                   products.json, categories_n.json, pages.json, testimonials.json (versionados)
   dist/                   gerado no deploy (não versionar)
 ```
-- Site = **estático** (rápido, sem servidor). Só `/api/*`, `/webhooks/*`, `/admin*`, `/pedido/*`, `/recuperar/*`, `/email/*` passam pelo Worker (`run_worker_first`).
+- Site = **estático** (rápido, sem servidor). Só `/api/*`, `/webhooks/*`, `/velocidade*`, `/pedido/*`, `/recuperar/*`, `/email/*` passam pelo Worker (`run_worker_first`).
 - Banco: **D1** (binding `DB`). O próprio Worker cria as tabelas. O deploy cria o D1 sozinho se `database_id` for omitido.
 - Pagamento: **Pix** via gateways (Aura, BuckPay, IronPay, Pixzy, Invictus, Legacy, AssetPay, Unipay). O painel liga/desliga e ordena.
 
@@ -89,7 +89,7 @@ loja/
   (o override é **`PIXZY_API_BASE`**, não `PIXZY_BASE`).
 - Playwright: produto → escolher variação → adicionar → `/carrinho/` → "Finalizar compra" → preencher (`f_nome`, `f_mail`, `f_cel`, `document`; depois `zip`, `street`, `number`, `neighborhood`, `city`, `state`) → `#ck-gen` (Gerar Pix) → conferir Pix na tela.
 - Pagar: `POST /webhooks/pixzy` com `{"transaction":{"id":"<tx>","status":"paid","metadata":{"pedido_id":"<hash do pedido, ex.: pz_tx-...>"}}}` (ver o hash na tela do Pix) → `/api/order/<hash>` deve dar `paid`.
-- Conferir: painel (`GET /admin/api/leads` com `Authorization: Bearer <token>`), `/api/rastreio` com o CPF (válido), `/obrigado`, UTMs em `mdn_utms`, console sem erro de JS e sem 404 em `/api`, `/_data`, `/assets`.
+- Conferir: painel (`GET /velocidade/api/leads` com `Authorization: Bearer <token>`), `/api/rastreio` com o CPF (válido), `/obrigado`, UTMs em `mdn_utms`, console sem erro de JS e sem 404 em `/api`, `/_data`, `/assets`.
 - Admin: POSTs exigem também o cabeçalho `x-admin: 1`.
 
 ## Armadilhas já encontradas

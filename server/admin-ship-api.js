@@ -1,4 +1,4 @@
-// Rotas de etapa de envio usadas pelo /admin
+// Rotas de etapa de envio usadas pelo /velocidade
 import { getLead, saveLead, addEvent, listLeadMeta, validSid } from './leads.js';
 import { setShipStage, bulkAdvanceStages, SHIP_STAGES, effectiveStage, shipLabel, AUTO_SHIP } from './ship.js';
 import { dbShipLog, kvGet } from './db.js';
@@ -10,12 +10,12 @@ export { SHIP_STAGES, effectiveStage, shipLabel };
 
 export async function handleShipRoutes(path, body, env) {
   let m;
-  if ((m = path.match(/^\/admin\/api\/lead\/([a-f0-9]+)\/ship$/))) {
+  if ((m = path.match(/^\/velocidade\/api\/lead\/([a-f0-9]+)\/ship$/))) {
     const deps = { getLead, saveLead, addEvent, validSid };
     const r = await setShipStage(env, m[1], body || {}, deps);
     return r.error ? json({ ok: false, error: r.error }, 400) : json(r);
   }
-  if (path === '/admin/api/ship/advance') {
+  if (path === '/velocidade/api/ship/advance') {
     const deps = {
       listLeadMeta,
       getLead,
@@ -29,7 +29,7 @@ export async function handleShipRoutes(path, body, env) {
   return null;
 }
 
-// GET /admin/api/ship/log: histórico de atualizações de etapa (manuais e automáticas), horários do cron e última execução
+// GET /velocidade/api/ship/log: histórico de atualizações de etapa (manuais e automáticas), horários do cron e última execução
 export async function shipLogApi(env) {
   const log = await dbShipLog(env, 300);
   if (!log) return json({ ok: false, error: 'Não foi possível ler o banco agora. Tente de novo.' }, 503);

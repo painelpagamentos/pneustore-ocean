@@ -25,6 +25,20 @@ Observação: o site atual **não é SAP Commerce**; é a plataforma **Verum Com
 - A InfiniGate não tem rota de consulta: o Pix criado fica no D1 (`ig:<id>`) e só um aviso com assinatura HMAC válida (até 5 min), do mesmo id e com o valor certo marca o pedido como pago. O `webhookUrl` vai automático quando o site está em https.
 - Testado local com InfiniGate simulada: Pix gerado (R$ 236,79 enviado como 236.79, CPF e externalId certos); aviso com assinatura falsa e aviso antigo recusados (401); valor pago a menor não marca pago; aviso certo marca pago; aviso repetido não duplica; painel mostra pago. Não testado com a InfiniGate de verdade.
 
+### Segurança (29/11/2026)
+- **Painel mudou de /velocidade para /velocidade** (o /velocidade dá 404). Os arquivos do painel saíram de /assets e só são entregues para quem entrou (/velocidade/_a/). O caminho do painel não aparece no robots.txt nem no JS público.
+- Proteções no Worker (`server/guard.js`), que agora roda antes de páginas, dados e API (`run_worker_first`; imagens, CSS e JS continuam saindo direto):
+  - bloqueia programas de cópia e raspagem e robôs de IA/SEO pelo user-agent (curl, python, HTTrack, Scrapy, navegador sem tela, GPTBot, AhrefsBot...); Google, Bing e prévias de link (WhatsApp, Facebook...) passam;
+  - armadilha `/vitrine-completa` (link escondido, proibido no robots.txt): quem abre fica com o IP bloqueado por 24 h (aparece no painel, em Bloquear IP);
+  - catálogo e preços (`/products-index.json`, `/_data/*`) só saem para páginas do próprio site;
+  - POST em /api só com Origin do próprio site;
+  - limite por IP (Rate Limiting do Workers): páginas 120/min, buscadores 600/min, API 30/min, login do painel 5/min.
+- No navegador: anti-clone (página aberta fora dos domínios da loja vai para o site verdadeiro; domínios extras em ALLOWED_HOSTS no build; no teste NOINDEX=1 libera *.workers.dev), bloqueio de iframe (CSP frame-ancestors + X-Frame-Options), navegador controlado por robô (navigator.webdriver) não recebe o catálogo completo, fotos sem arrastar nem botão direito.
+- robots.txt proíbe robôs de IA e de SEO.
+- Testado local: 30 verificações (bloqueios, armadilha, limites, painel com e sem senha) + compra normal no Chrome (listagem, carrinho, Pix) + painel.
+- Custo: cada página vista agora conta como 1 requisição do Worker (grátis até 100 mil por dia; plano pago US$ 5/mês = 10 milhões por mês). Recomendado no painel da Cloudflare quando o domínio estiver lá: Bot Fight Mode, Hotlink Protection e Email Obfuscation (Security/Scrape Shield).
+- Para teste local com curl ou Playwright: variável GUARD_OFF=1 desliga os filtros.
+
 ### Testado (local, `wrangler dev` + gateway Pix simulado em 127.0.0.1:9101)
 - (2º teste, depois das páginas e fotos novas: 2 pneus = R$ 473,58, pago no painel.)
 - Produto → carrinho (4 pneus = R$ 947,16, mesmo total do site atual) → checkout com UTMs → Pix gerado → webhook pago → `/api/order` = paid → painel mostra pago com total e UTMs → rastreio por CPF ok. Valor enviado ao gateway: 94716 centavos.

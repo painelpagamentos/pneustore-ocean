@@ -186,7 +186,7 @@ export async function recCleanup(env) {
   ]);
 }
 
-// ------------------------------------------------------------ /admin/api/rec/*
+// ------------------------------------------------------------ /velocidade/api/rec/*
 const LEAD_COLS = 'l.name AS name, l.phone AS phone, l.step AS step, l.status AS status, l.total AS total';
 
 export async function recSessions(env, url) {

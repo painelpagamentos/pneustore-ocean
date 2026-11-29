@@ -1,4 +1,4 @@
-// Painel /admin (cliente). Os dados vêm de /admin/api/*, protegidos por cookie de sessão.
+// Painel /velocidade (cliente). Os dados vêm de /velocidade/api/*, protegidos por cookie de sessão.
 (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -168,7 +168,7 @@
   // ------------------------------------------------------------ gateways de pagamento (mesma página nas lojas)
   function settingsPage(box) {
     box.innerHTML = '<div class="adm-loading">Carregando…</div>';
-    api('/admin/api/settings').then(function (d) {
+    api('/velocidade/api/settings').then(function (d) {
       if (!d.ok) { box.innerHTML = '<div class="a-empty">Não foi possível abrir as configurações.</div>'; return; }
       var gws = d.gateways, label = {};
       gws.forEach(function (g) { label[g.key] = g.label; });
@@ -197,7 +197,7 @@
         gws.forEach(function (g) { var li = box.querySelector('[data-gw="' + g.key + '"]'); var on = li.querySelector('[data-gw-on]').checked; if (on && g.configured) any = true; body.gateways[g.key] = { enabled: on, weight: g.weight }; });
         if (!any) { toast('Ative pelo menos um gateway no fluxo.'); return; }
         var b = e.target; b.disabled = true;
-        api('/admin/api/settings', { body: body }).then(function (r) {
+        api('/velocidade/api/settings', { body: body }).then(function (r) {
           b.disabled = false; toast(r.ok ? 'Configuração salva. Já vale para os próximos Pix.' : (r.error || 'Não foi possível salvar'));
         }).catch(function () { b.disabled = false; });
       };
@@ -215,7 +215,7 @@
       if (tamt === null) return;
     }
     var old = btn.textContent; btn.disabled = true; btn.textContent = 'Gerando…';
-    api('/admin/api/gateway-test', { body: { gateway: key, document: tdoc, amount: tamt } }).then(function (r) {
+    api('/velocidade/api/gateway-test', { body: { gateway: key, document: tdoc, amount: tamt } }).then(function (r) {
       btn.disabled = false; btn.textContent = old;
       var m = document.createElement('div'); m.className = 'a-modal'; m.style.cssText = 'justify-content:center;align-items:center;z-index:70';
       var close = function () { clearInterval(testTimer); m.remove(); };
@@ -377,7 +377,7 @@
   // cada página mostra só as ações do seu assunto
   function topActions(view) {
     var refresh = '<button class="a-btn" id="a-refresh">↻ <span>Atualizar</span></button>';
-    if (view === 'pedidos') return refresh + '<button class="a-btn" id="a-check">Verificar Pix pendentes</button><a class="a-btn" id="a-export" href="/admin/api/export/pedidos.csv" download>⬇ Exportar pedidos pagos</a>';
+    if (view === 'pedidos') return refresh + '<button class="a-btn" id="a-check">Verificar Pix pendentes</button><a class="a-btn" id="a-export" href="/velocidade/api/export/pedidos.csv" download>⬇ Exportar pedidos pagos</a>';
     if (view === 'envios') return refresh + '<button class="a-btn" id="a-ship-all">Avançar etapas dos pagos</button>';
     if (view === 'visao' || view === 'abandonados') return refresh;
     return '';
@@ -399,7 +399,7 @@
       var b = e.target; if (b.disabled) return;
       if (!confirm('Avançar UMA etapa de envio em todos os pedidos pagos que ainda não foram entregues (até 80 por vez)? O cliente passa a ver a nova etapa em /rastreio.')) return;
       b.disabled = true; b.textContent = 'Avançando…';
-      api('/admin/api/ship/advance', { body: { limit: 80 } }).then(function (r) {
+      api('/velocidade/api/ship/advance', { body: { limit: 80 } }).then(function (r) {
         b.disabled = false; b.textContent = 'Avançar etapas dos pagos';
         if (!r.ok) { toast(r.error || 'Não foi possível avançar'); return; }
         toast(r.advanced + ' pedido(s) avançaram de etapa' + (r.skipped ? ' · ' + r.skipped + ' sem mudança (entregues)' : '') + (r.errors ? ' · ' + r.errors + ' erro(s)' : '')); load(true);
@@ -416,7 +416,7 @@
       var step = function () {
         if (!hs.length) return Promise.resolve();
         var lot = hs.splice(0, 25);
-        return api('/admin/api/refresh', { body: { hashes: lot } }).then(function (d) { done += lot.length; paid += (d && d.paid) || 0; b.textContent = 'Verificando… ' + done + '/' + total; return step(); });
+        return api('/velocidade/api/refresh', { body: { hashes: lot } }).then(function (d) { done += lot.length; paid += (d && d.paid) || 0; b.textContent = 'Verificando… ' + done + '/' + total; return step(); });
       };
       step().then(function () { toast(done + ' Pix verificados em ' + periodLabel() + ' · ' + paid + ' pago(s)'); }, function () { toast((done ? done + ' verificados antes do erro. ' : '') + 'Não foi possível concluir.'); })
         .then(function () { b.disabled = false; b.textContent = 'Verificar Pix pendentes'; load(true); });
@@ -456,7 +456,7 @@
     S.rows.forEach(function (r) { if (r.cat === 'paid' && inPeriod(r)) sh[stageGroup(r)]++; });
     var grp = function (title, link, cards) { return '<section class="a-sect a-sect--' + title.split(' ')[0].toLowerCase() + '"><div class="a-sect__h"><h2>' + title + '</h2>' + (link ? '<button type="button" class="a-link" data-go="' + link[0] + '">' + link[1] + ' →</button>' : '') + '</div><div class="a-stats">' + cards + '</div></section>'; };
     var lv = window.AdminLive || { n: 0, ck: 0 };
-    box.innerHTML = '<div class="a-livecard"><span class="a-livedot"></span><b class="n" id="a-livecount">' + lv.n + '</b><span class="t"><b>pessoa(s) no site agora</b><small><span id="a-liveck">' + lv.ck + '</span> no checkout · atualiza sozinho</small></span><a href="/admin/gravacoes">Ver ao vivo →</a></div>' +
+    box.innerHTML = '<div class="a-livecard"><span class="a-livedot"></span><b class="n" id="a-livecount">' + lv.n + '</b><span class="t"><b>pessoa(s) no site agora</b><small><span id="a-liveck">' + lv.ck + '</span> no checkout · atualiza sozinho</small></span><a href="/velocidade/gravacoes">Ver ao vivo →</a></div>' +
       '<div class="a-tb"><div class="a-tb__row">' + periodBar() + '</div></div>' +
       '<div class="a-card"><div class="a-card__head"><h2>Faturamento · ' + esc(periodLabel()) + '</h2></div><div class="a-revenue"><b>' + money(st.paidValue) + '</b>' +
       '<span class="a-sub">' + st.paid + ' pedido(s) pago(s)' + (st.paid ? ' · ticket médio ' + money(Math.round(st.paidValue / st.paid)) : '') + ' · contado no dia do pagamento</span></div></div>' +
@@ -494,7 +494,7 @@
     box.insertBefore(card, box.firstChild);
     fold(card, 'links', 'Para mandar no WhatsApp');
     var gwNames = { ironpay: 'Iron Pay', pixzy: 'Pixzy', invictus: 'InvictusPay', legacy: 'Legacy', assetpay: 'AssetPay', buckpay: 'BuckPay', fastsoft: 'Unipay v1', unipay: 'Unipay v2', aura: 'Aura', vaultic: 'Vaultic', deflow: 'DeFlow', infinigate: 'InfiniGate' };
-    api('/admin/api/settings').then(function (d) {
+    api('/velocidade/api/settings').then(function (d) {
       if (!d.ok) return;
       d.gateways.filter(function (g) { return g.configured; }).forEach(function (g) { $('#lk-gw', card).insertAdjacentHTML('beforeend', '<option value="' + esc(g.key) + '">Só ' + esc(g.label) + '</option>'); });
       $('#lk-gw', card).value = LK.gw;
@@ -528,11 +528,11 @@
     $('#lk-list', card).addEventListener('click', function (e) {
       var c = e.target.closest('[data-lk-copy]'), x = e.target.closest('[data-lk-del]');
       if (c) copy(c.getAttribute('data-lk-copy'), 'Link copiado');
-      if (x && confirm('Apagar este link? Quem já recebeu não conseguirá mais abrir.')) api('/admin/api/links', { body: { remove: x.getAttribute('data-lk-del') } }).then(function (r) { drawList(r.links); }).catch(function () {});
+      if (x && confirm('Apagar este link? Quem já recebeu não conseguirá mais abrir.')) api('/velocidade/api/links', { body: { remove: x.getAttribute('data-lk-del') } }).then(function (r) { drawList(r.links); }).catch(function () {});
     });
     $('#lk-go', card).onclick = function () {
       var b = this; b.disabled = true;
-      api('/admin/api/links', { body: { name: $('#lk-name', card).value, amount: $('#lk-amount', card).value, gateway: $('#lk-gw', card).value } }).then(function (r) {
+      api('/velocidade/api/links', { body: { name: $('#lk-name', card).value, amount: $('#lk-amount', card).value, gateway: $('#lk-gw', card).value } }).then(function (r) {
         b.disabled = false;
         if (!r.ok) { toast(r.error || 'Não foi possível gerar o link'); return; }
         showOut(r.link); drawList(r.links); $('#lk-name', card).value = LK.name = ''; $('#lk-amount', card).value = LK.amount = '';
@@ -541,7 +541,7 @@
     };
     if (LK.out) showOut(LK.out);
     if (LK.links) drawList(LK.links);
-    api('/admin/api/links').then(function (r) { if (r.ok) drawList(r.links); }).catch(function () {});
+    api('/velocidade/api/links').then(function (r) { if (r.ok) drawList(r.links); }).catch(function () {});
   }
 
   function renderList(box, V) {
@@ -634,7 +634,7 @@
     Array.prototype.forEach.call(box.querySelectorAll('[data-ship-next]'), function (b) {
       b.onclick = function () {
         b.disabled = true;
-        api('/admin/api/lead/' + b.dataset.shipNext + '/ship', { body: { next: true } }).then(function (r) {
+        api('/velocidade/api/lead/' + b.dataset.shipNext + '/ship', { body: { next: true } }).then(function (r) {
           if (!r.ok) { b.disabled = false; toast(r.error || 'Não foi possível avançar'); return; }
           toast('Etapa: ' + r.label); load(true);
         }).catch(function () { b.disabled = false; toast('Falha de conexão'); });
@@ -644,7 +644,7 @@
     Array.prototype.forEach.call(box.querySelectorAll('[data-ok]'), function (b) {
       b.onclick = function () {
         b.disabled = true; b.textContent = 'Marcando…';
-        api('/admin/api/lead/' + b.dataset.ok + '/event', { body: { k: 'recovered' } }).then(function (r) {
+        api('/velocidade/api/lead/' + b.dataset.ok + '/event', { body: { k: 'recovered' } }).then(function (r) {
           if (!r.ok) { b.disabled = false; b.textContent = 'Marcar recuperado'; toast('Não foi possível marcar'); return; }
           toast('Marcado como recuperado'); load(true);
         }).catch(function () { b.disabled = false; b.textContent = 'Marcar recuperado'; toast('Falha de conexão'); });
@@ -655,7 +655,7 @@
     Array.prototype.forEach.call(box.querySelectorAll('[data-cpl]'), function (b) {
       b.onclick = function () {
         b.disabled = true;
-        api('/admin/api/lead/' + b.dataset.cpl).then(function (d) {
+        api('/velocidade/api/lead/' + b.dataset.cpl).then(function (d) {
           if (!d.ok) { toast('Cliente não encontrado'); return; }
           copy(waLinkFor(d), 'Link do WhatsApp copiado com a mensagem pronta');
         }).catch(function () { toast('Não foi possível montar o link'); }).then(function () { b.disabled = false; });
@@ -674,7 +674,7 @@
       '<div class="a-sec" id="i-out" hidden></div></div>';
     function run(body, btn) {
       var out = $('#i-out', m); btn.disabled = true; var t = btn.textContent; btn.textContent = 'Importando…'; out.hidden = true;
-      api('/admin/api/import', { body: body }).then(function (r) {
+      api('/velocidade/api/import', { body: body }).then(function (r) {
         btn.disabled = false; btn.textContent = t;
         if (r.kvError) { out.innerHTML = '<h3>Não foi possível importar</h3><p style="color:#b42318"><b>O banco de dados (D1) recusou gravar.</b> Nada foi importado. Tente de novo em instantes; se persistir, veja os logs do Worker no Cloudflare.</p>'; out.hidden = false; return; }
         var h = '<h3>Resultado</h3><p><b>' + r.imported + '</b> pedido(s) importado(s) · ' + r.skipped + ' já estavam no painel' + (r.pending ? ' · <b>' + r.pending + ' ainda faltam</b> (clique de novo; cada clique importa um lote; repita até zerar)' : '') + '.</p>';
@@ -694,7 +694,7 @@
 
   // ------------------------------------------------------------ rodízio de WhatsApp (esteira: cada cliente novo vai para o próximo número da lista)
   function waCard(box) {
-    api('/admin/api/whatsapp').then(function (d) {
+    api('/velocidade/api/whatsapp').then(function (d) {
       if (!d.ok) return;
       var card = document.createElement('div'); card.className = 'a-card'; card.style.maxWidth = '760px';
       // Máscara do WhatsApp: +55 (DD) 99999-9999 (celular) ou +55 (DD) 9999-9999 (fixo). Aceita colar com +55, espaços, parênteses ou traço;
@@ -769,7 +769,7 @@
       $('#wa-save', card).onclick = function () {
         var numbers = all().map(function (r, i) { return { id: r.getAttribute('data-wa') || '', label: String(i + 1), phone: r.querySelector('.wa-phone').value, enabled: r.querySelector('[data-wa-on]').checked }; })
           .filter(function (n) { return n.phone.trim(); }); // linha em branco é ignorada
-        api('/admin/api/whatsapp', { body: { numbers: numbers } }).then(function (r) {
+        api('/velocidade/api/whatsapp', { body: { numbers: numbers } }).then(function (r) {
           if (r.ok) { toast('WhatsApp salvo. Já vale para os próximos clientes.'); waCard(box); } else toast(r.error || 'Não foi possível salvar');
         }).catch(function () { toast('Falha de conexão'); });
       };
@@ -798,7 +798,7 @@
   }
 
   function mailCard(box) {
-    api('/admin/api/mail').then(function (d) {
+    api('/velocidade/api/mail').then(function (d) {
       if (!d.ok) return;
       var card = document.createElement('div'); card.className = 'a-card'; card.style.maxWidth = '760px';
       var types = Object.keys(d.typeLabels).map(function (k) { return '<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" data-mt="' + k + '"' + (d.types[k] ? ' checked' : '') + '> ' + esc(d.typeLabels[k]) + '</label>'; }).join('');
@@ -821,18 +821,18 @@
         var body = { on: $('#m-on', card).checked, from: $('#m-from', card).value, replyTo: $('#m-reply', card).value, types: types2,
           delays: [$('#m-d1', card).value, $('#m-d2', card).value, $('#m-d3', card).value].filter(function (x) { return x; }).map(Number), reminderMin: Number($('#m-rem', card).value) || 20 };
         var key = $('#m-key', card); if (key && key.value.trim()) body.apiKey = key.value.trim();
-        api('/admin/api/mail', { body: body }).then(function (r) { toast(r.ok ? 'E-mails salvos' : (r.error || 'Não foi possível salvar')); if (r.ok) { card.remove(); mailCard(box); } }).catch(function () {});
+        api('/velocidade/api/mail', { body: body }).then(function (r) { toast(r.ok ? 'E-mails salvos' : (r.error || 'Não foi possível salvar')); if (r.ok) { card.remove(); mailCard(box); } }).catch(function () {});
       };
       $('#m-bulk', card).onclick = function () {
         var b = this, out = $('#m-bulk-out', card);
         b.disabled = true; out.textContent = 'Contando…';
-        api('/admin/api/mail/bulk-tracking', { body: { dryRun: true } }).then(function (c) {
+        api('/velocidade/api/mail/bulk-tracking', { body: { dryRun: true } }).then(function (c) {
           if (!c.ok) { b.disabled = false; out.textContent = ''; toast(c.error || 'Falhou'); return; }
           if (!c.pending) { b.disabled = false; out.textContent = 'Todos já receberam.'; return; }
           if (!confirm('Enviar o aviso de rastreio para ' + c.pending + ' cliente(s) que já pagaram?')) { b.disabled = false; out.textContent = ''; return; }
           var sent = 0, failed = 0;
           (function next() {
-            api('/admin/api/mail/bulk-tracking', { body: { limit: 20 } }).then(function (r) {
+            api('/velocidade/api/mail/bulk-tracking', { body: { limit: 20 } }).then(function (r) {
               if (!r.ok) { b.disabled = false; out.textContent = r.error || 'Falhou'; return; }
               sent += r.sent || 0; failed += r.failed || 0;
               out.textContent = 'Enviados: ' + sent + (failed ? ' · com erro: ' + failed : '') + (r.remaining ? ' · faltam ' + r.remaining : '');
@@ -843,7 +843,7 @@
       };
       $('#m-test', card).onclick = function () {
         var b = this; b.disabled = true;
-        api('/admin/api/mail/test', { body: { to: $('#m-to', card).value, type: $('#m-type', card).value } }).then(function (r) { b.disabled = false; toast(r.ok ? 'E-mail de teste enviado. Confira a caixa de entrada (e o spam).' : (r.error || 'Falhou')); }).catch(function () { b.disabled = false; toast('Falha de conexão'); });
+        api('/velocidade/api/mail/test', { body: { to: $('#m-to', card).value, type: $('#m-type', card).value } }).then(function (r) { b.disabled = false; toast(r.ok ? 'E-mail de teste enviado. Confira a caixa de entrada (e o spam).' : (r.error || 'Falhou')); }).catch(function () { b.disabled = false; toast('Falha de conexão'); });
       };
     }).catch(function () {});
   }
@@ -852,7 +852,7 @@
   function renderConfig(box, which) {
     which = which || 'sistema';
     box.innerHTML = '<div class="adm-loading">Carregando…</div>';
-    api('/admin/api/config').then(function (d) {
+    api('/velocidade/api/config').then(function (d) {
       if (!d.ok) { box.innerHTML = '<div class="a-empty">Não foi possível carregar.</div>'; return; }
       var u = d.usage || {}, mb = function (x) { return Math.round((x || 0) / 1048576); };
       var pct = u.dbBytes && u.dbLimit ? Math.min(100, Math.round(u.dbBytes / u.dbLimit * 100)) : null;
@@ -888,26 +888,26 @@
       $('#c-ships', box).addEventListener('click', function (e) { var b = e.target.closest('[data-remove-ship]'); if (b) b.parentNode.remove(); });
       $('#c-ship-save', box).onclick = function () {
         var rows = Array.prototype.map.call(box.querySelectorAll('[data-ship]'), function (r) { return { key: r.dataset.ship, name: $('[data-k=name]', r).value, price: $('[data-k=price]', r).value, days: $('[data-k=days]', r).value }; });
-        api('/admin/api/config', { body: { shipping: rows } }).then(function (r) { toast(r.ok ? 'Entrega salva. Já vale no checkout.' : (r.error || 'Não foi possível salvar')); if (r.ok) renderConfig(box); }).catch(function () {});
+        api('/velocidade/api/config', { body: { shipping: rows } }).then(function (r) { toast(r.ok ? 'Entrega salva. Já vale no checkout.' : (r.error || 'Não foi possível salvar')); if (r.ok) renderConfig(box); }).catch(function () {});
       };
       $('#c-save', box).onclick = function () {
-        api('/admin/api/config', { body: { recMode: $('#c-mode', box).value, recDays: Number($('#c-days', box).value) || 3 } }).then(function (r) { toast(r.ok ? 'Configurações salvas' : 'Não foi possível salvar'); }).catch(function () {});
+        api('/velocidade/api/config', { body: { recMode: $('#c-mode', box).value, recDays: Number($('#c-days', box).value) || 3 } }).then(function (r) { toast(r.ok ? 'Configurações salvas' : 'Não foi possível salvar'); }).catch(function () {});
       };
       var blkLoad = function () {
-        api('/admin/api/block-ip').then(function (r) {
+        api('/velocidade/api/block-ip').then(function (r) {
           var l = r.list || [], el = $('#c-blk-list', box); if (!el) return;
           el.innerHTML = l.length ? l.map(function (x) { return '<div class="a-act" style="margin-bottom:6px;justify-content:space-between"><span><b>' + esc(x.ip) + '</b> <span class="a-sub">' + esc(x.note || '') + '</span></span><button class="a-btn a-btn--sm" data-unblk="' + esc(x.ip) + '">Desbloquear</button></div>'; }).join('') : '<span class="a-sub">Nenhum IP bloqueado.</span>';
         }).catch(function () {});
       };
       if (which === 'sistema') {
         blkLoad();
-        $('#c-blk-add', box).onclick = function () { var v = $('#c-blk-ip', box).value.trim(); if (!v) return; api('/admin/api/block-ip', { body: { ip: v, action: 'add', note: 'manual' } }).then(function (r) { if (r.ok) { $('#c-blk-ip', box).value = ''; toast('IP bloqueado'); blkLoad(); } else toast(r.error || 'IP inválido'); }).catch(function () {}); };
-        $('#c-blk-list', box).addEventListener('click', function (e) { var b = e.target.closest('[data-unblk]'); if (b) api('/admin/api/block-ip', { body: { ip: b.getAttribute('data-unblk'), action: 'remove' } }).then(function () { toast('IP desbloqueado'); blkLoad(); }).catch(function () {}); });
+        $('#c-blk-add', box).onclick = function () { var v = $('#c-blk-ip', box).value.trim(); if (!v) return; api('/velocidade/api/block-ip', { body: { ip: v, action: 'add', note: 'manual' } }).then(function (r) { if (r.ok) { $('#c-blk-ip', box).value = ''; toast('IP bloqueado'); blkLoad(); } else toast(r.error || 'IP inválido'); }).catch(function () {}); };
+        $('#c-blk-list', box).addEventListener('click', function (e) { var b = e.target.closest('[data-unblk]'); if (b) api('/velocidade/api/block-ip', { body: { ip: b.getAttribute('data-unblk'), action: 'remove' } }).then(function () { toast('IP desbloqueado'); blkLoad(); }).catch(function () {}); });
       }
       $('#c-purge', box).onclick = function () {
         if (!confirm('Apagar todas as gravações das visitas? Os pedidos não são afetados.')) return;
         (function step() { // apaga em lotes (de uma vez sobrecarrega o banco); repete até acabar
-          api('/admin/api/config', { body: { purgeRecordings: true } }).then(function (r) {
+          api('/velocidade/api/config', { body: { purgeRecordings: true } }).then(function (r) {
             if (r && r.purgeLeft) { toast('Apagando gravações…'); setTimeout(step, 4000); } else { toast('Gravações apagadas'); renderConfig(box); }
           }).catch(function () { toast('Falhou; clique de novo para continuar'); });
         })();
@@ -928,7 +928,7 @@
 
   // Comprovantes ficam no D1 em base64; o navegador monta o arquivo (o servidor não decodifica)
   function receiptBlob(key) {
-    return api('/admin/api/receipt/' + encodeURIComponent(key)).then(function (r) {
+    return api('/velocidade/api/receipt/' + encodeURIComponent(key)).then(function (r) {
       if (!r.ok) throw new Error('nf');
       var bin = atob(r.b64), u = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
@@ -956,24 +956,24 @@
     var out = $('#a-mig .a-sub'); function say(t) { out.textContent = t; }
     btn.disabled = true; var tot = { leads: 0, kv: 0, rc: 0 };
     function loop(phase, cursor, i) {
-      return api('/admin/api/migrate', { body: { phase: phase, cursor: cursor, i: i } }).then(function (r) {
+      return api('/velocidade/api/migrate', { body: { phase: phase, cursor: cursor, i: i } }).then(function (r) {
         if (!r.ok) throw new Error(r.error || 'falhou');
         if (phase === 'leads') { tot.leads += r.n; say('Copiando clientes… ' + tot.leads); return r.cursor ? loop('leads', r.cursor) : loop('kv', undefined, 0); }
         if (phase === 'kv') { tot.kv += r.n; say('Copiando pedidos e configurações… ' + tot.kv); return r.done ? loop('receipts') : loop('kv', r.cursor, r.i); }
         if (phase === 'receipts') {
           return r.items.reduce(function (p, it) { return p.then(function () { return moveReceipt(it).then(function (n) { tot.rc += n; say('Copiando comprovantes… ' + tot.rc); }); }); }, Promise.resolve())
-            .then(function () { return r.cursor ? loop('receipts', r.cursor) : api('/admin/api/migrate', { body: { phase: 'done' } }); });
+            .then(function () { return r.cursor ? loop('receipts', r.cursor) : api('/velocidade/api/migrate', { body: { phase: 'done' } }); });
         }
       });
     }
     function moveReceipt(it) {
-      return api('/admin/api/migrate/receipt', { body: { key: it.key, check: true } }).then(function (c) {
+      return api('/velocidade/api/migrate/receipt', { body: { key: it.key, check: true } }).then(function (c) {
         if (c.have) return 0;
-        return fetch('/admin/file/' + encodeURIComponent(it.key), { credentials: 'same-origin' }).then(function (f) { return f.ok ? f.blob() : null; }).then(function (blob) {
+        return fetch('/velocidade/file/' + encodeURIComponent(it.key), { credentials: 'same-origin' }).then(function (f) { return f.ok ? f.blob() : null; }).then(function (blob) {
           if (!blob) return 0;
           return new Promise(function (res) { var fr = new FileReader(); fr.onload = function () { res(String(fr.result).replace(/^data:[^,]*,/, '')); }; fr.readAsDataURL(blob); }).then(function (b64) {
             var CH = 700000, total = Math.max(1, Math.ceil(b64.length / CH)), p = Promise.resolve();
-            for (var s = 0; s < total; s++) (function (s) { p = p.then(function () { return api('/admin/api/migrate/receipt', { body: { key: it.key, meta: it.meta, seq: s, total: total, b64: b64.slice(s * CH, (s + 1) * CH) } }); }); })(s);
+            for (var s = 0; s < total; s++) (function (s) { p = p.then(function () { return api('/velocidade/api/migrate/receipt', { body: { key: it.key, meta: it.meta, seq: s, total: total, b64: b64.slice(s * CH, (s + 1) * CH) } }); }); })(s);
             return p.then(function () { return 1; });
           });
         });
@@ -1157,7 +1157,7 @@
   }
 
   function openShip(sid) {
-    api('/admin/api/lead/' + sid).then(function (d) {
+    api('/velocidade/api/lead/' + sid).then(function (d) {
       if (!d.ok) { toast('Pedido não encontrado'); return; }
       var l = d.lead, c = l.customer || {}, a = l.address || {}, sp = l.shipping || {}, phone = digits(c.phone);
       var m = document.createElement('div'); m.className = 'a-modal';
@@ -1192,7 +1192,7 @@
       var code = $('#a-track-code', m).value.trim(); if (!code) { toast('Informe o código de rastreio'); return; }
       var tUrl = $('#a-track-url', m).value.trim(); if (!/^https?:\/\//i.test(tUrl)) { toast('Informe o site de rastreio com https://'); return; }
       var sendMail = $('#a-track-mail', m).checked; tks.disabled = true;
-      api('/admin/api/lead/' + sid + '/tracking', { body: { code: code, url: tUrl, send: sendMail } }).then(function (r) {
+      api('/velocidade/api/lead/' + sid + '/tracking', { body: { code: code, url: tUrl, send: sendMail } }).then(function (r) {
         tks.disabled = false;
         if (!r.ok) { toast(r.error || 'Não foi possível salvar'); return; }
         try { var cu = code.replace(/\s+/g, ''), at = tUrl.toUpperCase().lastIndexOf(cu.toUpperCase()); localStorage.setItem('ad_track_url', at > 0 ? tUrl.slice(0, at) : tUrl); } catch (e) {}
@@ -1205,7 +1205,7 @@
     var shipGo = function (body, btn) {
       var note = $('#a-ship-note', m); if (note && note.value.trim()) body.note = note.value.trim();
       if (btn) btn.disabled = true;
-      api('/admin/api/lead/' + sid + '/ship', { body: body }).then(function (r) {
+      api('/velocidade/api/lead/' + sid + '/ship', { body: body }).then(function (r) {
         if (btn) btn.disabled = false;
         if (!r.ok) { toast(r.error || 'Não foi possível atualizar a etapa'); return; }
         toast('Etapa: ' + r.label); close(); reopen(); load(true);
@@ -1216,7 +1216,7 @@
   }
 
   function openLead(sid, recover) {
-    api('/admin/api/lead/' + sid).then(function (d) {
+    api('/velocidade/api/lead/' + sid).then(function (d) {
       if (!d.ok) { toast('Cliente não encontrado'); return; }
       var l = d.lead, c = l.customer || {}, a = l.address || {}, ship = l.shipping || {};
       var phone = digits(c.phone);
@@ -1230,7 +1230,7 @@
       var rc = (d.receipts || []).map(function (r) {
         var isImg = /^image\//.test(r.type);
         if (FL.receiptsB64) return '<div class="a-rci" data-rc="' + esc(r.key) + '" data-img="' + (isImg ? 1 : 0) + '" data-small="' + ((r.size || 0) < 900000 ? 1 : 0) + '"><div class="a-rcpv"></div><button class="a-btn a-btn--sm" data-open-rc="' + esc(r.key) + '">' + (isImg ? '🖼 Abrir imagem' : '📄 Abrir PDF') + '</button><div class="a-sub">' + fmtDate(r.at) + ' · ' + Math.max(1, Math.round((r.size || 0) / 1024)) + ' KB' + (r.note ? '<br>' + esc(r.note) : '') + '</div></div>';
-        var href = '/admin/file/' + encodeURIComponent(r.key);
+        var href = '/velocidade/file/' + encodeURIComponent(r.key);
         return '<div><a href="' + href + '" target="_blank" rel="noopener">' + (isImg ? '<img src="' + href + '" alt="comprovante">' : '📄 Abrir PDF') + '</a><div class="a-sub">' + fmtDate(r.at) + (r.note ? '<br>' + esc(r.note) : '') + '</div></div>';
       }).join('');
       var utm = l.tracking || {};
@@ -1241,7 +1241,7 @@
           (phone ? '<a class="a-btn" target="_blank" rel="noopener" href="https://wa.me/55' + phone + '">Abrir conversa</a><button class="a-btn" data-copy="55' + phone + '">Copiar WhatsApp</button><button class="a-btn" id="a-cpwalink">Copiar link do WhatsApp</button>' : '') +
           (c.email ? '<button class="a-btn" data-copy="' + esc(c.email) + '">Copiar e-mail</button>' : '') + '</div></div>' : '') +
         '<div class="a-grp"><small>Pedido</small><div class="a-act">' +
-          (FL.rec ? '<a class="a-btn" href="/admin/gravacoes#' + esc(l.sid) + '" target="_blank" rel="noopener">▶ Ver gravação da sessão</a>' : '') +
+          (FL.rec ? '<a class="a-btn" href="/velocidade/gravacoes#' + esc(l.sid) + '" target="_blank" rel="noopener">▶ Ver gravação da sessão</a>' : '') +
           (l.orderHash ? '<button class="a-btn" id="a-verify">Verificar pagamento agora</button>' : '') +
           (d.cat !== 'paid' ? '<button class="a-btn" id="a-ok">Marcar como recuperado</button>' : '') +
           '<button class="a-btn" id="a-del" style="color:#b42318">Excluir</button></div></div></div>' +
@@ -1258,28 +1258,28 @@
       function close() { m.remove(); }
       m.onclick = function (e) { if (e.target === m || e.target.hasAttribute('data-close')) close(); };
       Array.prototype.forEach.call(m.querySelectorAll('[data-copy]'), function (b) { b.onclick = function () { copy(b.getAttribute('data-copy')); }; });
-      var ev = function (k, x) { return api('/admin/api/lead/' + sid + '/event', { body: { k: k, x: x } }); };
+      var ev = function (k, x) { return api('/velocidade/api/lead/' + sid + '/event', { body: { k: k, x: x } }); };
       var rec = $('#a-recover', m); if (rec) rec.onclick = function () { recoveryModal(d, ev, function () { close(); load(true); }); };
       if (FL.receiptsB64) wireReceipts(m);
       if (S.focusRc) { S.focusRc = false; var rcs = m.querySelector('.a-rc'); if (rcs && rcs.scrollIntoView) setTimeout(function () { rcs.scrollIntoView({ block: 'center' }); }, 80); }
       var cpwa = $('#a-cpwalink', m); if (cpwa) cpwa.onclick = function () { copy(waLinkFor(d), 'Link do WhatsApp copiado com a mensagem pronta'); };
-      var v = $('#a-verify', m); if (v) v.onclick = function () { v.disabled = true; api('/admin/api/lead/' + sid + '/check', { body: {} }).then(function (r) { toast(r.ok ? 'Status no gateway: ' + r.status : (r.error || 'Falhou')); if (r.ok) { close(); load(true).then(function () { openLead(sid); }); } else v.disabled = false; }); };
+      var v = $('#a-verify', m); if (v) v.onclick = function () { v.disabled = true; api('/velocidade/api/lead/' + sid + '/check', { body: {} }).then(function (r) { toast(r.ok ? 'Status no gateway: ' + r.status : (r.error || 'Falhou')); if (r.ok) { close(); load(true).then(function () { openLead(sid); }); } else v.disabled = false; }); };
       var okb = $('#a-ok', m); if (okb) okb.onclick = function () { ev('recovered').then(function () { toast('Marcado como recuperado'); close(); openLead(sid); }); };
       var gso = $('[data-openship]', m); if (gso) gso.onclick = function () { close(); openShip(sid); };
       var rok = $('#a-rok', m); if (rok) rok.onclick = function () { ev('receipt_ok').then(function () { toast('Comprovante conferido'); close(); openLead(sid); }); };
-      $('#a-notesave', m).onclick = function () { api('/admin/api/lead/' + sid + '/note', { body: { note: $('#a-note', m).value } }).then(function () { toast('Observação salva'); }); };
+      $('#a-notesave', m).onclick = function () { api('/velocidade/api/lead/' + sid + '/note', { body: { note: $('#a-note', m).value } }).then(function () { toast('Observação salva'); }); };
       (function () {
         var bb = $('#a-blockip', m); if (!bb) return;
         var ip = bb.getAttribute('data-ip');
         var paint = function (list) { var on = (list || []).some(function (x) { return x.ip === ip; }); bb.textContent = on ? 'Desbloquear IP' : 'Bloquear IP'; bb.style.color = on ? '#1f7a52' : '#b42318'; bb.setAttribute('data-on', on ? '1' : ''); };
-        api('/admin/api/block-ip').then(function (r) { paint(r.list); }).catch(function () {});
+        api('/velocidade/api/block-ip').then(function (r) { paint(r.list); }).catch(function () {});
         bb.onclick = function () {
           var on = bb.getAttribute('data-on') === '1';
           if (!on && !confirm('Bloquear o IP ' + ip + '? Quem usa esse IP não consegue mais acessar o checkout. Se for rede compartilhada (celular/Wi-Fi), outras pessoas também ficam bloqueadas.')) return;
-          api('/admin/api/block-ip', { body: { ip: ip, action: on ? 'remove' : 'add', note: (l.name || '') } }).then(function (r) { if (r.ok) { paint(r.list); toast(on ? 'IP desbloqueado' : 'IP bloqueado'); } else toast(r.error || 'Não foi possível'); }).catch(function () {});
+          api('/velocidade/api/block-ip', { body: { ip: ip, action: on ? 'remove' : 'add', note: (l.name || '') } }).then(function (r) { if (r.ok) { paint(r.list); toast(on ? 'IP desbloqueado' : 'IP bloqueado'); } else toast(r.error || 'Não foi possível'); }).catch(function () {});
         };
       })();
-      $('#a-del', m).onclick = function () { if (confirm('Excluir este cliente do painel? Isso não cancela o pedido no gateway.')) api('/admin/api/lead/' + sid + '/delete', { body: {} }).then(function () { close(); load(true); }); };
+      $('#a-del', m).onclick = function () { if (confirm('Excluir este cliente do painel? Isso não cancela o pedido no gateway.')) api('/velocidade/api/lead/' + sid + '/delete', { body: {} }).then(function () { close(); load(true); }); };
       if (recover && rec) rec.click();
     });
   }
@@ -1333,12 +1333,12 @@
     if (SH && SH.badge) SH.badge('sistema', pend ? '!' : '');
   }
   function migrate() {
-    api('/admin/api/migration').then(function (m) {
+    api('/velocidade/api/migration').then(function (m) {
       if (!m.ok || !m.enabled || !m.hasOldKv || (m.state && m.state.done)) { setMig(m); return; }
       setMig(m);
       (function step() {
-        api('/admin/api/migrate', { body: {} }).then(function (r) {
-          return api('/admin/api/migration').then(function (m2) {
+        api('/velocidade/api/migrate', { body: {} }).then(function (r) {
+          return api('/velocidade/api/migration').then(function (m2) {
             if (m2.state && m2.state.done) m2.justDone = true;
             setMig(m2); load(true);
             if (m2.state && m2.state.done) return;
@@ -1351,7 +1351,7 @@
 
   // ------------------------------------------------------------ carga
   function load(keepScroll, manual) {
-    return api('/admin/api/leads?t=' + Date.now()).then(function (d) {
+    return api('/velocidade/api/leads?t=' + Date.now()).then(function (d) {
       if (!d.ok) { if (manual) return false; app.innerHTML = '<p class="adm-loading">Erro ao carregar (' + esc(d.error || '') + '). Verifique se o banco D1 está configurado.</p>'; return false; }
       S.rows = d.rows; S.stats = d.stats; S.steps = d.steps; S.legacy = !!d.legacy;
       navBadge();
@@ -1361,9 +1361,9 @@
   }
   load().then(function () {
     if (FL.kvMigration) migrate();
-    // /admin#<sid> (vindo das gravações/auditoria): abre o cliente
+    // /velocidade#<sid> (vindo das gravações/auditoria): abre o cliente
     var h = location.hash.slice(1);
-    if (/^[a-f0-9]{16,64}$/.test(h)) { history.replaceState(null, '', '/admin'); openLead(h); }
+    if (/^[a-f0-9]{16,64}$/.test(h)) { history.replaceState(null, '', '/velocidade'); openLead(h); }
   });
   window.addEventListener('hashchange', function () { if (/^[a-f0-9]{16,64}$/.test(location.hash.slice(1))) return; render(); });
   S.timer = setInterval(function () { if (!document.hidden && !document.querySelector('.a-modal')) load(true); }, 60000);
