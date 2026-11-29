@@ -12,7 +12,7 @@ export const head = ({ title, desc, path, image, extra = '', noindex }) => `<!do
 <title>${esc(title)}</title>${desc ? `<meta name="description" content="${esc(desc)}">` : ''}
 <link rel="canonical" href="${SITE.url}${path || '/'}">${noindex || NOIDX ? '<meta name="robots" content="noindex">' : ''}
 <meta property="og:title" content="${esc(title)}"><meta property="og:type" content="website"><meta property="og:url" content="${SITE.url}${path || '/'}"><meta property="og:image" content="${image ? (image.startsWith('http') ? image : SITE.url + image) : SITE.url + '/img/site/logo.png'}">
-<link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/css/site.css?v=${V}">${extra}${UTMIFY}<script src="/js/tracking.js?v=${V}" defer></script><script src="/assets/wa.js?v=1" defer></script><script src="/assets/rec/loader.js?v=5" defer></script>
+<link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/css/site.css?v=${V}">${extra}${UTMIFY}<script src="/js/tracking.js?v=${V}" defer></script><script src="/assets/wa.js?v=${V}" defer></script><script src="/assets/rec/loader.js?v=${V}" defer></script>
 </head><body>`;
 
 // ----- Menu (mesma ordem e itens do site atual) -----

@@ -2,7 +2,11 @@
 // nas demais páginas, só se o painel estiver com "gravar o site inteiro". Assim a loja não baixa nem roda o gravador à toa.
 (function () {
   'use strict';
-  if (window.__ceRecLoader || /^\/admin/.test(location.pathname)) return;
+  if (window.__ceRecLoader || /^\/(admin|velocidade)/.test(location.pathname)) return;
+  // iPhone/iPad (Safari ou qualquer navegador do iOS): sem gravação. No iOS o gravador acompanha cada rolagem e cada mudança
+  // da página e faz a tela pular/recarregar durante a rolagem. (iPad novo se identifica como Mac: por isso o teste de toque.)
+  var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (ios) return;
   window.__ceRecLoader = 1;
   var critical = /^\/(carrinho|cart|checkout|pedido\/|obrigado)/.test(location.pathname);
   function load() {

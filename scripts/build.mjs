@@ -68,7 +68,7 @@ fs.mkdirSync(path.join(OUT, '_data', 'vb'), { recursive: true });
 fs.writeFileSync(path.join(OUT, '_data', 'reviews.json'), '{}');
 // produtos sem estoque (sem página): o 404 manda para a categoria deles
 fs.copyFileSync('data/oos.json', path.join(OUT, '_data', 'oos.json'));
-const INJECT = SHIELD + UTMIFY + `<script src="/js/tracking.js?v=${V}"></script><script src="/assets/wa.js?v=1"></script><script src="/assets/rec/loader.js?v=5" defer></script>`;
+const INJECT = SHIELD + UTMIFY + `<script src="/js/tracking.js?v=${V}"></script><script src="/assets/wa.js?v=${V}"></script><script src="/assets/rec/loader.js?v=${V}" defer></script>`;
 const fromTpl = f => fs.readFileSync(f, 'utf8').replace(/<head([^>]*)>/i, m => m + INJECT).replace(/(\/assets\/[\w.-]+\.(?:js|css))\?v=\w+/g, (m, f2) => f2 + '?v=' + V);
 fs.writeFileSync(path.join(OUT, 'checkout.html'), fromTpl('src/checkout-page.html'));
 fs.writeFileSync(path.join(OUT, 'obrigado.html'), fromTpl('src/obrigado-page.html'));
