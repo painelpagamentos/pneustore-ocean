@@ -25,12 +25,13 @@
     <h1>Quase lá!</h1>
     <p class="ck-sub">Assim que o Pix for confirmado esta página se atualiza sozinha. Se já pagou, aguarde alguns instantes.</p>
     <a class="ck-btn ck-btn--full" id="ty-wait-link" href="/checkout">Voltar ao pagamento</a>
+    <a class="ck-btn ck-btn--ghost ck-btn--full" href="/rastreio/" data-track style="margin-top:10px">Rastrear pedido</a>
   </section>
 
   <section class="ck-card ty-state" id="ty-missing" hidden>
     <h1>Não encontramos o pedido</h1>
     <p class="ck-sub">Confira o link ou fale com a gente pelo telefone (47) 3046-2551.</p>
-    <a class="ck-btn ck-btn--ghost" href="/">Voltar à loja</a>
+    <div class="ck-actions"><a class="ck-btn" href="/rastreio/" data-track>Rastrear pedido</a><a class="ck-btn ck-btn--ghost" href="/">Voltar à loja</a></div>
   </section>
 
   <div class="ty-grid" id="ty-ok" hidden>
@@ -39,7 +40,7 @@
       <h1 id="ty-title">Pagamento confirmado!</h1>
       <p class="ck-sub" id="ty-sub"></p>
       <p class="ty-order">Pedido <b id="ty-order"></b></p>
-      <a class="ck-btn ck-btn--pix ck-btn--full ty-track" id="ty-track" href="/rastreio">
+      <a class="ck-btn ck-btn--pix ck-btn--full ty-track" id="ty-track" href="/rastreio/" data-track>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8m18 0-9 5m9-5v8l-9 5m0-8L3 8m9 5v8M3 8v8l9 5"/></svg>Rastrear pedido
       </a>
       <p class="ty-hint">Entre com o <b>CPF usado na compra</b> para acompanhar o seu pedido. O código de rastreio será enviado em até <b>24 horas</b>.</p>

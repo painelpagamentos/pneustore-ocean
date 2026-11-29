@@ -133,7 +133,7 @@
   }
   // todos os filtros da barra (período, busca e os do painel "Filtros"); a contagem das abas ignora só a busca
   function passFilters(r, skipQ) {
-    return inPeriod(r) && (skipQ || matchQ(r)) && matchHas(r) && (!S.gw || gwOf(r) === S.gw) && (!S.us || (r.us || 'direto') === S.us) && (!S.rcpt || (S.rcpt === '1' ? (r.r || 0) > 0 : !(r.r || 0))) && (!S.trk || (S.trk === '1' ? !!r.tc : !r.tc));
+    return inPeriod(r) && (skipQ || matchQ(r)) && matchHas(r) && (!S.gw || gwOf(r) === S.gw) && (!S.us || (r.us || 'direto') === S.us) && (!S.rcpt || (S.rcpt === '1' ? (r.r || 0) > 0 : !(r.r || 0))) && (!S.trk || (S.trk === '1' ? !!r.tc : !r.tc)) && (!S.cli || (S.cli === '1' ? !!r.tk : !r.tk));
   }
   function visible() { return S.rows.filter(function (r) { return matchTab(r) && passFilters(r); }).sort(function (a, b) { return String(whenOf(b)).localeCompare(String(whenOf(a))); }); }
   function count(tab) {
@@ -336,7 +336,7 @@
   }
 
   // ------------------------------------------------------------ filtros (um só lugar: botão "Filtros" com painel, e etiquetas dos filtros ativos)
-  var FILTER_KEYS = ['gw', 'us', 'rcpt', 'has', 'trk'];
+  var FILTER_KEYS = ['gw', 'us', 'rcpt', 'has', 'trk', 'cli'];
   function originOptions() {
     var seen = {}; S.rows.forEach(function (r) { var k = r.us || 'direto'; seen[k] = (seen[k] || 0) + 1; });
     return Object.keys(seen).sort(function (a, b) { return seen[b] - seen[a]; }).slice(0, 20).map(function (k) { return [k, k]; });
@@ -350,7 +350,7 @@
     if (view === 'pedidos') d.push(['gw', 'Gateway', gatewayOptions()], ['rcpt', 'Comprovante', [['1', 'Com comprovante'], ['0', 'Sem comprovante']]]);
     if (view === 'pedidos' || view === 'abandonados') d.push(['us', 'Origem', originOptions()]);
     if (view === 'abandonados') d.push(['has', 'Contato', [['nome', 'Informou o nome'], ['contato', 'Deixou telefone ou e-mail']]]);
-    if (view === 'envios') d.push(['gw', 'Gateway', gatewayOptions()], ['trk', 'Rastreio', [['1', 'Com código'], ['0', 'Sem código']]]);
+    if (view === 'envios') d.push(['gw', 'Gateway', gatewayOptions()], ['trk', 'Rastreio', [['1', 'Com código'], ['0', 'Sem código']]], ['cli', 'Cliente rastreou?', [['1', 'Já rastreou'], ['0', 'Nunca rastreou']]]);
     return d.filter(function (x) { return x[2].length; });
   }
   function toolbar(V) {
@@ -602,7 +602,7 @@
 
   // Envios: pedidos pagos e em que etapa da entrega estão
   function shipRows(rows) {
-    return '<div class="a-tblwrap"><table class="a-tbl"><thead><tr><th>Pago em</th><th>Cliente</th><th>Destino</th><th>Etapa</th><th>Rastreio</th><th>Atualizado</th><th>Ações</th></tr></thead><tbody>' +
+    return '<div class="a-tblwrap"><table class="a-tbl"><thead><tr><th>Pago em</th><th>Cliente</th><th>Destino</th><th>Etapa</th><th>Rastreio</th><th>Cliente rastreou?</th><th>Atualizado</th><th>Ações</th></tr></thead><tbody>' +
       rows.map(function (r) {
         var id = shipStageOf({ shipStage: r.ss, trackCode: r.tc }), idx = shipIdx(id), g = stageGroup(r), when = r.pd || r.c || r.u;
         return '<tr><td data-l="Pago em"><b>' + ago(when) + '</b><div class="a-sub">' + fmtDate(when) + '</div></td>' +
@@ -610,6 +610,7 @@
           '<td data-l="Destino">' + (r.ct ? esc(r.ct) + (r.uf ? '/' + esc(r.uf) : '') : '<span class="a-sub">—</span>') + (r.sn ? '<div class="a-sub">' + esc(r.sn) + '</div>' : '') + '</td>' +
           '<td data-l="Etapa"><span class="a-st a-st--' + g + '">' + esc(SHIP_ST[idx][1]) + '</span><div class="a-prog" title="Etapa ' + (idx + 1) + ' de ' + SHIP_ST.length + '"><i style="width:' + Math.round((idx + 1) / SHIP_ST.length * 100) + '%"></i></div></td>' +
           '<td data-l="Rastreio">' + (r.tc ? '<span class="a-copy" data-cp-code="' + esc(r.tc) + '" title="Copiar código">' + esc(r.tc) + '</span>' : '<span class="a-sub">—</span>') + '</td>' +
+          '<td data-l="Cliente rastreou?">' + (r.tk ? '<span class="a-st a-st--delivered">Já rastreou</span><div class="a-sub">' + ago(r.tk) + ((r.tn || 0) > 1 ? ' · ' + r.tn + ' vezes' : '') + '</div>' : '<span class="a-st a-st--toship">Nunca rastreou</span>') + '</td>' +
           '<td data-l="Atualizado">' + (r.sa ? '<b>' + ago(r.sa) + '</b><div class="a-sub">' + fmtDate(r.sa) + '</div>' : '<span class="a-sub">—</span>') + '</td>' +
           '<td data-l="Ações"><div class="a-act"><button class="a-btn a-btn--sm a-btn--p" data-ship-open="' + r.sid + '">Gerenciar envio</button>' +
           (idx < SHIP_ST.length - 1 ? '<button class="a-btn a-btn--sm" data-ship-next="' + r.sid + '" title="Avançar para: ' + esc(SHIP_ST[idx + 1][1]) + '">Avançar ▸</button>' : '') +

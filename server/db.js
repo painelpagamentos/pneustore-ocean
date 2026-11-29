@@ -97,6 +97,7 @@ export async function dbListLeadMeta(env) {
       CASE WHEN status = 'paid' THEN COALESCE(json_extract(data, '$.paidAt'), (SELECT json_extract(e.value, '$.t') FROM json_each(data, '$.events') e WHERE json_extract(e.value, '$.k') = 'paid' LIMIT 1)) END AS pd,
       json_extract(data, '$.shipStage') AS ss,
       json_extract(data, '$.trackCode') AS tc,
+      json_extract(data, '$.trackLast') AS tk, json_extract(data, '$.trackCount') AS tn,
       json_extract(data, '$.address.city') AS ct, json_extract(data, '$.address.state') AS uf, json_extract(data, '$.shipping.name') AS sn,
       json_extract(data, '$.shipHistory[#-1].at') AS sa
       FROM ce_leads ORDER BY updated_at DESC LIMIT 200000`).all();

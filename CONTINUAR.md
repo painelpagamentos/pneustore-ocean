@@ -78,6 +78,13 @@ Observação: o site atual **não é SAP Commerce**; é a plataforma **Verum Com
 - Cada item do resumo tem − e + (no −, com 1 unidade, vira lixeira e tira o item); salva no carrinho do site (mdn_cart) e atualiza o painel. Não aparece em link de pedido nem em brinde; some depois que o Pix é gerado (o valor do Pix não muda).
 - Testado local: totais certos ao aumentar e remover, Pix gerado com o total ajustado.
 
+### Rastreio no painel, botão no obrigado e rodapé (29/11/2026)
+- Toda consulta em /rastreio (por CPF) grava no pedido: primeira, última e quantas vezes (`trackFirst/trackLast/trackCount`, evento "Cliente consultou o rastreio"), sem mudar a ordem dos pedidos.
+- Painel → Envios: coluna "Cliente rastreou?" (Já rastreou + quando e quantas vezes / Nunca rastreou) e filtro com o mesmo nome. Pedidos pagos antes desta versão aparecem como "Nunca rastreou" até o cliente consultar.
+- Página de obrigado: "Rastrear pedido" também em "Aguardando confirmação" e em "Pedido não encontrado"; vai para /rastreio/ já com o CPF da compra (abre direto nos pedidos).
+- Rodapé: retirado o bloco "Formas de pagamento / pix / Pagamento à vista no Pix..." (fica só a linha da empresa).
+- Testado local: consulta por CPF marcou os pedidos; painel mostrou os dois estados; botão do obrigado abriu o rastreio com os pedidos.
+
 ### Testado (local, `wrangler dev` + gateway Pix simulado em 127.0.0.1:9101)
 - (2º teste, depois das páginas e fotos novas: 2 pneus = R$ 473,58, pago no painel.)
 - Produto → carrinho (4 pneus = R$ 947,16, mesmo total do site atual) → checkout com UTMs → Pix gerado → webhook pago → `/api/order` = paid → painel mostra pago com total e UTMs → rastreio por CPF ok. Valor enviado ao gateway: 94716 centavos.

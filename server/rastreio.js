@@ -1,5 +1,6 @@
 // Rastreio do pedido: CPF -> status + timeline com cidade de cada etapa.
 import { db, kvGet, kvPut } from './db.js';
+import { getLead, saveLead, addEvent, validSid } from './leads.js';
 import { effectiveStage, shipIndex, shipLabel, stagesForLead, stageLabelWithPlace, stagePlace } from './ship.js';
 
 const digits = s => String(s || '').replace(/\D/g, '');
@@ -27,7 +28,7 @@ export async function rastreioLookup(request, env) {
   await kvPut(env, key, used + 1, 700);
   let rows = [];
   try {
-    rows = (await d.prepare(`SELECT order_hash AS h, created_at AS c, total AS t, data FROM ce_leads
+    rows = (await d.prepare(`SELECT sid, order_hash AS h, created_at AS c, total AS t, data FROM ce_leads
       WHERE status = 'paid' AND json_extract(data, '$.customer.document') = ?1 ORDER BY updated_at DESC LIMIT 20`).bind(cpf).all()).results || [];
   } catch (e) { return J({ ok: false, error: 'Não foi possível consultar agora.' }, 500); }
   const orders = rows.map(r => {
@@ -55,6 +56,18 @@ export async function rastreioLookup(request, env) {
       events
     };
   });
+  // painel → Envios: "já rastreou / nunca rastreou". Grava sem mudar a ordem dos pedidos (keepTime); falha aqui não atrapalha a consulta.
+  try {
+    const now = new Date().toISOString();
+    for (const r of rows.slice(0, 20)) {
+      if (!validSid(r.sid)) continue;
+      const l = await getLead(env, r.sid); if (!l) continue;
+      const recent = l.trackLast && Date.now() - Date.parse(l.trackLast) < 30 * 60 * 1000;
+      l.trackFirst = l.trackFirst || now; l.trackLast = now; l.trackCount = (l.trackCount || 0) + 1;
+      if (!recent) addEvent(l, 'tracked', 'Cliente consultou o rastreio');
+      await saveLead(env, l, { keepTime: true });
+    }
+  } catch (e) { console.error('rastreio (registro):', e.message); }
   return J({ ok: true, orders });
 }
 

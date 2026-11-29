@@ -15,6 +15,11 @@
   var helpUrl = 'https://wa.me/' + STORE_WA + '?text=' + encodeURIComponent(hello + (hash ? ' Pedido ' + hash + '.' : ''));
   if ($('#ty-help')) $('#ty-help').href = helpUrl;
 
+  // botões "Rastrear pedido": levam o CPF da compra para a página de rastreio (ela abre direto nos pedidos)
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-track]'); if (!a) return;
+    try { if (window.__tyCpf && window.__tyCpf.length === 11) sessionStorage.setItem('rt_cpf', window.__tyCpf); } catch (er) {}
+  });
   function addrText(a) {
     if (!a || !a.street) return '';
     return a.street + ', ' + a.number + (a.complement ? ' - ' + a.complement : '') + ' - ' + a.neighborhood + ', ' + a.city + '/' + a.state + ' - CEP ' + cep(a.zip);
@@ -55,7 +60,8 @@
     $('#ty-order').textContent = o.hash;
     $('#ty-eta').textContent = etaOf(d.shipping);
     try { if (d.paidAt) $('#ty-paid-at').textContent = new Date(d.paidAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }); } catch (e) {}
-    $('#ty-track').href = '/rastreio'; // o cliente entra com o CPF e acompanha o pedido
+    $('#ty-track').href = '/rastreio/'; // acompanha o pedido (o CPF da compra já vai preenchido)
+    if (d.document) window.__tyCpf = digits(d.document);
     if ($('#ty-help2')) $('#ty-help2').href = helpUrl;
     $('#ty-items').innerHTML = (d.items || []).map(function (i) {
       return '<div class="ck-item" style="grid-template-columns:1fr auto"><div class="ck-item__t">' + esc(i.quantity + '× ' + i.name) + '</div><div class="ck-item__p">' + money(i.price * i.quantity) + '</div></div>';
