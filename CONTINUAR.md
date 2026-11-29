@@ -39,6 +39,12 @@ Observação: o site atual **não é SAP Commerce**; é a plataforma **Verum Com
 - Custo: cada página vista agora conta como 1 requisição do Worker (grátis até 100 mil por dia; plano pago US$ 5/mês = 10 milhões por mês). Recomendado no painel da Cloudflare quando o domínio estiver lá: Bot Fight Mode, Hotlink Protection e Email Obfuscation (Security/Scrape Shield).
 - Para teste local com curl ou Playwright: variável GUARD_OFF=1 desliga os filtros.
 
+### Checkout, WhatsApp e pixels (29/11/2026)
+- Checkout e página de obrigado com o visual do site: Arial, roxo #4e008e, campos de 40px com raio 6, botões de raio 8, faixa roxa no topo, valores em roxo (sem a fonte Lato e sem o verde antigo).
+- Botão flutuante de WhatsApp retirado do site; botões de WhatsApp retirados do checkout (tela do Pix) e da página de obrigado. Continuam como texto: o link "Whatsapp (16) 99764-8401" na faixa do topo e as frases "Rastreio/Suporte pelo WhatsApp" no checkout.
+- Pixels: tudo que havia foi retirado (pixel antigo da UTMify por variável e a correspondência avançada do pixel da Meta no checkout). Entraram os dois scripts novos enviados pelo dono (`src/tags.mjs`, colados como vieram): pixel da UTMify (pixelId 6b0bad1e6bf3cae5c52fad7b) e script de UTMs da UTMify, em todas as páginas, no checkout e no obrigado. A venda continua indo para a UTMify pelo servidor (UTMIFY_API_TOKEN).
+- Obs.: `wrangler dev` roda o build sozinho ao iniciar (build.command); não rode `node scripts/build.mjs` ao mesmo tempo (a pasta dist fica travada).
+
 ### Testado (local, `wrangler dev` + gateway Pix simulado em 127.0.0.1:9101)
 - (2º teste, depois das páginas e fotos novas: 2 pneus = R$ 473,58, pago no painel.)
 - Produto → carrinho (4 pneus = R$ 947,16, mesmo total do site atual) → checkout com UTMs → Pix gerado → webhook pago → `/api/order` = paid → painel mostra pago com total e UTMs → rastreio por CPF ok. Valor enviado ao gateway: 94716 centavos.

@@ -252,3 +252,80 @@ a { color: var(--ck-brand); }
 .ck-bump__cor.is-on { border-color: #4e008e; background: #4e008e; color: #fff; font-weight: 700; }
 .ck-bump__add { width: 100%; margin-top: 10px; padding: 12px; border: 0; border-radius:2px; background: #1a7f37; color: #fff; font-weight: 800; font-size: .95rem; cursor: pointer; }
 .ck-bump__add:active { transform: scale(.99); }
+
+/* ===== Visual da loja (o mesmo do site: Arial, roxo #4e008e, azul #68dcfa, campos 40px raio 6, botões raio 8) ===== */
+:root {
+  --ck-bg: #f7f7f7; --ck-card: #fff; --ck-ink: rgba(0, 0, 0, .88); --ck-mute: rgba(0, 0, 0, .65); --ck-line: #f0f0f0;
+  --ck-brand: #4e008e; --ck-brand-d: #3e0075; --ck-green: #4e008e; --ck-green-d: #4e008e; --ck-ok: #52c41a; --ck-err: #ff4d4f;
+  --ck-r: 8px; --ck-field: #d9d9d9;
+}
+body { font: 14px/1.5715 Arial, sans-serif; color: var(--ck-ink); background: var(--ck-bg); }
+h1, h2, h3, b, strong { font-family: Arial, sans-serif; }
+.ck-top { border-bottom: 0; }
+.ck-top::after { content: ''; display: block; height: 6px; background: var(--ck-brand); }
+.ck-top__in { min-height: 82px; }
+.ck-logo img { height: 30px; }
+.ck-secure { color: var(--ck-brand); font-weight: 400; font-size: 14px; }
+.ck-steps li { font-size: 14px; color: var(--ck-mute); }
+.ck-steps li span { width: 32px; height: 32px; border: 1px solid var(--ck-field); font-weight: 700; font-size: 14px; color: var(--ck-mute); }
+.ck-steps li::before { top: 15px; height: 2px; background: var(--ck-field); }
+.ck-steps li.is-on span { background: var(--ck-brand); border-color: var(--ck-brand); color: #fff; box-shadow: 0 0 0 4px rgba(78, 0, 142, .12); }
+.ck-steps li.is-done span { background: var(--ck-brand); border-color: var(--ck-brand); }
+.ck-steps li.is-done::before, .ck-steps li.is-on::before { background: var(--ck-brand); }
+.ck-card { border: 1px solid var(--ck-line); border-radius: 8px; box-shadow: none; }
+.ck-card h1 { font-size: 24px; line-height: 32px; font-weight: 700; color: #000; }
+.ck-card h2 { font-size: 18px; line-height: 26px; font-weight: 700; color: #000; }
+.ck-sub { font-size: 14px; color: var(--ck-mute); }
+/* campos iguais aos do site (newsletter e filtros) */
+.ck-f { margin: 0 0 14px; }
+.ck-f > span { font-weight: 400; font-size: 14px; color: var(--ck-ink); margin-bottom: 4px; }
+.ck-f input, .ck-f select { height: 40px; padding: 4px 11px; border: 1px solid var(--ck-field); border-radius: 6px; font: 16px Arial, sans-serif; color: #000; background: #fff; }
+.ck-f input::placeholder { color: rgba(0, 0, 0, .25); }
+.ck-f input:hover { border-color: var(--ck-brand); }
+.ck-f input:focus { border-color: var(--ck-brand); box-shadow: 0 0 0 2px rgba(78, 0, 142, .1); }
+.ck-f.has-err input { border-color: var(--ck-err); }
+.ck-err { color: var(--ck-err); font-weight: 400; font-size: 13px; }
+.ck-hint { font-size: 12px; color: rgba(0, 0, 0, .45); }
+/* botões iguais aos do site ("Finalizar compra", "Buscar", "Me inscrever") */
+.ck-btn { min-height: 40px; height: 40px; padding: 0 15px; border-radius: 8px; border: 1px solid transparent; font: 600 14px Arial, sans-serif; background: var(--ck-brand); color: #fff; }
+.ck-btn:hover { background: var(--ck-brand-d); }
+.ck-btn--pix { background: var(--ck-brand); }
+.ck-btn--pix:hover { background: var(--ck-brand-d); }
+.ck-btn--ghost { background: #fff; color: var(--ck-brand); border: 1px solid var(--ck-brand); font-weight: 500; }
+.ck-btn--ghost:hover { background: #e5d9ee; }
+.ck-card > .ck-btn--full[type="submit"], #ck-gen { height: 44px; font-size: 16px; }
+.ck-alert { border-radius: 6px; font-weight: 400; }
+.ck-alert.is-ok { background: #f6ffed; color: #389e0d; }
+/* opções (entrega e pagamento) com o roxo da loja */
+.ck-ship__opt, .ck-method__opt { border: 1px solid var(--ck-field); border-radius: 8px; }
+.ck-ship__opt:hover { border-color: var(--ck-brand); }
+.ck-ship__opt:has(input:checked), .ck-method__opt.is-on { border-color: var(--ck-brand); background: #f7f2fb; }
+.ck-ship__opt:has(input:focus-visible) { box-shadow: 0 0 0 2px rgba(78, 0, 142, .15); }
+.ck-ship__logo { border-radius: 6px; border-color: var(--ck-line); }
+.ck-method__opt em { color: var(--ck-brand); }
+.ck-dot, .ck-ship__dot { border: 1px solid var(--ck-field); }
+.is-on .ck-dot { border-color: var(--ck-brand); background: radial-gradient(var(--ck-brand) 0 45%, #fff 50%); }
+.ck-check input { accent-color: var(--ck-brand); }
+/* valores em roxo, como os preços do site */
+.ck-total-line strong, .ck-amount strong, .ck-grand dd, .ck-mobile-sum summary strong { color: var(--ck-brand); }
+.ck-free { color: var(--ck-brand); }
+.ck-perks li::before, .ck-trust li::before { background: none; color: var(--ck-brand); }
+.ck-perks li::before { border: 1px solid var(--ck-brand); }
+.ck-perks { color: var(--ck-ink); font-size: 14px; }
+.ck-trust { font-size: 14px; }
+/* Pix gerado */
+.ck-status { border-radius: 6px; background: #fffbe6; color: #ad6800; font-size: 14px; }
+.ck-status[data-s="paid"] { background: #f6ffed; color: #389e0d; }
+.ck-qr, #ck-code, .ck-receipt, .ck-file span { border-radius: 8px; border-width: 1px; border-color: var(--ck-field); }
+#ck-code { background: #fafafa; }
+.ck-receipt summary { color: var(--ck-brand); font-weight: 700; }
+.ck-ok { background: var(--ck-ok); }
+/* resumo do pedido */
+.ck-item__img, .ck-item__img img { border-radius: 6px; background: #fff; border: 1px solid var(--ck-line); }
+.ck-item__img img { object-fit: contain; border: 0; }
+.ck-item__q { border-radius: 999px; background: var(--ck-brand); }
+.ck-item__t { font-weight: 400; font-size: 14px; color: var(--ck-ink); }
+.ck-item__p { font-weight: 700; color: var(--ck-brand); }
+.ck-mobile-sum { border-radius: 8px; }
+.ty-steps li.is-done::after { background: var(--ck-brand); border-color: var(--ck-brand); }
+.ty-steps li.is-done::before { background: var(--ck-brand); }

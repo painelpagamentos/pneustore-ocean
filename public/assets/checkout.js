@@ -12,8 +12,7 @@
     del: function (k, s) { try { (s ? sessionStorage : localStorage).removeItem(k); } catch (e) {} }
   };
 
-  // O pixel da UTMify preenche/limpa sozinho campos cujo name/type/placeholder contenha name/email/phone.
-  // Por isso esses 3 campos usam name neutro (f_nome/f_mail/f_cel) e o nome "de verdade" fica em data-k.
+  // Os campos nome/e-mail/celular usam name neutro (f_nome/f_mail/f_cel) para scripts de terceiros não mexerem neles; o nome "de verdade" fica em data-k.
   var key = function (i) { return i.dataset.k || i.name; };
   var root = $('#ck-root');
   var LINK = (new URLSearchParams(location.search).get('link') || '').toLowerCase().replace(/[^a-z0-9]/g, ''); // link de pedido criado no painel
@@ -357,20 +356,7 @@
       if (at < all.length - 1) { e.preventDefault(); all[at + 1].focus(); }
     });
   });
-  // Correspondência avançada (pixel da Meta via UTMify): os campos do checkout têm nomes próprios (f_nome, f_mail, f_cel) que o
-  // pixel da UTMify não reconhece, então ele nunca guardava e-mail/telefone/nome do cliente. Passamos esses dados nós mesmos:
-  // no "lead" da UTMify (vai nos eventos dela, com hash) e no próprio pixel da Meta (fbq init com dados do cliente).
-  function matchPixel(c) {
-    try {
-      var phone = digits(c.phone).replace(/^55(?=\d{10,11}$)/, ''); phone = phone ? '55' + phone : '';
-      var parts = String(c.name || '').trim().split(/\s+/), fn = parts[0] || '', ln = parts.slice(1).join(' ');
-      var zip = digits(formData($('#ck-s2')).zip || '');
-      var m = { email: String(c.email || '').trim().toLowerCase(), phone: phone, firstName: fn, lastName: ln, zip: zip.length === 8 ? zip : '', xid: sid || '' };
-      localStorage.setItem('mdn_match', JSON.stringify(m)); // o local-cart.js reaplica no lead da UTMify e no pixel (inclusive nas próximas visitas)
-      if (window.mdnApplyMatch) window.mdnApplyMatch(true);
-    } catch (e) {}
-  }
-  $('#ck-s1').addEventListener('submit', function (e) { e.preventDefault(); if (!validateForm(this)) return; saveForm(); sendLead('identified'); matchPixel(formData(this)); goStep(2); });
+  $('#ck-s1').addEventListener('submit', function (e) { e.preventDefault(); if (!validateForm(this)) return; saveForm(); sendLead('identified'); goStep(2); });
   $('#ck-s2').addEventListener('submit', function (e) { e.preventDefault(); if (!validateForm(this)) return; saveForm(); sendLead('address'); goStep(3); setTimeout(function () { sendLead('payment'); }, 400); });
   $$('[data-back]').forEach(function (b) { b.addEventListener('click', function () { goStep(Number(b.dataset.back)); }); });
 
@@ -409,7 +395,6 @@
     $('#ck-order-ref').textContent = order.hash;
     $('#ck-order-link').href = '/pedido/' + order.hash;
     if (state.refreshed) { var sub = $('#ck-pix-sub'); if (sub && sub.innerHTML.indexOf('Pix atualizado') < 0) sub.innerHTML = '<b>Pix atualizado:</b> geramos um novo código para facilitar o seu pagamento. Use o código abaixo (o anterior foi substituído).<br>' + sub.innerHTML; }
-    $('#ck-wa').href = 'https://wa.me/' + ((window.__WA && window.__WA.phone) || '') + '?text=' + encodeURIComponent('Olá! Preciso de ajuda com o meu pedido ' + order.hash + ' na Pneustore.');
     drawQr(order); setStatus('waiting'); showPanel('#ck-pix'); goStep(3);
     if (order.expiresAt) startCountdown(order.expiresAt); else $('#ck-expire').textContent = '';
     startPolling(order.hash);
