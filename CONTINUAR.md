@@ -33,7 +33,7 @@ Observação: o site atual **não é SAP Commerce**; é a plataforma **Verum Com
   - catálogo e preços (`/products-index.json`, `/_data/*`) só saem para páginas do próprio site;
   - POST em /api só com Origin do próprio site;
   - limite por IP (Rate Limiting do Workers): páginas 120/min, buscadores 600/min, API 30/min, login do painel 5/min.
-- No navegador: anti-clone (página aberta fora dos domínios da loja vai para o site verdadeiro; domínios extras em ALLOWED_HOSTS no build; no teste NOINDEX=1 libera *.workers.dev), bloqueio de iframe (CSP frame-ancestors + X-Frame-Options), navegador controlado por robô (navigator.webdriver) não recebe o catálogo completo, fotos sem arrastar nem botão direito.
+- No navegador: (o redirecionamento anti-clone para www.pneustore.com.br foi retirado em 29/11 a pedido do dono) bloqueio de iframe (CSP frame-ancestors + X-Frame-Options), navegador controlado por robô (navigator.webdriver) não recebe o catálogo completo, fotos sem arrastar nem botão direito.
 - robots.txt proíbe robôs de IA e de SEO.
 - Testado local: 30 verificações (bloqueios, armadilha, limites, painel com e sem senha) + compra normal no Chrome (listagem, carrinho, Pix) + painel.
 - Custo: cada página vista agora conta como 1 requisição do Worker (grátis até 100 mil por dia; plano pago US$ 5/mês = 10 milhões por mês). Recomendado no painel da Cloudflare quando o domínio estiver lá: Bot Fight Mode, Hotlink Protection e Email Obfuscation (Security/Scrape Shield).
