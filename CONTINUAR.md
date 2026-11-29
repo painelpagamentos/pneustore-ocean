@@ -45,6 +45,12 @@ Observação: o site atual **não é SAP Commerce**; é a plataforma **Verum Com
 - Pixels: tudo que havia foi retirado (pixel antigo da UTMify por variável e a correspondência avançada do pixel da Meta no checkout). Entraram os dois scripts novos enviados pelo dono (`src/tags.mjs`, colados como vieram): pixel da UTMify (pixelId 6b0bad1e6bf3cae5c52fad7b) e script de UTMs da UTMify, em todas as páginas, no checkout e no obrigado. A venda continua indo para a UTMify pelo servidor (UTMIFY_API_TOKEN).
 - Obs.: `wrangler dev` roda o build sozinho ao iniciar (build.command); não rode `node scripts/build.mjs` ao mesmo tempo (a pasta dist fica travada).
 
+### Pix sem proteções e frete (29/11/2026)
+- A pedido do dono, o checkout e o Pix ficam FORA de todas as proteções (`server/guard.js` não mexe em /api/*, /checkout, /pedido/*, /obrigado, /carrinho, /recuperar/*, /email/*, /_data/*): sem filtro de robô, sem checagem de origem, sem limite por IP. A armadilha de robô não bloqueia mais o checkout; só vale o IP bloqueado à mão no painel.
+- Erro no servidor em /api agora volta em JSON, e o checkout mostra a mensagem de verdade (antes aparecia "Falha de conexão" para qualquer resposta que não fosse JSON).
+- Testado local: Pix gerado com navegador normal, sem Origin, com user-agent de script, de IP pego na armadilha e 35 vezes seguidas no mesmo IP (35 de 35).
+- Frete: "Frete Grátis - Correios" virou "Frete Grátis - Pneu Store" (com o logo da Pneustore no checkout). Se o nome antigo estiver salvo no painel, aparece o novo automaticamente.
+
 ### Testado (local, `wrangler dev` + gateway Pix simulado em 127.0.0.1:9101)
 - (2º teste, depois das páginas e fotos novas: 2 pneus = R$ 473,58, pago no painel.)
 - Produto → carrinho (4 pneus = R$ 947,16, mesmo total do site atual) → checkout com UTMs → Pix gerado → webhook pago → `/api/order` = paid → painel mostra pago com total e UTMs → rastreio por CPF ok. Valor enviado ao gateway: 94716 centavos.

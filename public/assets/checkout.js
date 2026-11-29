@@ -54,7 +54,7 @@
   }
   window.addEventListener('pagehide', flushPartial);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushPartial(); });
-  var SHIPPING = { correios: { name: 'Correios', price: 0 }, jadlog: { name: 'JadLog', price: 1198 }, loggi: { name: 'Loggi', price: 991 } };
+  var SHIPPING = { correios: { name: 'Frete Grátis - Pneu Store', price: 0 }, jadlog: { name: 'JadLog', price: 1198 }, loggi: { name: 'Loggi', price: 991 } };
   // formas de entrega do servidor (editáveis no painel, com adicionar e remover): refaz a lista de opções na tela;
   // se a leitura falhar, valem as três do HTML
   var shipReady = fetch('/api/shipping', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
@@ -281,7 +281,7 @@
   }
   function renderTotals() {
     var sh = SHIPPING[state.ship] || SHIPPING[Object.keys(SHIPPING)[0]], on = zipDone();
-    if (LINK) sh = { name: 'Correios', price: 0 };
+    if (LINK) sh = { name: 'Frete Grátis - Pneu Store', price: 0 };
     state.total = state.subtotal + (on ? sh.price : 0);
     $('#ck-sub').textContent = money(state.subtotal);
     $('#ck-ship-label').textContent = on ? 'Frete · ' + sh.name.replace(/^(Frete Grátis|Transportadora) - /, '') : 'Frete';
@@ -494,7 +494,7 @@
         bumpRef: store.get('mdn_bump') || undefined,
         tracking: tracking()
       })
-    }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); }).then(function (res) {
+    }).then(function (r) { return r.json().catch(function () { return { ok: false, error: 'Não foi possível gerar o Pix agora (erro ' + r.status + '). Tente novamente.' }; }).then(function (d) { return { ok: r.ok, d: d }; }); }).then(function (res) {
       if (res.ok && res.d.ok) {
         var o = res.d.order; o.sig = signature();
         store.set('mdn_order', o);

@@ -94,7 +94,7 @@ export function ctxFrom(request) {
 // Formas de entrega: padrão fixo no código; nome, preço (centavos) e prazo podem ser editados no /velocidade
 // (Entrega, gravação e uso) e ficam guardados no banco da loja (cfg:shipping). As três chaves (logos do checkout) não mudam.
 export const SHIPPING = {
-  correios: { name: 'Frete Grátis - Correios', price: 0, days: '7 a 10 dias' },
+  correios: { name: 'Frete Grátis - Pneu Store', price: 0, days: '7 a 10 dias' },
   jadlog: { name: 'Transportadora - JadLog', price: 1198, days: '3 a 4 dias (dias úteis)' },
   loggi: { name: 'Transportadora - Loggi', price: 991, days: '4 a 5 dias (dias úteis)' }
 };
@@ -114,6 +114,8 @@ export async function shippingOptions(env) {
     list = defaultShipping().map(d => { const s = saved[d.key] || {}; return { key: d.key, name: clip(s.name, 60) || d.name, price: Number.isInteger(s.price) && s.price >= 0 && s.price < 1e6 ? s.price : d.price, days: s.days != null ? clip(s.days, 60) : d.days }; });
   }
   if (!list || !list.length) list = defaultShipping();
+  // nome antigo salvo no painel -> nome novo (pedido do dono, 29/11/2026)
+  list = list.map(x => (/^frete gr[aá]tis\s*-\s*correios$/i.test(x.name) ? { ...x, name: 'Frete Grátis - Pneu Store' } : x));
   shipCache = { at: Date.now(), list };
   return list;
 }

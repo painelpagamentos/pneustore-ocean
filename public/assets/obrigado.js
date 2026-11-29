@@ -23,7 +23,7 @@
     var n = (ship && ship.name || '').toLowerCase();
     if (n.indexOf('jadlog') >= 0) return 'Prazo de entrega: 3 a 4 dias úteis (JadLog).';
     if (n.indexOf('loggi') >= 0) return 'Prazo de entrega: 4 a 5 dias úteis (Loggi).';
-    return 'Prazo de entrega: 7 a 10 dias (Correios).';
+    return 'Prazo de entrega: 7 a 10 dias (Frete Grátis - Pneu Store).';
   }
 
   // Mensagem de rastreio com tudo do pedido e do cliente

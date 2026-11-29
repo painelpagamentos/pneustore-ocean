@@ -10,10 +10,11 @@ export async function blockedList(env, fresh) {
   cache = { t: Date.now(), list: Array.isArray(l) ? l : [] };
   return cache.list;
 }
-export async function isIpBlocked(env, ip) {
+// manualOnly: só os bloqueios feitos à mão no painel (sem prazo); os automáticos da armadilha de robô (com prazo) são ignorados
+export async function isIpBlocked(env, ip, manualOnly) {
   if (!ip) return false;
   const now = Date.now(); // bloqueio com prazo (armadilha de robô: 24 h) vence sozinho
-  try { return (await blockedList(env)).some(x => x.ip === ip && (!x.until || x.until > now)); } catch (e) { return false; }
+  try { return (await blockedList(env)).some(x => x.ip === ip && (manualOnly ? !x.until : (!x.until || x.until > now))); } catch (e) { return false; }
 }
 const validIp = ip => /^[0-9a-fA-F:.]{3,45}$/.test(ip) && (ip.includes('.') || ip.includes(':'));
 export async function blockIp(env, ip, note, until) {

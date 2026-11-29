@@ -4,8 +4,8 @@
 //  2. Armadilha: link escondido (TRAP) que só robô segue; quem abre fica bloqueado por 24 h. O robots.txt proíbe esse caminho, então o Google não cai.
 //  3. Programas de cópia/raspagem e robôs de IA/SEO pelo "user-agent" (curl, python, HTTrack, Scrapy, navegador sem tela, GPTBot, AhrefsBot...).
 //     Buscadores e prévias de link (Google, Bing, WhatsApp, Facebook...) passam.
-//  4. Dados da loja (/products-index.json e /_data/*) só saem para páginas do próprio site (não abrem direto nem por script de fora).
-//  5. POST em /api/* só com Origin do próprio site (outro site ou script não cria Pix nem manda dados).
+//  4. Catálogo (/products-index.json) só sai para páginas do próprio site (não abre direto nem por script de fora).
+//  5. O CHECKOUT E O PIX FICAM FORA DE TUDO ISSO (/api/*, /checkout, /pedido/*, /obrigado, /_data/*): nenhuma proteção ali, a pedido do dono.
 //  6. Limite de pedidos por IP (bindings de Rate Limiting do wrangler.jsonc): páginas, API e login do painel.
 // Desligar só para teste local: variável GUARD_OFF=1.
 import { isIpBlocked, blockIp } from './block.js';
@@ -30,6 +30,9 @@ export async function guard(request, env, ctx) {
   const method = request.method;
   // avisos dos gateways (servidor a servidor, com assinatura própria) não passam pelos filtros
   if (path.startsWith('/webhooks/')) return null;
+  // checkout e Pix SEM nenhuma proteção (pedido do dono, 29/11/2026): nada aqui pode barrar ou atrasar a geração do Pix.
+  // Inclui as APIs do checkout, a página do checkout/pedido/obrigado, a recuperação de carrinho e os dados que o checkout lê.
+  if (path.startsWith('/api/') || path === '/checkout' || path.startsWith('/checkout/') || path === '/obrigado' || path.startsWith('/pedido/') || path.startsWith('/recuperar/') || path.startsWith('/email/') || path.startsWith('/_data/') || path === '/carrinho' || path.startsWith('/carrinho/')) return null;
   const ip = request.headers.get('cf-connecting-ip') || '';
   const ua = request.headers.get('user-agent') || '';
   const admin = path === '/velocidade' || path.startsWith('/velocidade/');

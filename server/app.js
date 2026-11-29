@@ -46,7 +46,7 @@ export async function handle(request, env, ctx) {
   try { path = decodeURI(path); } catch (e) {}
   let m;
   try {
-    if (/^\/api\//.test(path) && await isIpBlocked(env, request.headers.get('cf-connecting-ip'))) return new Response(JSON.stringify({ ok: false, error: 'Acesso bloqueado.' }), { status: 403, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+    if (/^\/api\//.test(path) && await isIpBlocked(env, request.headers.get('cf-connecting-ip'), true)) return new Response(JSON.stringify({ ok: false, error: 'Acesso bloqueado.' }), { status: 403, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
     if (path === '/api/rec/cfg' && method === 'GET') return new Response(JSON.stringify({ mode: (await recConfig(env)).mode }), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=60' } });
     if (method === 'POST') {
       if (path === '/api/pix') return await createPix(request, env, () => loadVariants(request, env), ctx);
@@ -82,6 +82,8 @@ export async function handle(request, env, ctx) {
   } catch (err) {
     console.error('Erro:', err && err.stack || err);
     if (path.startsWith('/velocidade/api/')) return new Response(JSON.stringify({ ok: false, error: 'Erro interno: ' + String(err && err.message || err).slice(0, 300) }), { status: 500, headers: { 'content-type': 'application/json; charset=utf-8' } });
+    // API do checkout sempre responde em JSON (assim o checkout mostra o erro de verdade, e não "falha de conexão")
+    if (path.startsWith('/api/')) return new Response(JSON.stringify({ ok: false, error: 'Não foi possível concluir agora. Tente novamente em instantes.' }), { status: 500, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
     return new Response('Erro interno', { status: 500 });
   }
 }
