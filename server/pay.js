@@ -417,6 +417,8 @@ export async function gatewayWebhook(request, env, key, ctx) {
   if (!gw || !gw.canFetch(env)) return json({ received: true });
   // gateways que assinam o aviso (Unipay v2): aviso com assinatura inválida é ignorado
   if (gw.verify && !(await gw.verify(env, request, rawBody).catch(() => false))) return json({ received: false, error: 'assinatura inválida' }, 401);
+  // gateways sem rota de consulta (InfiniGate): o aviso assinado é a fonte do status
+  if (gw.onWebhook) await gw.onWebhook(env, body).catch(e => console.error(gw.label + ' aviso:', e.message));
   const t0 = Date.now();
   let id = '';
   if (key === 'pixzy' || key === 'buckpay') {

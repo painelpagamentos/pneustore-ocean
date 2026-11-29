@@ -20,6 +20,11 @@ Observação: o site atual **não é SAP Commerce**; é a plataforma **Verum Com
 - Páginas institucionais com o texto do site atual (`data/pages.json`, via `scripts/import-pages.mjs`): garantia, privacidade, informações técnicas, trocas, montagem, Protect, nossas lojas, serviços e FAQ com as 7 áreas (perguntas e respostas). Atenção: o texto do FAQ de pagamento fala de cartão/boleto como no site atual.
 - Checkout com a marca certa (roxo, logo, CPX Distribuidora S/A, CNPJ 10.158.356/0001-01).
 
+### Gateway InfiniGate (29/11/2026)
+- Integrado em `server/gateways.js` (prefixo de pedido `ig_`, aviso em `/webhooks/infinigate`). Variáveis na Cloudflare: `INFINIGATE_DEPOSIT_KEY` (chave deposit) e `INFINIGATE_WEBHOOK_KEY` (chave webhook, obrigatória); opcional `PAYMENT_GATEWAYS=infinigate` para usar só ela. A chave de saque não é usada (a loja só recebe).
+- A InfiniGate não tem rota de consulta: o Pix criado fica no D1 (`ig:<id>`) e só um aviso com assinatura HMAC válida (até 5 min), do mesmo id e com o valor certo marca o pedido como pago. O `webhookUrl` vai automático quando o site está em https.
+- Testado local com InfiniGate simulada: Pix gerado (R$ 236,79 enviado como 236.79, CPF e externalId certos); aviso com assinatura falsa e aviso antigo recusados (401); valor pago a menor não marca pago; aviso certo marca pago; aviso repetido não duplica; painel mostra pago. Não testado com a InfiniGate de verdade.
+
 ### Testado (local, `wrangler dev` + gateway Pix simulado em 127.0.0.1:9101)
 - (2º teste, depois das páginas e fotos novas: 2 pneus = R$ 473,58, pago no painel.)
 - Produto → carrinho (4 pneus = R$ 947,16, mesmo total do site atual) → checkout com UTMs → Pix gerado → webhook pago → `/api/order` = paid → painel mostra pago com total e UTMs → rastreio por CPF ok. Valor enviado ao gateway: 94716 centavos.
@@ -44,4 +49,4 @@ Observação: o site atual **não é SAP Commerce**; é a plataforma **Verum Com
 1. **Usuário aprovar o visual** pelos comparativos (ou pedir ajustes).
 2. Decisões: regra de frete (CEP/transportadora); instalação/agendamento (o site atual tem a tela "Que tal já sair com os pneus instalados?"); preço e estoque ao vivo (D1) ou só no build; gateways e chaves; Utmify; Resend e domínio de envio; DNS/MX/SPF/DKIM; exportação de pedidos antigos.
 3. Trocar as artes dos banners que citam cartão (o usuário/equipe envia as imagens novas).
-4. Deploy só com aprovação: Worker ligado ao repositório, `NOINDEX=1` no endereço de teste, variáveis (`ADMIN_TOKEN`, chave do gateway, `UTMIFY_API_TOKEN`, `RESEND_API_KEY`, `PUBLIC_BASE_URL`). Atenção ao limite de arquivos do Workers: hoje `dist/` tem ~18.900 arquivos (o build já tira as imagens sem uso); plano grátis aceita 20.000, ou seja, cabem só ~1.000 produtos novos. Com o plano pago (US$ 5/mês) o limite é 100.000. Nunca virar o domínio sem checkout testado e aprovação.
+4. Deploy só com aprovação: Worker ligado ao repositório, `NOINDEX=1` no endereço de teste, variáveis (`ADMIN_TOKEN`, `INFINIGATE_DEPOSIT_KEY` + `INFINIGATE_WEBHOOK_KEY`, `UTMIFY_API_TOKEN`, `RESEND_API_KEY`, `PUBLIC_BASE_URL`). Atenção ao limite de arquivos do Workers: hoje `dist/` tem ~18.900 arquivos (o build já tira as imagens sem uso); plano grátis aceita 20.000, ou seja, cabem só ~1.000 produtos novos. Com o plano pago (US$ 5/mês) o limite é 100.000. Nunca virar o domínio sem checkout testado e aprovação.

@@ -3,7 +3,7 @@
 import { kvGet, kvPut, db } from './db.js';
 
 const TTL = 60 * 60 * 24 * 30;
-const KEYS = ['ironpay', 'pixzy', 'invictus', 'legacy', 'assetpay', 'buckpay', 'fastsoft', 'aura', 'unipay', 'vaultic', 'deflow'];
+const KEYS = ['ironpay', 'pixzy', 'invictus', 'legacy', 'assetpay', 'buckpay', 'fastsoft', 'aura', 'unipay', 'vaultic', 'deflow', 'infinigate'];
 const ok = id => /^[a-z0-9]{6,20}$/.test(String(id || ''));
 const rid = () => { const a = new Uint8Array(8); crypto.getRandomValues(a); return Array.from(a, x => 'abcdefghjkmnpqrstuvwxyz23456789'[x % 31]).join(''); };
 

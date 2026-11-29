@@ -36,8 +36,8 @@
   };
   var badge = function (cat) { var c = CATS[cat] || [cat, '']; return '<span class="a-badge ' + c[1] + '">' + c[0] + '</span>'; };
   // gateway do pedido (pedidos antigos, sem o campo, são da Iron Pay; Pixzy = pz_, Invictus = iv_, Legacy = lg_, FastSoft = fs_)
-  var GW = { ironpay: 'Iron Pay', pixzy: 'Pixzy', invictus: 'InvictusPay', legacy: 'Legacy', assetpay: 'AssetPay', buckpay: 'BuckPay', fastsoft: 'Unipay v1', unipay: 'Unipay v2', aura: 'Aura', vaultic: 'Vaultic', deflow: 'DeFlow' };
-  var gwOf = function (r) { return r.g || (r.h ? (/^pz_/.test(r.h) ? 'pixzy' : /^iv_/.test(r.h) ? 'invictus' : /^lg_/.test(r.h) ? 'legacy' : /^ap_/.test(r.h) ? 'assetpay' : /^bk_/.test(r.h) ? 'buckpay' : /^fs_/.test(r.h) ? 'fastsoft' : /^up_/.test(r.h) ? 'unipay' : /^vp_/.test(r.h) ? 'vaultic' : /^df_/.test(r.h) ? 'deflow' : /^au_/.test(r.h) ? 'aura' : 'ironpay') : ''); };
+  var GW = { ironpay: 'Iron Pay', pixzy: 'Pixzy', invictus: 'InvictusPay', legacy: 'Legacy', assetpay: 'AssetPay', buckpay: 'BuckPay', fastsoft: 'Unipay v1', unipay: 'Unipay v2', aura: 'Aura', vaultic: 'Vaultic', deflow: 'DeFlow', infinigate: 'InfiniGate' };
+  var gwOf = function (r) { return r.g || (r.h ? (/^pz_/.test(r.h) ? 'pixzy' : /^iv_/.test(r.h) ? 'invictus' : /^lg_/.test(r.h) ? 'legacy' : /^ap_/.test(r.h) ? 'assetpay' : /^bk_/.test(r.h) ? 'buckpay' : /^fs_/.test(r.h) ? 'fastsoft' : /^up_/.test(r.h) ? 'unipay' : /^vp_/.test(r.h) ? 'vaultic' : /^df_/.test(r.h) ? 'deflow' : /^ig_/.test(r.h) ? 'infinigate' : /^au_/.test(r.h) ? 'aura' : 'ironpay') : ''); };
   var GW_KEYS = (C.gateways && C.gateways.length) ? C.gateways : Object.keys(GW);
   var gwTag = function (r) { var g = gwOf(r); return g ? ' <span class="a-badge b-gw">' + esc(GW[g] || g) + '</span>' : ''; };
   var stageOf = function (r) { return r.cat === 'paid' || r.cat === 'refunded' ? 'Pedido concluído' : (S.steps[r.st] || ''); };
@@ -493,7 +493,7 @@
       '<div id="lk-list"></div>';
     box.insertBefore(card, box.firstChild);
     fold(card, 'links', 'Para mandar no WhatsApp');
-    var gwNames = { ironpay: 'Iron Pay', pixzy: 'Pixzy', invictus: 'InvictusPay', legacy: 'Legacy', assetpay: 'AssetPay', buckpay: 'BuckPay', fastsoft: 'Unipay v1', unipay: 'Unipay v2', aura: 'Aura', vaultic: 'Vaultic', deflow: 'DeFlow' };
+    var gwNames = { ironpay: 'Iron Pay', pixzy: 'Pixzy', invictus: 'InvictusPay', legacy: 'Legacy', assetpay: 'AssetPay', buckpay: 'BuckPay', fastsoft: 'Unipay v1', unipay: 'Unipay v2', aura: 'Aura', vaultic: 'Vaultic', deflow: 'DeFlow', infinigate: 'InfiniGate' };
     api('/admin/api/settings').then(function (d) {
       if (!d.ok) return;
       d.gateways.filter(function (g) { return g.configured; }).forEach(function (g) { $('#lk-gw', card).insertAdjacentHTML('beforeend', '<option value="' + esc(g.key) + '">Só ' + esc(g.label) + '</option>'); });

@@ -59,7 +59,7 @@ export async function handle(request, env, ctx) {
       if (path === '/api/pixswitch') return await pixSwitch(request, env, () => loadVariants(request, env), ctx);
       if (path === '/email/descadastrar') return await unsubPage(request, env);
       if (path.startsWith('/admin/')) return await adminRoute(request, env, path);
-      if ((m = path.match(/^\/webhooks\/(ironpay|pixzy|invictus|legacy|assetpay|buckpay|fastsoft|aura|unipay|vaultic|deflow)$/))) return await gatewayWebhook(request, env, m[1], ctx);
+      if ((m = path.match(/^\/webhooks\/(ironpay|pixzy|invictus|legacy|assetpay|buckpay|fastsoft|aura|unipay|vaultic|deflow|infinigate)$/))) return await gatewayWebhook(request, env, m[1], ctx);
       return new Response('Método não permitido', { status: 405 });
     }
     if (method !== 'GET' && method !== 'HEAD') return new Response('Método não permitido', { status: 405 });

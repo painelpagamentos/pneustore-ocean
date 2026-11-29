@@ -18,6 +18,7 @@
 //   Unipay v2: UNIPAY_PUBLIC_KEY  UNIPAY_SECRET_KEY  [UNIPAY_WEBHOOK_SECRET]  [UNIPAY_API_BASE]   (https://docs.unipaybr.com/docs/guia/introducao)
 //   Unipay v1: FASTSOFT_SECRET_KEY (sk_...)  [FASTSOFT_API_BASE]   (Unipay = FastSoft: https://developers.fastsoftbrasil.com/)
 //   Aura     : AURA_API_KEY (ak_live_..., painel Aura → API & Webhooks)  [AURA_API_BASE]   (doc: https://app.aurapayment.net/docs)
+//   InfiniGate: INFINIGATE_DEPOSIT_KEY  INFINIGATE_WEBHOOK_KEY (obrigatória: confirma o pagamento)  [INFINIGATE_API_BASE]   (https://api.infini-gate.com)
 //   Legacy   : LEGACY_PUBLIC_KEY (pk_live_...)  LEGACY_SECRET_KEY (sk_live_...)  [LEGACY_API_BASE]
 //   PAYMENT_GATEWAYS  lista (ex.: "ironpay,pixzy,invictus") dos gateways em uso; vazio = todos os configurados
 //   GATEWAY_WEIGHTS   divisão do tráfego (ex.: "ironpay:50,pixzy:25,invictus:25"); vazio = partes iguais
@@ -781,14 +782,88 @@ const deflow = {
   },
   verify: deflowVerify
 };
+// ------------------------------------------------------------ InfiniGate (Pix)
+// https://api.infini-gate.com  ·  POST /deposit { key: INFINIGATE_DEPOSIT_KEY, amount (REAIS, 2 casas), gateway:'pix', document, name, email, externalId, metadata, webhookUrl }
+//   -> { id, status:'pending', amount, qrCode (copia e cola), qrCodeImage (data:image/png) }
+// A InfiniGate NÃO tem rota de consulta: a confirmação vem só pelo aviso deposit_update, assinado em X-InfiniGate-Signature
+//   "t=<unix>,v1=<hex>" = HMAC-SHA256(INFINIGATE_WEBHOOK_KEY, t + "." + corpoBruto), tolerância de 300 s.
+// Por isso o Pix criado fica guardado no D1 (ig:<id>) e só um aviso com assinatura válida, do mesmo id e com o valor certo, marca como pago.
+// Sem INFINIGATE_WEBHOOK_KEY o gateway não liga (não haveria como confirmar o pagamento com segurança).
+const igBase = env => (env.INFINIGATE_API_BASE || 'https://api.infini-gate.com').replace(/\/$/, '');
+const IG_TTL = 60 * 60 * 24 * 60; // 60 dias
+const igTx = (id, s) => ({
+  hash: id, status: s.status || 'waiting', amount: s.amount || 0, liquid: s.fee != null && s.amount ? s.amount - s.fee : null,
+  pixCode: s.pixCode || '', pixImage: s.pixImage || '', createdAt: s.createdAt || '', paidAt: s.paidAt || '', expiresAt: '',
+  customer: null, cart: [], tracking: null
+});
+async function infinigateVerify(env, request, rawBody) {
+  const secret = String(env.INFINIGATE_WEBHOOK_KEY || '');
+  if (!secret) return false;
+  const h = String(request.headers.get('x-infinigate-signature') || '');
+  const t = (h.match(/(?:^|,)\s*t=(\d+)/) || [])[1], v1 = ((h.match(/(?:^|,)\s*v1=([a-f0-9]+)/i) || [])[1] || '').toLowerCase();
+  if (!t || !v1 || Math.abs(Date.now() / 1000 - Number(t)) > 300) return false;
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(t + '.' + rawBody)));
+  const exp = Array.from(mac, b => b.toString(16).padStart(2, '0')).join('');
+  let diff = exp.length ^ v1.length; // comparação em tempo constante
+  for (let i = 0; i < exp.length; i++) diff |= exp.charCodeAt(i) ^ (v1.charCodeAt(i) || 0);
+  return diff === 0;
+}
+const infinigate = {
+  key: 'infinigate', label: 'InfiniGate', prefix: 'ig_', minAmount: 100, expiresInMs: 60 * 60 * 1000,
+  configured: env => !!(env.INFINIGATE_DEPOSIT_KEY && env.INFINIGATE_WEBHOOK_KEY),
+  canFetch: env => !!(env.INFINIGATE_DEPOSIT_KEY && env.INFINIGATE_WEBHOOK_KEY),
+  async create(env, o) {
+    const { customer: c } = o;
+    const body = {
+      key: env.INFINIGATE_DEPOSIT_KEY, amount: Math.floor(o.amount) / 100, gateway: 'pix',
+      document: digits(c.document), name: clip(c.name, 120), email: clip(c.email, 160),
+      externalId: String(o.ref || '').slice(0, 255), metadata: { ref: String(o.ref || '').slice(0, 64) }
+    };
+    if (isHttps(o.origin)) body.webhookUrl = o.origin + '/webhooks/infinigate';
+    let r;
+    try { r = await http(igBase(env) + '/deposit', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(body) }); }
+    catch (err) { throw new GatewayError('InfiniGate: ' + err.message, 0, 'Não foi possível falar com o gateway de pagamento. Tente novamente.'); }
+    const d = r.data || {};
+    if (!r.ok || !d.id || d.success === false) throw fail('InfiniGate', r);
+    const pixCode = (typeof d.qrCode === 'string' && d.qrCode) || brCode(d);
+    if (!pixCode) { console.error('InfiniGate sem código Pix na resposta:', JSON.stringify(d).slice(0, 300)); throw new GatewayError('InfiniGate: resposta sem código Pix', r.status, 'Não foi possível gerar o Pix agora. Tente novamente em instantes.'); }
+    const s = { status: 'waiting', amount: Math.round(Number(d.amount) * 100) || o.amount, pixCode, pixImage: /^data:image\//.test(d.qrCodeImage || '') ? d.qrCodeImage : '', createdAt: new Date().toISOString(), ref: o.ref || '' };
+    await kvPut(env, 'ig:' + d.id, s, IG_TTL);
+    return igTx(String(d.id), s);
+  },
+  // "consulta" = o que ficou guardado no D1 (atualizado só por aviso assinado)
+  async fetch(env, id) {
+    const s = await kvGet(env, 'ig:' + id);
+    if (!s) return { ok: false, status: 404, tx: null };
+    return { ok: true, status: 200, tx: igTx(id, s) };
+  },
+  webhookId(body) { return body && body.event === 'deposit_update' && body.id ? String(body.id) : ''; },
+  verify: infinigateVerify,
+  // chamado depois da assinatura conferida: grava o novo status (idempotente). Só aceita "pago" se o valor bater com o Pix criado.
+  async onWebhook(env, body) {
+    if (!body || body.event !== 'deposit_update' || !body.id) return;
+    const k = 'ig:' + body.id, s = await kvGet(env, k);
+    if (!s) { console.error('InfiniGate: aviso de transação desconhecida', String(body.id).slice(0, 64)); return; }
+    const st = normStatus(body.status), cents = Math.round(Number(body.amount) * 100);
+    if (st === 'paid' && s.amount && cents && cents < s.amount) { console.error('InfiniGate: valor pago menor que o do pedido', body.id, cents, s.amount); return; }
+    if (s.status === st) return;
+    if (s.status === 'paid' && st !== 'refunded') return; // pago só volta atrás por reembolso
+    s.status = st;
+    if (st === 'paid') s.paidAt = new Date().toISOString();
+    if (body.fee != null) s.fee = Math.round(Number(body.fee) * 100) || 0;
+    await kvPut(env, k, s, IG_TTL);
+  }
+};
+
 // ------------------------------------------------------------ registro e escolha
-export const GATEWAYS = { ironpay, pixzy, invictus, legacy, assetpay, buckpay, fastsoft, aura, unipay, vaultic, deflow };
+export const GATEWAYS = { ironpay, pixzy, invictus, legacy, assetpay, buckpay, fastsoft, aura, unipay, vaultic, deflow, infinigate };
 export const gatewayLabel = key => (GATEWAYS[key] ? GATEWAYS[key].label : key || 'Iron Pay');
 
 // id do pedido no site -> { gw, id (id no gateway) }
 export function gatewayOf(orderId) {
   const s = String(orderId || '');
-  for (const g of [pixzy, invictus, legacy, assetpay, buckpay, fastsoft, aura, unipay, vaultic, deflow]) if (s.startsWith(g.prefix)) return { gw: g, id: s.slice(g.prefix.length) };
+  for (const g of [pixzy, invictus, legacy, assetpay, buckpay, fastsoft, aura, unipay, vaultic, deflow, infinigate]) if (s.startsWith(g.prefix)) return { gw: g, id: s.slice(g.prefix.length) };
   return { gw: ironpay, id: s };
 }
 
