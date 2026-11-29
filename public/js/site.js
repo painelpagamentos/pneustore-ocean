@@ -35,16 +35,16 @@
     Promise.all([loadV(), loadIdx()]).then(function (r) {
       var Vv = r[0], ix = {}; r[1].forEach(function (x) { ix[x.i] = x; });
       var c = getCart().filter(function (l) { return Vv[l.id] && Vv[l.id].available; });
-      var tot = 0, inst = 0, n = 0;
+      var tot = 0;
       var html = c.map(function (l) {
-        var v = Vv[l.id], x = ix[l.id] || {}; tot += v.price * l.q; if (x.n > 1) { inst += x.v * l.q; n = Math.max(n, x.n); }
+        var v = Vv[l.id], x = ix[l.id] || {}; tot += v.price * l.q;
         var off = v.compare > v.price ? Math.round((1 - v.price / v.compare) * 100) : 0;
         return '<div class="ci"><a class="im" href="/' + esc(v.handle) + '"><img src="' + esc(v.image) + '" alt=""></a><div class="tx">' + (x.bi ? '<img class="blogo" src="' + esc(x.bi) + '" alt="">' : '') + '<h3>' + esc(v.productTitle) + '</h3><p class="sku">' + esc(v.sku) + '</p><button class="rm" data-rm="' + esc(l.id) + '" aria-label="Remover">' + ICO.trash + '</button></div>' +
           '<div class="bt"><div class="qty"><button data-dq="-1" data-id="' + esc(l.id) + '" aria-label="Diminuir quantidade">' + ICO.minus + '</button><span>' + l.q + '</span><button data-dq="1" data-id="' + esc(l.id) + '" aria-label="Aumentar quantidade">' + ICO.plus + '</button></div>' +
-          '<div class="pr">' + (v.compare > v.price ? '<div class="o">' + brl(v.compare * l.q) + '</div>' : '') + '<div class="v">' + (off ? '<em>' + off + '% OFF no PIX</em>' : '') + '<b>' + brl(v.price * l.q) + '</b></div>' + (x.n > 1 ? '<div class="n">Ou em até ' + x.n + 'x de ' + brl(x.v * l.q) + ' sem juros</div>' : '') + '</div></div></div>';
+          '<div class="pr">' + (v.compare > v.price ? '<div class="o">' + brl(v.compare * l.q) + '</div>' : '') + '<div class="v">' + (off ? '<em>' + off + '% OFF no PIX</em>' : '') + '<b>' + brl(v.price * l.q) + '</b></div>'  + '</div></div></div>';
       }).join('');
       if (!c.length) html = '<p class="dr-empty">Seu carrinho está vazio.</p>';
-      var foot = c.length ? '<div class="tot"><span>Total</span><b>' + brl(tot) + ' <span>no PIX</span></b></div>' + (n > 1 ? '<p class="n">Ou ' + n + 'x de ' + brl(Math.round(inst / 1)) + ' sem juros</p>' : '') + '<button type="button" class="btn o" data-close-cart>Continuar comprando</button><a class="btn f" href="' + ckHref() + '">Finalizar compra</a>'
+      var foot = c.length ? '<div class="tot"><span>Total</span><b>' + brl(tot) + ' <span>no PIX</span></b></div>' + '<p class="n">Pagamento à vista no Pix, com aprovação na hora</p>' + '<button type="button" class="btn o" data-close-cart>Continuar comprando</button><a class="btn f" href="' + ckHref() + '">Finalizar compra</a>'
         : '<button type="button" class="btn o" data-close-cart>Continuar comprando</button>';
       if (b) { b.innerHTML = html; f.innerHTML = foot; }
       if (root) root.innerHTML = '<div class="drawer on" style="position:static;transform:none;box-shadow:none;width:100%;max-width:520px">' + '<div class="dr-b">' + html + '</div><div class="dr-f">' + foot.replace('data-close-cart', 'onclick="location.href=\'/\'"') + '</div></div>';
@@ -171,7 +171,7 @@
     var lc = function (x) {
       return '<article class="lc"><div class="li"><a href="/' + esc(x.s) + '">' + (x.se ? '<img class="seal" src="' + esc(x.se) + '" alt="" loading="lazy">' : '') + '<img src="' + esc(x.im) + '" alt="' + esc(x.t) + '" width="100" height="120" loading="lazy"></a>' + inm(x) + '</div>' +
         '<div class="lb">' + (x.bi ? '<img class="blogo" src="' + esc(x.bi) + '" alt="' + esc(x.b) + '" loading="lazy">' : '<span class="blogo" style="font-weight:700;font-size:14px">' + esc(x.b) + '</span>') + '<a href="/' + esc(x.s) + '"><h3>' + esc(x.t) + '</h3></a><div class="lid"><span>ID: ' + esc(x.i) + '</span>' + stars(x) + '</div>' +
-        '<div>' + (x.r > x.p ? '<span class="old">' + brl(x.r) + '</span>' : '') + '<div class="prc"><b>' + brl(x.p) + '</b><span>à vista' + (x.n > 1 ? ' ou ' + x.n + 'x de ' + brl(x.v) : '') + '</span></div></div></div>' +
+        '<div>' + (x.r > x.p ? '<span class="old">' + brl(x.r) + '</span>' : '') + '<div class="prc"><b>' + brl(x.p) + '</b><span>à vista no Pix</span></div></div></div>' +
         '<div class="la"><span class="cmp" title="Comparar">' + ICO.cmp + '</span><button type="button" class="btn btn-s buy" data-add="' + esc(x.i) + '">' + ICO.cart + 'Comprar</button></div></article>';
     };
     var base = [];

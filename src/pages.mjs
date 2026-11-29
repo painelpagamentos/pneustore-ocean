@@ -13,15 +13,15 @@ export const inmetro = p => {
 export const stars = (r, n) => `<span class="stars"><i class="bg">★★★★★<b style="width:${Math.round((r || 0) / 5 * 100)}%">★★★★★</b></i>${n != null ? `<span>(${n})</span>` : ''}</span>`;
 const seal = p => p.seal ? `<img class="seal" src="${img(p.seal)}" alt="" loading="lazy">` : '';
 const blogo = p => p.brandImg ? `<img class="blogo" src="${img(p.brandImg)}" alt="${esc(p.brand)}" loading="lazy">` : `<span class="blogo" style="font-weight:700;font-size:14px">${esc(p.brand)}</span>`;
-const instTxt = (p, pre = 'ou ') => p.inst && p.inst.n > 1 ? `${pre}${p.inst.n}x de ${brl(p.inst.value)}` : '';
+// Loja só com Pix (decisão do dono em 28/11/2026): sem parcelamento no cartão nos textos
 
 export const card = p => `<article class="card"><a class="cimg" href="${purl(p)}" aria-label="${esc(p.title)}">${seal(p)}<img class="pi" src="${pimg(p, true)}" alt="${esc(p.title)}" width="230" height="230" loading="lazy">${inmetro(p)}<span class="cmp" title="Comparar">${I.cmp}</span></a><button type="button" class="btn btn-s hbuy" data-add="${esc(p.id)}">Comprar</button>
 <div class="cb"><a class="ctop" href="${purl(p)}">${blogo(p)}<h3>${esc(p.title)}</h3></a><div style="display:flex;flex-direction:column;gap:4px;height:40px"><p class="cid">ID: ${esc(p.id)}</p>${stars(p.rating, p.ratingCount)}</div>
-<div class="cpr">${p.regular > p.price ? `<span class="old">${brl(p.regular)}</span>` : '<span class="old" style="visibility:hidden">-</span>'}<div class="prc"><b>${brl(p.price)}</b><span>à vista</span></div><span class="inst">${instTxt(p)}</span></div></div></article>`;
+<div class="cpr">${p.regular > p.price ? `<span class="old">${brl(p.regular)}</span>` : '<span class="old" style="visibility:hidden">-</span>'}<div class="prc"><b>${brl(p.price)}</b><span>no Pix</span></div><span class="inst">Pagamento à vista no Pix</span></div></div></article>`;
 
 export const lcard = p => `<article class="lc"><div class="li"><a href="${purl(p)}">${seal(p)}<img src="${pimg(p, true)}" alt="${esc(p.title)}" width="100" height="120" loading="lazy"></a>${inmetro(p)}</div>
 <div class="lb">${blogo(p)}<a href="${purl(p)}"><h3>${esc(p.title)}</h3></a><div class="lid"><span>ID: ${esc(p.id)}</span>${stars(p.rating, p.ratingCount)}</div>
-<div>${p.regular > p.price ? `<span class="old">${brl(p.regular)}</span>` : ''}<div class="prc"><b>${brl(p.price)}</b><span>à vista ${instTxt(p)}</span></div></div></div>
+<div>${p.regular > p.price ? `<span class="old">${brl(p.regular)}</span>` : ''}<div class="prc"><b>${brl(p.price)}</b><span>à vista no Pix</span></div></div></div>
 <div class="la"><span class="cmp" title="Comparar">${I.cmp}</span><button type="button" class="btn btn-s buy" data-add="${esc(p.id)}">${I.cartS}Comprar</button></div></article>`;
 
 const carousel = (items, cls = '') => `<div class="car ${cls}" data-car><button class="pv" type="button" aria-label="Anterior" hidden>${I.left}</button><div class="car-vp"><div class="car-tr">${items}</div></div><button class="nx" type="button" aria-label="Próximo">${I.right}</button></div>`;
@@ -58,7 +58,7 @@ ${s.mid ? `<a class="midb" href="${esc(s.mid.href)}"><img src="${img(s.mid.img)}
 
 // ----- Listagem (categoria, marca, busca, promoções) -----
 const FILTERS = [['marca', 'Marca'], ['preco', 'Preço'], ['medida', 'Medida'], ['terreno', 'Tipo de Terreno'], ['aro', 'Tamanho de Aro'], ['peso', 'Índice de peso'], ['vel', 'Índice de velocidade'], ['rft', 'Run Flat']];
-export const listing = (D, { title, path, items, trail, desc, scope }) => page(D, { title: `${title}: DESCONTO NO PIX - 10X SEM JUROS`, desc: desc || `${title} com desconto no Pix e parcelamento. Compre na Pneustore.`, path },
+export const listing = (D, { title, path, items, trail, desc, scope }) => page(D, { title: `${title}: DESCONTO NO PIX`, desc: desc || `${title} com desconto no Pix e entrega para todo o Brasil. Compre na Pneustore.`, path },
   `${crumbs(trail)}<div class="plp" data-plp='${esc(JSON.stringify(scope))}'>
 <aside class="plp-side" id="plp-side"><div class="hide-d" style="display:none;justify-content:space-between;align-items:center;margin-bottom:12px"><b>Filtros</b><button type="button" data-close-filters>${I.close}</button></div>
 <label class="fship"><input type="checkbox" data-fship> FRETE GRÁTIS</label>
@@ -76,7 +76,7 @@ export const product = (D, p, related) => {
   const cat = p.cat.map((n, k) => [n, '/' + p.cat.slice(0, k + 1).map(slugify).join('/')]);
   const specs = p.specs.filter(s => !/^registro inmetro$/i.test(s.c) || s.v);
   const veh = (p.veh || []).map(v => typeof v === 'string' ? v : [v.brand || v.make, v.model, v.version, v.year || v.years].filter(Boolean).join(' ')).filter(Boolean);
-  return page(D, { title: `${p.title} | PNEUSTORE`, desc: `${p.title} - Pneus com qualidade e preço baixo é Aqui na PneuStore. Desconto no Pix ✓ Parcelas sem juros ✓ Compra segura e entrega garantida ✓ Compre Aqui!`, path: purl(p), image: imgs[0], extra: `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` },
+  return page(D, { title: `${p.title} | PNEUSTORE`, desc: `${p.title} - Pneus com qualidade e preço baixo é Aqui na PneuStore. Desconto no Pix ✓ Aprovação na hora ✓ Compra segura e entrega garantida ✓ Compre Aqui!`, path: purl(p), image: imgs[0], extra: `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` },
     `<div>${crumbs([...cat, [p.title]])}</div>
 <section class="pdp" data-pdp="${esc(p.id)}"><div class="pdp-g"><div class="thumbs"><button class="up" type="button" aria-label="Anterior">${I.up}</button>${imgs.slice(0, 3).map((u, k) => `<button class="t${k ? '' : ' on'}" type="button" data-img="${esc(u)}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}<button class="dn" type="button" aria-label="Próxima">${I.down}</button>
 ${p.inmetro && p.inmetro.energyEfficiency ? `<div class="inmb"><span class="inm-e" style="background:${({ A: '#00963f', B: '#52ae32', C: '#c8d400', D: '#ffed00', E: '#ffed00', F: '#f39200', G: '#e30613' })[p.inmetro.energyEfficiency] || '#c8d400'}"><img src="${INM.e}" alt="">${esc(p.inmetro.energyEfficiency)}</span><span style="background:${({ A: '#00963f', B: '#52ae32', C: '#c8d400', D: '#ffed00', E: '#ffed00', F: '#f39200', G: '#e30613' })[p.inmetro.waterAdhesion] || '#c8d400'}"><img src="${INM.w}" alt="">${esc(p.inmetro.waterAdhesion || '')}</span><span style="background:#8c8c8c"><img src="${INM.n}" alt="">${esc(p.inmetro.externalNoise || '')} db</span></div><a class="inml" href="/informacao-tecnica-pneus">Inmetro</a>` : ''}</div>
@@ -84,12 +84,12 @@ ${p.inmetro && p.inmetro.energyEfficiency ? `<div class="inmb"><span class="inm-
 <div class="pdp-i">${blogo(p)}<h1>${esc(p.title)}</h1><div class="pid"><p>ID: ${esc(p.id)}</p>${stars(p.rating, p.ratingCount)}</div>
 <div class="pbt"><button type="button" class="btn btn-o" data-tab-go="sobre">${I.plus}Informações</button><button type="button" class="btn btn-o" data-tab-go="veiculos">${I.carF}Veículos aplicáveis</button></div>
 ${p.regular > p.price ? `<s>${brl(p.regular)}</s>` : ''}<div class="big"><h2>${cents[0]}<sup>,${cents[1]}</sup></h2><p>no PIX</p></div>
-${p.inst && p.inst.n > 1 ? `<p class="pinst">ou ${brl(p.inst.total)} em até ${p.inst.n}x de ${brl(p.inst.value)} ${p.inst.juros ? 'com' : 'sem'} juros.</p>` : ''}<button type="button" class="pmore" data-tab-go="sobre">Veja mais formas de pagamento</button>
+<p class="pinst">Pagamento à vista no Pix, com aprovação na hora${p.pixOff ? ` (${p.pixOff}% de desconto)` : ''}.</p>
 <div class="pbuy"><div class="qty"><button type="button" data-q="-1" aria-label="Diminuir quantidade">${I.minus}</button><input id="qty" value="1" inputmode="numeric" aria-label="Quantidade"><button type="button" data-q="1" aria-label="Aumentar quantidade">${I.plus}</button></div><button type="button" class="btn btn-s" data-add="${esc(p.id)}" data-qty-input="#qty">${I.cartS}Comprar</button></div>
 ${p.stock != null && p.stock < 20 ? `<p class="stockinfo">+${p.stock} unidades em estoque</p>` : ''}</div></section>
 ${related.length ? `<section class="rel"><h2>Confira outros produtos</h2>${carousel(related.map(card).join(''))}</section>` : ''}
 <section class="ptabs" id="ptabs"><div class="tbar"><button type="button" class="on" data-tab="sobre">Sobre o produto</button><button type="button" data-tab="tecnicas">Informações técnicas</button><button type="button" data-tab="veiculos">Veículos Aplicáveis</button></div>
-<div class="tp on" id="tab-sobre"><h3>${esc((p.about && p.about.title) || p.title)}</h3>${p.about && p.about.text ? esc(p.about.text).split(/\n+/).map(t => `<p>${t}</p>`).join('') : `<p>${esc(p.title)}.</p>`}${p.inst && p.inst.n > 1 ? `<p style="margin-top:12px"><b>Formas de pagamento:</b> ${brl(p.price)} no Pix${p.pixOff ? ` (${p.pixOff}% de desconto)` : ''} ou ${brl(p.inst.total)} em até ${p.inst.n}x de ${brl(p.inst.value)} no cartão.</p>` : ''}</div>
+<div class="tp on" id="tab-sobre"><h3>${esc((p.about && p.about.title) || p.title)}</h3>${p.about && p.about.text ? esc(p.about.text).split(/\n+/).map(t => `<p>${t}</p>`).join('') : `<p>${esc(p.title)}.</p>`}<p style="margin-top:12px"><b>Forma de pagamento:</b> ${brl(p.price)} à vista no Pix${p.pixOff ? ` (${p.pixOff}% de desconto)` : ""}, com aprovação na hora.</p></div>
 <div class="tp" id="tab-tecnicas">${specs.length ? `<table>${specs.map(s => `<tr><th>${esc(s.c)}</th><td>${esc(s.v)}</td></tr>`).join('')}</table>` : '<p>Informações técnicas indisponíveis no momento.</p>'}</div>
 <div class="tp" id="tab-veiculos">${veh.length ? `<ul class="v">${veh.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : '<p>Confira no manual do veículo ou na lateral do pneu atual se a medida e os índices são compatíveis com o seu carro.</p>'}</div></section>`);
 };

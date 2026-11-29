@@ -33,7 +33,7 @@ Observação: o site atual **não é SAP Commerce**; é a plataforma **Verum Com
 - Galeria com no máximo 3 fotos por produto (o site atual chega a 6-10 em alguns). Mais fotos exigem o plano pago do Workers (100.000 arquivos) ou guardar imagens no R2.
 - `/nossas-lojas` e `/vitrine-servicos`: o texto foi copiado, mas o buscador de lojas e a contratação de serviço por CEP não existem; a página manda para o WhatsApp.
 - Newsletter manda para `/api/lead` com `stage:'newsletter'` (não conferido se o painel guarda esse tipo).
-- O site mostra "10x sem juros" (igual ao atual), mas o checkout é **só Pix**: decidir antes de publicar.
+- **Decisão (28/11/2026): só Pix.** Preços, carrinho, rodapé, títulos e checkout já falam só de Pix (sem "10x sem juros"). Por pedido do usuário, o **FAQ e a política de troca ficaram com o texto original** (citam cartão e boleto). As **imagens dos banners** (testeira do topo e alguns banners da home) ainda dizem "12X NO CARTÃO": precisam de arte nova feita pela equipe da Pneustore.
 
 ## Como refazer os dados
 - Captura: ver o plano no `CLAUDE.md` da pasta de partida (Chrome do usuário + receptor local em 127.0.0.1:8899). A referência bruta (`pneustore-ref/cdn`, `pneustore-ref/catalog`) fica só no computador (está no `.gitignore`).
@@ -42,6 +42,6 @@ Observação: o site atual **não é SAP Commerce**; é a plataforma **Verum Com
 
 ## Próximos passos
 1. **Usuário aprovar o visual** pelos comparativos (ou pedir ajustes).
-2. Decisões: Pix ou cartão (e o texto "10x sem juros"); regra de frete (CEP/transportadora); instalação/agendamento (o site atual tem a tela "Que tal já sair com os pneus instalados?"); preço e estoque ao vivo (D1) ou só no build; gateways e chaves; Utmify; Resend e domínio de envio; DNS/MX/SPF/DKIM; exportação de pedidos antigos.
-3. Revisar textos que citam cartão/parcelamento se a decisão for só Pix.
+2. Decisões: regra de frete (CEP/transportadora); instalação/agendamento (o site atual tem a tela "Que tal já sair com os pneus instalados?"); preço e estoque ao vivo (D1) ou só no build; gateways e chaves; Utmify; Resend e domínio de envio; DNS/MX/SPF/DKIM; exportação de pedidos antigos.
+3. Trocar as artes dos banners que citam cartão (o usuário/equipe envia as imagens novas).
 4. Deploy só com aprovação: Worker ligado ao repositório, `NOINDEX=1` no endereço de teste, variáveis (`ADMIN_TOKEN`, chave do gateway, `UTMIFY_API_TOKEN`, `RESEND_API_KEY`, `PUBLIC_BASE_URL`). Atenção ao limite de arquivos do Workers: hoje `dist/` tem ~18.900 arquivos (o build já tira as imagens sem uso); plano grátis aceita 20.000, ou seja, cabem só ~1.000 produtos novos. Com o plano pago (US$ 5/mês) o limite é 100.000. Nunca virar o domínio sem checkout testado e aprovação.
