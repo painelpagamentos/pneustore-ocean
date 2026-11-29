@@ -211,8 +211,8 @@ export async function createPix(request, env, getVariants, ctx, opts = {}) {
   const errors = validate(c, a);
   if (Object.keys(errors).length) return json({ ok: false, errors, error: 'Confira os campos destacados.' }, 422);
 
-  // Preços SEMPRE do catálogo do servidor (link de pedido do /admin: um item virtual com o nome e o valor do link)
-  let variants = await getVariants();
+  // Preços SEMPRE do catálogo do servidor (só a parte dos produtos deste carrinho; link de pedido: um item virtual com o nome e o valor do link)
+  let variants = await getVariants((Array.isArray(b.items) ? b.items : []).map(i => i && i.id));
   let link = null;
   if (b.link) {
     link = await getLink(env, String(b.link));

@@ -5,6 +5,7 @@ import { home, listing, product, simple, purl } from '../src/pages.mjs';
 import { UTMIFY, V } from '../src/layout.mjs';
 import { SHIELD } from '../src/shield.mjs';
 import { TRAP } from '../server/guard.js';
+import { BUCKETS, bucketOf } from '../server/vbucket.js';
 const D = loadData();
 const OUT = 'dist'; fs.rmSync(OUT, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); fs.mkdirSync(OUT, { recursive: true });
 fs.cpSync('public', OUT, { recursive: true });
@@ -61,11 +62,14 @@ const variants = {};
 for (const p of D.products) variants[p.id] = { id: p.id, productId: p.id, handle: p.slug, productTitle: p.promo ? `Jogo com ${p.promo.qty} pneus - ${p.title}` : p.title, variantTitle: p.promo ? `${p.promo.qty} unidades` : '', price: p.price, compare: p.regular > p.price ? p.regular : 0, image: pimg(p, true), available: true, sku: p.id };
 fs.mkdirSync(path.join(OUT, '_data'), { recursive: true });
 fs.writeFileSync(path.join(OUT, '_data', 'variants.json'), JSON.stringify(variants));
+// o mesmo catálogo em 64 partes: o Worker lê só a parte dos produtos do carrinho (server/vbucket.js)
+fs.mkdirSync(path.join(OUT, '_data', 'vb'), { recursive: true });
+{ const parts = Array.from({ length: BUCKETS }, () => ({})); for (const id in variants) parts[bucketOf(id)][id] = variants[id]; parts.forEach((o, n) => fs.writeFileSync(path.join(OUT, '_data', 'vb', n + '.json'), JSON.stringify(o))); }
 fs.writeFileSync(path.join(OUT, '_data', 'reviews.json'), '{}');
 // produtos sem estoque (sem página): o 404 manda para a categoria deles
 fs.copyFileSync('data/oos.json', path.join(OUT, '_data', 'oos.json'));
 const INJECT = SHIELD + UTMIFY + `<script src="/js/tracking.js?v=${V}"></script><script src="/assets/wa.js?v=1"></script><script src="/assets/rec/loader.js?v=5" defer></script>`;
-const fromTpl = f => fs.readFileSync(f, 'utf8').replace(/<head([^>]*)>/i, m => m + INJECT);
+const fromTpl = f => fs.readFileSync(f, 'utf8').replace(/<head([^>]*)>/i, m => m + INJECT).replace(/(\/assets\/[\w.-]+\.(?:js|css))\?v=\w+/g, (m, f2) => f2 + '?v=' + V);
 fs.writeFileSync(path.join(OUT, 'checkout.html'), fromTpl('src/checkout-page.html'));
 fs.writeFileSync(path.join(OUT, 'obrigado.html'), fromTpl('src/obrigado-page.html'));
 

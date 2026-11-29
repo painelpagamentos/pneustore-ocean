@@ -10,9 +10,22 @@ import { unsubPage } from './mail.js';
 import { rastreioLookup, rastreioComprovante } from './rastreio.js';
 import { leadBeacon, recoverData, validSid, shippingBeacon } from './leads.js';
 
-// Catálogo para o servidor: preços SEMPRE daqui (dist/_data/variants.json, gerado por scripts/build.mjs)
+// Catálogo para o servidor: preços SEMPRE daqui (gerado por scripts/build.mjs).
+// Com ids: lê só as partes (dist/_data/vb/<n>.json) desses produtos (rápido, pouca CPU). Sem ids: o arquivo inteiro (variants.json).
+import { bucketOf } from './vbucket.js';
+const bucketCache = new Map();
+function loadBucket(request, env, n) {
+  if (!bucketCache.has(n)) bucketCache.set(n, env.ASSETS.fetch(new URL('/_data/vb/' + n + '.json', request.url))
+    .then(r => { if (!r.ok) throw new Error('vb/' + n + '.json: HTTP ' + r.status); return r.json(); })
+    .catch(err => { bucketCache.delete(n); throw err; }));
+  return bucketCache.get(n);
+}
 let variantsPromise = null;
-function loadVariants(request, env) {
+function loadVariants(request, env, ids) {
+  if (Array.isArray(ids)) {
+    const ns = [...new Set(ids.map(String).filter(x => x && !x.startsWith('link:')).slice(0, 60).map(bucketOf))];
+    return Promise.all(ns.map(n => loadBucket(request, env, n))).then(parts => Object.assign({}, ...parts));
+  }
   if (!variantsPromise) {
     variantsPromise = env.ASSETS.fetch(new URL('/_data/variants.json', request.url))
       .then(r => { if (!r.ok) throw new Error('variants.json: HTTP ' + r.status); return r.json(); })
@@ -49,14 +62,14 @@ export async function handle(request, env, ctx) {
     if (/^\/api\//.test(path) && await isIpBlocked(env, request.headers.get('cf-connecting-ip'), true)) return new Response(JSON.stringify({ ok: false, error: 'Acesso bloqueado.' }), { status: 403, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
     if (path === '/api/rec/cfg' && method === 'GET') return new Response(JSON.stringify({ mode: (await recConfig(env)).mode }), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=60' } });
     if (method === 'POST') {
-      if (path === '/api/pix') return await createPix(request, env, () => loadVariants(request, env), ctx);
+      if (path === '/api/pix') return await createPix(request, env, ids => loadVariants(request, env, ids), ctx);
       if (path === '/api/receipt') return await uploadReceipt(request, env);
       if (path === '/api/rastreio') return await rastreioLookup(request, env);
       if (path === '/api/rastreio/comprovante') return await rastreioComprovante(request, env, uploadReceipt);
-      if (path === '/api/lead') return await leadBeacon(request, env, () => loadVariants(request, env));
+      if (path === '/api/lead') return await leadBeacon(request, env, ids => loadVariants(request, env, ids));
       if (path === '/api/rec') return await recIngest(request, env);
       if (path === '/api/pixcopy') return await pixCopyBeacon(request, env);
-      if (path === '/api/pixswitch') return await pixSwitch(request, env, () => loadVariants(request, env), ctx);
+      if (path === '/api/pixswitch') return await pixSwitch(request, env, ids => loadVariants(request, env, ids), ctx);
       if (path === '/email/descadastrar') return await unsubPage(request, env);
       if (path.startsWith('/velocidade/')) return await adminRoute(request, env, path);
       if ((m = path.match(/^\/webhooks\/(ironpay|pixzy|invictus|legacy|assetpay|buckpay|fastsoft|aura|unipay|vaultic|deflow|infinigate)$/))) return await gatewayWebhook(request, env, m[1], ctx);
@@ -64,7 +77,7 @@ export async function handle(request, env, ctx) {
     }
     if (method !== 'GET' && method !== 'HEAD') return new Response('Método não permitido', { status: 405 });
 
-    if ((m = path.match(/^\/api\/bump\/([A-Za-z0-9_-]{4,64})$/))) return await bumpInfo(env, m[1], () => loadVariants(request, env));
+    if ((m = path.match(/^\/api\/bump\/([A-Za-z0-9_-]{4,64})$/))) return await bumpInfo(env, m[1], ids => loadVariants(request, env, ids));
     if (path === '/api/bumpcfg') return await bumpConfig(env);
     if (path === '/api/shipping') return await shippingBeacon(env);
     if (path === '/api/wa') return await waPick(request, env);

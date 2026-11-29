@@ -165,7 +165,7 @@ export async function leadBeacon(request, env, getVariants) {
   if (!env.DB) return new Response(null, { status: 204 });
   const b = await request.json().catch(() => null);
   if (!b || !validSid(b.sid)) return new Response(null, { status: 400 });
-  let variants = await getVariants();
+  let variants = await getVariants((Array.isArray(b.items) ? b.items : []).map(i => i && i.id));
   let link = null;
   if (b.link) { link = await getLink(env, String(b.link)); if (link && !link.paidAt) { variants = { ...variants, ['link:' + link.id]: linkVariant(link) }; b.items = [{ id: 'link:' + link.id, quantity: 1 }]; } else link = null; }
   const items = resolveItems(b.items, variants);

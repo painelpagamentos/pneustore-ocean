@@ -57,6 +57,12 @@ Observação: o site atual **não é SAP Commerce**; é a plataforma **Verum Com
 - Para mudar/encerrar: editar ou apagar itens em `data/promos.json` e publicar.
 - Testado local: preços no catálogo do checkout, Pix de 1 jogo Michelin 18 + 2 jogos Formula 13 = R$ 3.329,88 (certo), telas de produto, promoções e carrinho.
 
+### Falha ao gerar o Pix no site publicado (29/11/2026)
+- Provável causa: a cada Pix o Worker lia o catálogo inteiro de preços (variants.json, 1,7 MB, ~7 ms de CPU só para ler); com o resto do pedido passa do limite de 10 ms de CPU do plano grátis e a Cloudflare devolve página de erro (o checkout antigo mostrava "Falha de conexão").
+- Correção: o catálogo também sai em 64 partes (`dist/_data/vb/<n>.json`, `server/vbucket.js`) e o Worker lê só a parte dos produtos do carrinho (~0,13 ms) no /api/pix e no /api/lead.
+- A versão dos arquivos do checkout (?v=) agora muda a cada build, para o navegador não usar o JS antigo guardado (antes ficava ?v=28 com cache de 7 dias).
+- Não confirmado no site publicado (sem acesso aos logs da Cloudflare). Se ainda falhar, o checkout novo mostra o código do erro.
+
 ### Testado (local, `wrangler dev` + gateway Pix simulado em 127.0.0.1:9101)
 - (2º teste, depois das páginas e fotos novas: 2 pneus = R$ 473,58, pago no painel.)
 - Produto → carrinho (4 pneus = R$ 947,16, mesmo total do site atual) → checkout com UTMs → Pix gerado → webhook pago → `/api/order` = paid → painel mostra pago com total e UTMs → rastreio por CPF ok. Valor enviado ao gateway: 94716 centavos.
