@@ -1,0 +1,11 @@
+{
+  "tag": "Promoção Queima de Estoque Black Friday!",
+  "items": [
+    { "id": "10070390", "qty": 4, "price": 53999 },
+    { "id": "16002501", "qty": 4, "price": 53999 },
+    { "id": "16000051", "qty": 4, "price": 53999 },
+    { "id": "10070369", "qty": 4, "price": 89990 },
+    { "id": "16003626", "qty": 4, "price": 109990 },
+    { "id": "16004056", "qty": 4, "price": 224990 }
+  ]
+}

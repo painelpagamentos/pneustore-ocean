@@ -471,3 +471,11 @@ ul{list-style:none}
 .simple .txt img{margin:12px 0}
 .hp{position:absolute!important;left:-10000px!important;top:auto;width:1px;height:1px;overflow:hidden}
 img{-webkit-user-drag:none;user-select:none}
+
+/* Promoção Queima de Estoque Black Friday (data/promos.json) */
+.ptag{position:absolute;left:8px;top:8px;z-index:2;max-width:calc(100% - 16px);padding:3px 8px;border-radius:4px;background:#000;color:#ffc240;font-size:11px;line-height:14px;font-weight:700;text-transform:uppercase;letter-spacing:.2px}
+.lc .li .ptag{left:0;top:-4px;font-size:9px;line-height:11px;padding:2px 5px;max-width:110px}
+.ptag.big-tag{position:static;display:inline-block;max-width:none;margin:0 0 10px;font-size:13px;line-height:18px;padding:5px 10px}
+.kitq{font-size:16px;font-weight:700;color:var(--p);margin-right:6px;align-self:center}
+.pdp-i .big .kitq{font-size:20px;align-self:baseline}
+.ptag.inl{position:static;display:inline-block;align-self:flex-start;max-width:none;margin:0 0 2px;font-size:10px;line-height:13px;padding:2px 6px}

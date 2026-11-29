@@ -24,6 +24,16 @@ export const gallery = p => { const g = p.images.slice(0, 3).map(u => MAP[u]).fi
 
 export function loadData() {
   const products = read('data/products.json');
+  // Promoção (data/promos.json): o produto passa a ser vendido só em jogo de N pneus por um preço fechado.
+  // O carrinho e o checkout cobram esse preço (variants.json); "de" = N x o preço cheio de 1 pneu.
+  const PR = fs.existsSync('data/promos.json') ? read('data/promos.json') : null;
+  if (PR && Array.isArray(PR.items)) for (const it of PR.items) {
+    const p = products.find(x => x.id === String(it.id)); if (!p || !(it.qty > 0) || !(it.price > 0)) continue;
+    p.promo = { qty: it.qty, price: it.price, tag: it.tag || PR.tag || '', unit: Math.round(it.price / it.qty) };
+    p.regular = Math.max(p.regular, p.price) * it.qty;
+    p.price = it.price;
+    p.pixOff = 0;
+  }
   const categories = read('data/categories.json');
   const site = fs.existsSync('data/site.json') ? read('data/site.json') : {};
   const byCat = {};

@@ -51,6 +51,12 @@ Observação: o site atual **não é SAP Commerce**; é a plataforma **Verum Com
 - Testado local: Pix gerado com navegador normal, sem Origin, com user-agent de script, de IP pego na armadilha e 35 vezes seguidas no mesmo IP (35 de 35).
 - Frete: "Frete Grátis - Correios" virou "Frete Grátis - Pneu Store" (com o logo da Pneustore no checkout). Se o nome antigo estiver salvo no painel, aparece o novo automaticamente.
 
+### Promoção Queima de Estoque Black Friday (29/11/2026)
+- `data/promos.json`: 6 pneus vendidos só em jogo de 4 por preço fechado, com a etiqueta "Promoção Queima de Estoque Black Friday!": Formula Evo 13 (10070390), Cinturato P1 14 (16002501) e Itaro IT203 15 (16000051) por R$ 539,99; Cinturato P7 16 (10070369) por R$ 899,90; Primacy 4+ 17 (16003626) por R$ 1.099,90; Pilot Sport 5 18 (16004056) por R$ 2.249,90.
+- Cada unidade no carrinho = 1 jogo de 4 ("Jogo com 4 pneus - ..."); o checkout e o Pix cobram o preço do jogo (variants.json). Preço "de" = 4 x o preço cheio de 1 pneu. Aparecem primeiro nas listagens e em /promocoes.
+- Para mudar/encerrar: editar ou apagar itens em `data/promos.json` e publicar.
+- Testado local: preços no catálogo do checkout, Pix de 1 jogo Michelin 18 + 2 jogos Formula 13 = R$ 3.329,88 (certo), telas de produto, promoções e carrinho.
+
 ### Testado (local, `wrangler dev` + gateway Pix simulado em 127.0.0.1:9101)
 - (2º teste, depois das páginas e fotos novas: 2 pneus = R$ 473,58, pago no painel.)
 - Produto → carrinho (4 pneus = R$ 947,16, mesmo total do site atual) → checkout com UTMs → Pix gerado → webhook pago → `/api/order` = paid → painel mostra pago com total e UTMs → rastreio por CPF ok. Valor enviado ao gateway: 94716 centavos.

@@ -31,7 +31,7 @@ for (const c of D.categories) {
   write(c.path, listing(D, { title: c.depth === 0 ? name : `${name}`, path: c.path, items, trail, scope: { cat: c.path } }));
 }
 write('/todos', listing(D, { title: 'Todos os produtos', path: '/todos', items: D.products, trail: [['Todas as Categorias', '/todos']], scope: {} }));
-const promo = D.products.filter(p => p.regular > p.price).sort((a, b) => (b.regular - b.price) / b.regular - (a.regular - a.price) / a.regular);
+const promo = D.products.filter(p => p.regular > p.price).sort((a, b) => ((b.promo ? 1 : 0) - (a.promo ? 1 : 0)) || (b.regular - b.price) / b.regular - (a.regular - a.price) / a.regular); // jogos da Queima de Estoque primeiro
 write('/promocoes', listing(D, { title: 'Promoções', path: '/promocoes', items: promo, trail: [['Todas as Categorias', '/todos'], ['promocoes']], scope: { promo: 1 } }));
 for (const b of D.brands) write(`/marca/${b.slug}`, listing(D, { title: `Pneus ${b.name}`, path: `/marca/${b.slug}`, items: b.products, trail: [['Todas as Categorias', '/todos'], ['marca'], [b.slug]], scope: { brand: b.name } }));
 write('/busca/', listing(D, { title: 'Resultado da busca', path: '/busca/', items: [], trail: [['Todas as Categorias', '/todos'], ['busca']], scope: { search: 1 } }), false);
@@ -58,7 +58,7 @@ write('/rastreio/', simple(D, 'Meus pedidos', '/rastreio/', rt, true), false);
 // Contrato: dist/_data/variants.json { id: { id, productId, handle, productTitle, variantTitle, price(centavos), compare, image, available, sku } }
 // O servidor SEMPRE recalcula o preço por aqui. Cada pneu é um item sem variação (id = id do produto). Preço = preço no Pix do site atual.
 const variants = {};
-for (const p of D.products) variants[p.id] = { id: p.id, productId: p.id, handle: p.slug, productTitle: p.title, variantTitle: '', price: p.price, compare: p.regular > p.price ? p.regular : 0, image: pimg(p, true), available: true, sku: p.id };
+for (const p of D.products) variants[p.id] = { id: p.id, productId: p.id, handle: p.slug, productTitle: p.promo ? `Jogo com ${p.promo.qty} pneus - ${p.title}` : p.title, variantTitle: p.promo ? `${p.promo.qty} unidades` : '', price: p.price, compare: p.regular > p.price ? p.regular : 0, image: pimg(p, true), available: true, sku: p.id };
 fs.mkdirSync(path.join(OUT, '_data'), { recursive: true });
 fs.writeFileSync(path.join(OUT, '_data', 'variants.json'), JSON.stringify(variants));
 fs.writeFileSync(path.join(OUT, '_data', 'reviews.json'), '{}');
@@ -71,7 +71,7 @@ fs.writeFileSync(path.join(OUT, 'obrigado.html'), fromTpl('src/obrigado-page.htm
 
 // Índice para busca, filtros e paginação no navegador
 const sp = (p, ...c) => { const s = p.specs.find(x => c.includes(x.c)); return s ? String(s.v) : ''; };
-const IDX = D.products.map((p, k) => ({ i: p.id, s: p.slug, t: p.title, b: p.brand, bi: p.brandImg ? img(p.brandImg) : '', c: p.catPath, p: p.price, r: p.regular, rt: p.rating, rc: p.ratingCount, im: pimg(p, true), se: p.seal ? img(p.seal) : '', e: p.inmetro ? p.inmetro.energyEfficiency || '' : '', w: p.inmetro ? p.inmetro.waterAdhesion || '' : '', nz: p.inmetro ? p.inmetro.externalNoise || '' : '', wd: p.width, pf: p.profile, rm: p.rim, ld: (p.load || '').split(' ')[0], vl: (p.speed || '').split(' ')[0], tr: sp(p, 'Tipo de Terreno'), rf: sp(p, 'RFT - Run Flat'), fs: p.freeShip ? 1 : 0, k }));
+const IDX = D.products.map((p, k) => ({ i: p.id, s: p.slug, t: p.title, b: p.brand, bi: p.brandImg ? img(p.brandImg) : '', c: p.catPath, p: p.price, r: p.regular, rt: p.rating, rc: p.ratingCount, im: pimg(p, true), se: p.seal ? img(p.seal) : '', e: p.inmetro ? p.inmetro.energyEfficiency || '' : '', w: p.inmetro ? p.inmetro.waterAdhesion || '' : '', nz: p.inmetro ? p.inmetro.externalNoise || '' : '', wd: p.width, pf: p.profile, rm: p.rim, ld: (p.load || '').split(' ')[0], vl: (p.speed || '').split(' ')[0], tr: sp(p, 'Tipo de Terreno'), rf: sp(p, 'RFT - Run Flat'), fs: p.freeShip ? 1 : 0, k, kq: p.promo ? p.promo.qty : 0, tg: p.promo ? p.promo.tag : '', ku: p.promo ? p.promo.unit : 0 }));
 fs.writeFileSync(path.join(OUT, 'products-index.json'), JSON.stringify(IDX));
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE.url}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 // robots.txt: buscadores entram; robôs de IA e de SEO que copiam conteúdo ficam de fora (o Worker também bloqueia pelo user-agent).
