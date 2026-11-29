@@ -245,6 +245,14 @@
     $$('[data-tab-go]').forEach(function (b) { b.onclick = function () { tab(b.dataset.tabGo); $('#ptabs').scrollIntoView({ behavior: 'smooth' }); }; });
   }
 
+  // ---------- opiniões do produto: "Ver mais" mostra as próximas 5 ----------
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-op-more]'); if (!b) return;
+    var box = b.closest('[data-op]'), hid = box.querySelectorAll('.op-item[hidden]');
+    for (var i = 0; i < hid.length && i < 5; i++) hid[i].hidden = false;
+    if (hid.length <= 5) b.remove();
+  });
+
   // ---------- newsletter ----------
   var nf = $('#news');
   if (nf) nf.addEventListener('submit', function (e) {

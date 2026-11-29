@@ -36,6 +36,7 @@ export function loadData() {
   }
   const categories = read('data/categories.json');
   const site = fs.existsSync('data/site.json') ? read('data/site.json') : {};
+  const reviews = fs.existsSync('data/avaliacoes.json') ? read('data/avaliacoes.json') : {}; // avaliações de clientes por id do produto
   const byCat = {};
   for (const p of products) {
     let acc = '';
@@ -44,5 +45,5 @@ export function loadData() {
   }
   const brands = {};
   for (const p of products) (brands[p.bslug] = brands[p.bslug] || { slug: p.bslug, name: p.brand, products: [] }).products.push(p);
-  return { products, categories, site, byCat, brands: Object.values(brands).sort((a, b) => a.name.localeCompare(b.name)) };
+  return { products, categories, site, reviews, byCat, brands: Object.values(brands).sort((a, b) => a.name.localeCompare(b.name)) };
 }

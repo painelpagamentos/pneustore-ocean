@@ -71,6 +71,18 @@ ${FILTERS.map(f => `<div class="fbox" data-f="${f[0]}"><button type="button">${f
 <div class="pl" data-list>${items.slice(0, 10).map(lcard).join('') || '<p class="empty">Nenhum produto encontrado.</p>'}</div><div class="pag" data-pag></div></div></div>`);
 
 // ----- Produto -----
+// Opiniões de clientes (data/avaliacoes.json): média, barras por nota e lista com "Ver mais" a cada 5
+const starRow = (r, size) => `<span class="op-stars" style="font-size:${size || 14}px" aria-label="${r} de 5 estrelas">${'★★★★★'.slice(0, Math.round(r))}<i>${'★★★★★'.slice(Math.round(r))}</i></span>`;
+const shortName = n => { const p = String(n || '').trim().split(/\s+/); return p.length > 1 ? p[0] + ' ' + p[p.length - 1][0] + '.' : p[0]; };
+export const opinions = list => {
+  if (!Array.isArray(list) || !list.length) return '';
+  const n = list.length, avg = list.reduce((a, x) => a + x.r, 0) / n;
+  const bars = [5, 4, 3, 2, 1].map(s => { const c = list.filter(x => x.r === s).length; return `<li><span>${s}</span><i class="op-bar"><b style="width:${Math.round(c / n * 100)}%"></b></i><small>${c}</small></li>`; }).join('');
+  const items = list.map((x, k) => `<article class="op-item"${k >= 5 ? ' hidden' : ''}>${starRow(x.r)}<p>${esc(x.t.charAt(0).toUpperCase() + x.t.slice(1))}</p><small>${esc(shortName(x.n))}</small></article>`).join('');
+  return `<section class="opin" id="opinioes" data-op><h2>Opiniões do produto</h2>
+<div class="op-top"><div class="op-avg"><b>${avg.toFixed(1).replace('.', ',')}</b><div>${starRow(avg, 20)}<small>${n} avaliações</small></div></div><ul class="op-bars">${bars}</ul></div>
+<div class="op-list">${items}</div>${n > 5 ? `<button type="button" class="btn btn-o op-more" data-op-more>Ver mais avaliações</button>` : ''}</section>`;
+};
 export const product = (D, p, related) => {
   const imgs = gallery(p);
   const cents = brl(p.price).split(',');
@@ -93,7 +105,8 @@ ${related.length ? `<section class="rel"><h2>Confira outros produtos</h2>${carou
 <section class="ptabs" id="ptabs"><div class="tbar"><button type="button" class="on" data-tab="sobre">Sobre o produto</button><button type="button" data-tab="tecnicas">Informações técnicas</button><button type="button" data-tab="veiculos">Veículos Aplicáveis</button></div>
 <div class="tp on" id="tab-sobre"><h3>${esc((p.about && p.about.title) || p.title)}</h3>${p.about && p.about.text ? esc(p.about.text).split(/\n+/).map(t => `<p>${t}</p>`).join('') : `<p>${esc(p.title)}.</p>`}<p style="margin-top:12px"><b>Forma de pagamento:</b> ${brl(p.price)} à vista no Pix${p.pixOff ? ` (${p.pixOff}% de desconto)` : ""}, com aprovação na hora.</p></div>
 <div class="tp" id="tab-tecnicas">${specs.length ? `<table>${specs.map(s => `<tr><th>${esc(s.c)}</th><td>${esc(s.v)}</td></tr>`).join('')}</table>` : '<p>Informações técnicas indisponíveis no momento.</p>'}</div>
-<div class="tp" id="tab-veiculos">${veh.length ? `<ul class="v">${veh.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : '<p>Confira no manual do veículo ou na lateral do pneu atual se a medida e os índices são compatíveis com o seu carro.</p>'}</div></section>`);
+<div class="tp" id="tab-veiculos">${veh.length ? `<ul class="v">${veh.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : '<p>Confira no manual do veículo ou na lateral do pneu atual se a medida e os índices são compatíveis com o seu carro.</p>'}</div></section>
+${opinions((D.reviews || {})[p.id])}`);
 };
 
 export const simple = (D, title, path, html, noindex) => page(D, { title: `${title} | PNEUSTORE`, path, noindex }, `<div class="simple">${crumbs([['Início', '/'], [title]])}<h1>${esc(title)}</h1><div class="txt">${html}</div></div>`);

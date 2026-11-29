@@ -85,6 +85,12 @@ Observação: o site atual **não é SAP Commerce**; é a plataforma **Verum Com
 - Rodapé: retirado o bloco "Formas de pagamento / pix / Pagamento à vista no Pix..." (fica só a linha da empresa).
 - Testado local: consulta por CPF marcou os pedidos; painel mostrou os dois estados; botão do obrigado abriu o rastreio com os pedidos.
 
+### Avaliações dos produtos da promoção (29/11/2026)
+- `data/avaliacoes.json`: 26 avaliações por produto nos 6 pneus da Queima de Estoque, enviadas pelo dono (planilha; ele confirmou que são de clientes reais).
+- Página do produto: seção "Opiniões do produto" logo abaixo da descrição (estilo Mercado Livre/Shopee): média, estrelas, barras por nota e lista com 5 por vez e botão "Ver mais avaliações". Nome aparece abreviado (ex.: "Wesley S.").
+- As estrelas e o número ao lado do título continuam sendo os do site antigo.
+- Para adicionar avaliações a outros produtos: incluir o id do produto em `data/avaliacoes.json`.
+
 ### Testado (local, `wrangler dev` + gateway Pix simulado em 127.0.0.1:9101)
 - (2º teste, depois das páginas e fotos novas: 2 pneus = R$ 473,58, pago no painel.)
 - Produto → carrinho (4 pneus = R$ 947,16, mesmo total do site atual) → checkout com UTMs → Pix gerado → webhook pago → `/api/order` = paid → painel mostra pago com total e UTMs → rastreio por CPF ok. Valor enviado ao gateway: 94716 centavos.

@@ -1,0 +1,795 @@
+{
+ "10070369": [
+  {
+   "n": "Marcelo Henrique",
+   "r": 5,
+   "t": "Pneu excelente"
+  },
+  {
+   "n": "Ricardo Almeida",
+   "r": 5,
+   "t": "Muito confortável na estrada"
+  },
+  {
+   "n": "Gustavo Henrique",
+   "r": 5,
+   "t": "chegou tudo certinho"
+  },
+  {
+   "n": "Fábio Martins",
+   "r": 5,
+   "t": "O carro ficou outro depois da troca"
+  },
+  {
+   "n": "Daniela Souza",
+   "r": 5,
+   "t": "Gostei bastante"
+  },
+  {
+   "n": "Alexandre Costa",
+   "r": 4,
+   "t": "Produto ótimo, entrega poderia ser mais rápida"
+  },
+  {
+   "n": "Rodrigo Lima",
+   "r": 5,
+   "t": "Bem silencioso"
+  },
+  {
+   "n": "Cristiano Ferreira",
+   "r": 5,
+   "t": "Qualidade Pirelli né"
+  },
+  {
+   "n": "Vinícius Gomes",
+   "r": 5,
+   "t": "top de linha"
+  },
+  {
+   "n": "Leandro Santos",
+   "r": 5,
+   "t": "Muito bom de dirigir com esses pneus"
+  },
+  {
+   "n": "Maurício Ribeiro",
+   "r": 4,
+   "t": "Ainda testando mas gostei"
+  },
+  {
+   "n": "Eduardo Henrique",
+   "r": 5,
+   "t": "Chegaram os 4 sem nenhum problema"
+  },
+  {
+   "n": "Priscila Alves",
+   "r": 5,
+   "t": "Tudo perfeito"
+  },
+  {
+   "n": "Carlos Augusto",
+   "r": 5,
+   "t": "Ótima aderência"
+  },
+  {
+   "n": "Diego Carvalho",
+   "r": 5,
+   "t": "preço bom demais"
+  },
+  {
+   "n": "Rafael Mendes",
+   "r": 5,
+   "t": "Já usava esse modelo, gosto bastante"
+  },
+  {
+   "n": "Júlio César",
+   "r": 5,
+   "t": "Pneu macio e confortável"
+  },
+  {
+   "n": "Fernando Lopes",
+   "r": 5,
+   "t": "Entrega rapida"
+  },
+  {
+   "n": "Marcelo Vieira",
+   "r": 4,
+   "t": "Nada a reclamar até agora"
+  },
+  {
+   "n": "Bruno Carvalho",
+   "r": 5,
+   "t": "Excelente na estrada"
+  },
+  {
+   "n": "Ana Paula",
+   "r": 5,
+   "t": "Recebi tudo direitinho"
+  },
+  {
+   "n": "Emerson Silva",
+   "r": 5,
+   "t": "Gostei muito da qualidade"
+  },
+  {
+   "n": "Paulo Henrique",
+   "r": 5,
+   "t": "Diminuiu bastante o ruido dentro do carro"
+  },
+  {
+   "n": "Renato Gomes",
+   "r": 5,
+   "t": "Muito satisfeito com a compra"
+  },
+  {
+   "n": "Victor Hugo",
+   "r": 5,
+   "t": "show de bola"
+  },
+  {
+   "n": "Roberto Carlos",
+   "r": 5,
+   "t": "Compraria novamente"
+  }
+ ],
+ "10070390": [
+  {
+   "n": "Marcos Silva",
+   "r": 5,
+   "t": "Chegou certinho"
+  },
+  {
+   "n": "João Batista",
+   "r": 5,
+   "t": "Muito bom, carro ficou bem mais macio"
+  },
+  {
+   "n": "Rafael Souza",
+   "r": 5,
+   "t": "chegou antes do prazo"
+  },
+  {
+   "n": "Carlos Henrique",
+   "r": 5,
+   "t": "Pneu de otima qualidade"
+  },
+  {
+   "n": "Anderson Lima",
+   "r": 5,
+   "t": "Top demais recomendo"
+  },
+  {
+   "n": "Felipe Martins",
+   "r": 4,
+   "t": "Pneu bom, entrega um pouco demorada"
+  },
+  {
+   "n": "Luciana Ribeiro",
+   "r": 5,
+   "t": "Vieram os 4 certinho"
+  },
+  {
+   "n": "Bruno Almeida",
+   "r": 5,
+   "t": "Gostei bastante, bem silencioso"
+  },
+  {
+   "n": "José Roberto",
+   "r": 5,
+   "t": "Tudo ok"
+  },
+  {
+   "n": "Ricardo Gomes",
+   "r": 5,
+   "t": "Muito bom pelo preço"
+  },
+  {
+   "n": "Patrícia Santos",
+   "r": 5,
+   "t": "chegou tudo certo obrigada"
+  },
+  {
+   "n": "Wellington Costa",
+   "r": 5,
+   "t": "Já coloquei no carro, ficou ótimo"
+  },
+  {
+   "n": "Diego Ferreira",
+   "r": 4,
+   "t": "Até agora nada a reclamar"
+  },
+  {
+   "n": "Antônio Carlos",
+   "r": 5,
+   "t": "Pirelli nunca decepciona"
+  },
+  {
+   "n": "Eduardo Lopes",
+   "r": 5,
+   "t": "Excelente custo beneficio"
+  },
+  {
+   "n": "Marcelo Rocha",
+   "r": 5,
+   "t": "Gostei muito dos pneus"
+  },
+  {
+   "n": "Rodrigo Alves",
+   "r": 5,
+   "t": "Bem melhor que meus pneus antigos"
+  },
+  {
+   "n": "Juliana Mendes",
+   "r": 5,
+   "t": "entrega super rapida"
+  },
+  {
+   "n": "Paulo Sérgio",
+   "r": 5,
+   "t": "Produto conforme anunciado"
+  },
+  {
+   "n": "Leandro Oliveira",
+   "r": 4,
+   "t": "Parece ser bom, vamos ver quanto dura"
+  },
+  {
+   "n": "Fábio Moraes",
+   "r": 5,
+   "t": "Bom e barato"
+  },
+  {
+   "n": "Renata Carvalho",
+   "r": 5,
+   "t": "Tudo perfeito com a entrega"
+  },
+  {
+   "n": "Gustavo Pereira",
+   "r": 5,
+   "t": "Pneu macio e sem muito barulho"
+  },
+  {
+   "n": "Luiz Fernando",
+   "r": 5,
+   "t": "podem comprar sem medo"
+  },
+  {
+   "n": "Sérgio Barbosa",
+   "r": 5,
+   "t": "Gostei valeu a pena"
+  },
+  {
+   "n": "Daniel Ribeiro",
+   "r": 5,
+   "t": "Nota 10"
+  }
+ ],
+ "16000051": [
+  {
+   "n": "Wesley Santos",
+   "r": 5,
+   "t": "Pelo preço ta excelente"
+  },
+  {
+   "n": "Gabriel Lima",
+   "r": 5,
+   "t": "Chegou certinho os 4"
+  },
+  {
+   "n": "João Paulo",
+   "r": 5,
+   "t": "Não conhecia a marca mas gostei"
+  },
+  {
+   "n": "Everton Ribeiro",
+   "r": 4,
+   "t": "Pneu bom pelo valor"
+  },
+  {
+   "n": "Matheus Oliveira",
+   "r": 5,
+   "t": "Me surpreendeu a qualidade"
+  },
+  {
+   "n": "Sabrina Costa",
+   "r": 5,
+   "t": "Chegou rapidinho"
+  },
+  {
+   "n": "Robson Ferreira",
+   "r": 5,
+   "t": "Bem macio pra rodar na cidade"
+  },
+  {
+   "n": "Caio Henrique",
+   "r": 5,
+   "t": "gostei recomendo"
+  },
+  {
+   "n": "Nelson Gomes",
+   "r": 4,
+   "t": "Vamos ver a durabilidade agora"
+  },
+  {
+   "n": "Luiz Carlos",
+   "r": 5,
+   "t": "Muito bom custo benefício"
+  },
+  {
+   "n": "Anderson Rocha",
+   "r": 5,
+   "t": "Já instalei tudo ok"
+  },
+  {
+   "n": "Jéssica Almeida",
+   "r": 5,
+   "t": "vieram certinho"
+  },
+  {
+   "n": "Maurício Lopes",
+   "r": 5,
+   "t": "Achei bem silencioso"
+  },
+  {
+   "n": "Edson Martins",
+   "r": 4,
+   "t": "Gostei mas ainda rodei pouco"
+  },
+  {
+   "n": "Leonardo Souza",
+   "r": 5,
+   "t": "Pelo valor compensou demais"
+  },
+  {
+   "n": "Rogério Alves",
+   "r": 5,
+   "t": "Pneu bom e barato"
+  },
+  {
+   "n": "Felipe Nascimento",
+   "r": 5,
+   "t": "melhor do que eu esperava"
+  },
+  {
+   "n": "Simone Carvalho",
+   "r": 5,
+   "t": "Tudo certo com meu pedido"
+  },
+  {
+   "n": "Denis Rodrigues",
+   "r": 4,
+   "t": "Um pouco de ruido mas nada demais"
+  },
+  {
+   "n": "Igor Fernandes",
+   "r": 5,
+   "t": "Top pelo preço"
+  },
+  {
+   "n": "Alan Pereira",
+   "r": 5,
+   "t": "Carro ficou bem confortável"
+  },
+  {
+   "n": "Márcia Cristina",
+   "r": 5,
+   "t": "Gostei muito obrigada"
+  },
+  {
+   "n": "Paulo Roberto",
+   "r": 5,
+   "t": "Ótima compra"
+  },
+  {
+   "n": "Alex Barbosa",
+   "r": 4,
+   "t": "Até o momento tudo certo"
+  },
+  {
+   "n": "Vitor Mendes",
+   "r": 5,
+   "t": "chegou antes da data"
+  },
+  {
+   "n": "Guilherme Teixeira",
+   "r": 5,
+   "t": "Recomendo muito"
+  }
+ ],
+ "16002501": [
+  {
+   "n": "Alexandre Ribeiro",
+   "r": 5,
+   "t": "Chegou tudo certo"
+  },
+  {
+   "n": "Mateus Henrique",
+   "r": 5,
+   "t": "Pneu muito bom mesmo"
+  },
+  {
+   "n": "Roberto Silva",
+   "r": 5,
+   "t": "O carro ficou bem mais confortável"
+  },
+  {
+   "n": "Vanessa Almeida",
+   "r": 5,
+   "t": "Adorei chegou rapidinho"
+  },
+  {
+   "n": "Cláudio Martins",
+   "r": 5,
+   "t": "Excelente qualidade"
+  },
+  {
+   "n": "Thiago Nunes",
+   "r": 4,
+   "t": "Demorou um pouquinho mas chegou tudo certo"
+  },
+  {
+   "n": "Márcio Teixeira",
+   "r": 5,
+   "t": "Muito silencioso na estrada"
+  },
+  {
+   "n": "André Luiz",
+   "r": 5,
+   "t": "top gostei bastante"
+  },
+  {
+   "n": "Camila Ferreira",
+   "r": 5,
+   "t": "Veio conforme o anúncio"
+  },
+  {
+   "n": "Douglas Santos",
+   "r": 5,
+   "t": "Já montei os 4, ficou show"
+  },
+  {
+   "n": "Pedro Henrique",
+   "r": 5,
+   "t": "Preço muito bom"
+  },
+  {
+   "n": "Sérgio Augusto",
+   "r": 4,
+   "t": "Por enquanto estou satisfeito"
+  },
+  {
+   "n": "Vinícius Lopes",
+   "r": 5,
+   "t": "Pneu bem macio"
+  },
+  {
+   "n": "Emerson Costa",
+   "r": 5,
+   "t": "tudo certo recomendo"
+  },
+  {
+   "n": "Adriana Gomes",
+   "r": 5,
+   "t": "Gostei muito da compra"
+  },
+  {
+   "n": "Renato Oliveira",
+   "r": 5,
+   "t": "Excelente pneu pro dia a dia"
+  },
+  {
+   "n": "Lucas Fernandes",
+   "r": 5,
+   "t": "Chegou bem antes do esperado"
+  },
+  {
+   "n": "Jorge Batista",
+   "r": 4,
+   "t": "Produto bom"
+  },
+  {
+   "n": "Fernando Alves",
+   "r": 5,
+   "t": "Sempre usei Pirelli gosto muito"
+  },
+  {
+   "n": "Rosângela Lima",
+   "r": 5,
+   "t": "Recebi os quatro direitinho"
+  },
+  {
+   "n": "Cristiano Rocha",
+   "r": 5,
+   "t": "O barulho diminuiu bastante"
+  },
+  {
+   "n": "Samuel Carvalho",
+   "r": 5,
+   "t": "Muito satisfeito"
+  },
+  {
+   "n": "Denis Pereira",
+   "r": 4,
+   "t": "Ainda não instalei mas parece ótimo"
+  },
+  {
+   "n": "Aline Barbosa",
+   "r": 5,
+   "t": "otimo produto"
+  },
+  {
+   "n": "Henrique Souza",
+   "r": 5,
+   "t": "Valeu cada centavo"
+  },
+  {
+   "n": "Wagner Mendes",
+   "r": 5,
+   "t": "Tudo conforme combinado"
+  }
+ ],
+ "16003626": [
+  {
+   "n": "Ricardo Fernandes",
+   "r": 5,
+   "t": "Pneu extremamente confortável"
+  },
+  {
+   "n": "Gustavo Martins",
+   "r": 5,
+   "t": "Michelin é outro nível"
+  },
+  {
+   "n": "Alexandre Lima",
+   "r": 5,
+   "t": "Chegou certinho"
+  },
+  {
+   "n": "Fernando Henrique",
+   "r": 5,
+   "t": "O carro ficou muito mais silencioso"
+  },
+  {
+   "n": "Marcelo Augusto",
+   "r": 5,
+   "t": "Excelente qualidade mesmo"
+  },
+  {
+   "n": "André Carvalho",
+   "r": 4,
+   "t": "Gostei, ainda avaliando a durabilidade"
+  },
+  {
+   "n": "Rodrigo Santos",
+   "r": 5,
+   "t": "Valeu muito a pena"
+  },
+  {
+   "n": "Bruno Rodrigues",
+   "r": 5,
+   "t": "Pneu muito macio"
+  },
+  {
+   "n": "Felipe Almeida",
+   "r": 5,
+   "t": "chegou antes do prazo tudo ok"
+  },
+  {
+   "n": "Eduardo Ferreira",
+   "r": 5,
+   "t": "Excelente na estrada"
+  },
+  {
+   "n": "Rafael Oliveira",
+   "r": 5,
+   "t": "Diferença enorme no conforto"
+  },
+  {
+   "n": "Patrícia Mendes",
+   "r": 5,
+   "t": "Gostei muito"
+  },
+  {
+   "n": "Carlos Eduardo",
+   "r": 5,
+   "t": "Sempre usei Michelin"
+  },
+  {
+   "n": "Thiago Pereira",
+   "r": 5,
+   "t": "Muito bom principalmente na chuva"
+  },
+  {
+   "n": "Henrique Lopes",
+   "r": 4,
+   "t": "Produto excelente, entrega um pouco demorada"
+  },
+  {
+   "n": "Daniel Costa",
+   "r": 5,
+   "t": "Qualidade impecável"
+  },
+  {
+   "n": "Lucas Barbosa",
+   "r": 5,
+   "t": "sem comparação com os antigos"
+  },
+  {
+   "n": "Renato Alves",
+   "r": 5,
+   "t": "Muito silencioso mesmo"
+  },
+  {
+   "n": "Roberto Teixeira",
+   "r": 5,
+   "t": "Vieram os quatro certinho"
+  },
+  {
+   "n": "Juliana Rocha",
+   "r": 5,
+   "t": "Tudo conforme anunciado"
+  },
+  {
+   "n": "Vinícius Moraes",
+   "r": 5,
+   "t": "Pneu top"
+  },
+  {
+   "n": "Sérgio Henrique",
+   "r": 5,
+   "t": "Ótimo conforto ao dirigir"
+  },
+  {
+   "n": "Paulo Ricardo",
+   "r": 4,
+   "t": "Ainda rodei pouco mas parece excelente"
+  },
+  {
+   "n": "Leonardo Gomes",
+   "r": 5,
+   "t": "gostei demais recomendo"
+  },
+  {
+   "n": "Marcelo Nunes",
+   "r": 5,
+   "t": "Muito satisfeito"
+  },
+  {
+   "n": "Fábio Ribeiro",
+   "r": 5,
+   "t": "Nota 10 para o produto"
+  }
+ ],
+ "16004056": [
+  {
+   "n": "Gustavo Almeida",
+   "r": 5,
+   "t": "Pneu sensacional"
+  },
+  {
+   "n": "Rafael Henrique",
+   "r": 5,
+   "t": "Aderência muito boa nas curvas"
+  },
+  {
+   "n": "Bruno Fernandes",
+   "r": 5,
+   "t": "chegou certinho"
+  },
+  {
+   "n": "Marcelo Oliveira",
+   "r": 5,
+   "t": "O carro ficou muito mais firme"
+  },
+  {
+   "n": "Leonardo Martins",
+   "r": 5,
+   "t": "Pilot Sport é outro nivel"
+  },
+  {
+   "n": "Felipe Rodrigues",
+   "r": 5,
+   "t": "Excelente qualidade"
+  },
+  {
+   "n": "Alexandre Santos",
+   "r": 4,
+   "t": "Pneu excelente, entrega demorou um pouco"
+  },
+  {
+   "n": "Ricardo Lopes",
+   "r": 5,
+   "t": "Muito bom no seco e no molhado"
+  },
+  {
+   "n": "Eduardo Carvalho",
+   "r": 5,
+   "t": "Gostei demais"
+  },
+  {
+   "n": "Vinícius Henrique",
+   "r": 5,
+   "t": "top demais esses pneus"
+  },
+  {
+   "n": "Thiago Almeida",
+   "r": 5,
+   "t": "Direção ficou bem mais precisa"
+  },
+  {
+   "n": "Carlos Ferreira",
+   "r": 5,
+   "t": "Michelin dispensa comentários"
+  },
+  {
+   "n": "Daniel Rocha",
+   "r": 5,
+   "t": "Recebi os 4 tudo certo"
+  },
+  {
+   "n": "Rodrigo Mendes",
+   "r": 5,
+   "t": "Muito mais aderência que os antigos"
+  },
+  {
+   "n": "Fernando Costa",
+   "r": 5,
+   "t": "Pneu esportivo de muita qualidade"
+  },
+  {
+   "n": "André Ribeiro",
+   "r": 4,
+   "t": "Ainda testando mas as primeiras impressões são boas"
+  },
+  {
+   "n": "Lucas Moraes",
+   "r": 5,
+   "t": "show de bola recomendo"
+  },
+  {
+   "n": "Henrique Silva",
+   "r": 5,
+   "t": "Muito confortável pra um pneu esportivo"
+  },
+  {
+   "n": "Roberto Augusto",
+   "r": 5,
+   "t": "Excelente compra"
+  },
+  {
+   "n": "Diego Santos",
+   "r": 5,
+   "t": "chegou tudo ok"
+  },
+  {
+   "n": "Paulo Henrique",
+   "r": 5,
+   "t": "Gostei bastante do desempenho"
+  },
+  {
+   "n": "Cristiano Gomes",
+   "r": 5,
+   "t": "O carro ficou bem mais gostoso de dirigir"
+  },
+  {
+   "n": "Matheus Carvalho",
+   "r": 5,
+   "t": "melhor pneu que ja usei"
+  },
+  {
+   "n": "Sérgio Martins",
+   "r": 4,
+   "t": "Produto excelente"
+  },
+  {
+   "n": "Renato Barbosa",
+   "r": 5,
+   "t": "Muito satisfeito com a qualidade"
+  },
+  {
+   "n": "Victor Almeida",
+   "r": 5,
+   "t": "Valeu muito a pena o kit"
+  }
+ ],
+ "_info": "Avaliações de clientes enviadas pelo dono da loja (planilha, 29/11/2026). Chave = id do produto. n = nome, r = nota (1 a 5), t = texto."
+}
