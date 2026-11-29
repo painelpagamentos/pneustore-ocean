@@ -234,7 +234,9 @@
     var v = it.v;
     var price = money(v.price * it.q) + (v.compare ? '<s>' + money(v.compare * it.q) + '</s>' : '');
     return '<div class="ck-item"><div class="ck-item__img"><img src="' + v.image + '" alt="" loading="lazy" width="64" height="64"><span class="ck-item__q">' + it.q + '</span></div>' +
-      '<div class="ck-item__t">' + esc(v.productTitle) + (v.variantTitle && v.variantTitle !== 'Default Title' ? '<small>' + esc(v.variantTitle) + '</small>' : '') + '</div><div class="ck-item__p">' + price + '</div></div>';
+      '<div class="ck-item__t">' + esc(v.productTitle) + (v.variantTitle && v.variantTitle !== 'Default Title' ? '<small>' + esc(v.variantTitle) + '</small>' : '') +
+      (LINK || v.bump ? '' : '<span class="ck-item__qty"><button type="button" data-ckq="-1" data-id="' + esc(it.id) + '" aria-label="' + (it.q > 1 ? 'Diminuir quantidade' : 'Remover item') + '">' + (it.q > 1 ? '−' : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>') + '</button><b>' + it.q + '</b><button type="button" data-ckq="1" data-id="' + esc(it.id) + '" aria-label="Aumentar quantidade">+</button></span>') +
+      '</div><div class="ck-item__p">' + price + '</div></div>';
   }
   // Melhores avaliações recentes do produto do carrinho (o de maior valor que tiver avaliações)
   function renderReviews() {
@@ -264,6 +266,23 @@
     if (!hit) { box.hidden = true; return; }
     box.innerHTML = '<p>Você está levando <b>' + hit.q + ' kits</b> — são <b>' + (hit.q * hit.n) + ' peças</b>. Cada kit já vem com ' + hit.n + '.</p><a href="/cart">Ajustar quantidade</a>'; box.hidden = false;
   }
+  // − / + no resumo: muda a quantidade (ou tira o item no −, quando há só 1) e guarda no carrinho do site (mdn_cart)
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-ckq]'); if (!b || state.order) return;
+    e.preventDefault();
+    var id = b.dataset.id, d = parseInt(b.dataset.ckq, 10), lines = store.get('mdn_cart') || [];
+    var ln = lines.filter(function (l) { return String(l.id) === id; })[0];
+    if (!ln) { var it0 = state.items.filter(function (i) { return i.id === id; })[0]; if (!it0) return; ln = { id: id, q: it0.q }; lines.push(ln); }
+    ln.q = Math.max(0, Math.min(99, (ln.q || 0) + d));
+    lines = lines.filter(function (l) { return l.q > 0; });
+    store.set('mdn_cart', lines); store.del('mdn_order');
+    var cur = state.items.filter(function (i) { return i.id === id && !i.v.bump; })[0];
+    if (cur) cur.q = ln.q;
+    state.items = state.items.filter(function (i) { return i.q > 0; });
+    if (!state.items.length) { ready(false); return; }
+    renderSummary();
+    try { sendLead('partial'); } catch (er) {} // atualiza itens e total do carrinho no painel
+  });
   function renderSummary() {
     var html = state.items.map(itemHtml).join('');
     $('#ck-sum').innerHTML = html; $('#ck-sum-mobile').innerHTML = html;
@@ -396,7 +415,7 @@
     $('#ck-order-ref').textContent = order.hash;
     $('#ck-order-link').href = '/pedido/' + order.hash;
     if (state.refreshed) { var sub = $('#ck-pix-sub'); if (sub && sub.innerHTML.indexOf('Pix atualizado') < 0) sub.innerHTML = '<b>Pix atualizado:</b> geramos um novo código para facilitar o seu pagamento. Use o código abaixo (o anterior foi substituído).<br>' + sub.innerHTML; }
-    drawQr(order); setStatus('waiting'); showPanel('#ck-pix'); goStep(3);
+    drawQr(order); setStatus('waiting'); showPanel('#ck-pix'); goStep(3); root.classList.add('ck-locked');
     if (order.expiresAt) startCountdown(order.expiresAt); else $('#ck-expire').textContent = '';
     startPolling(order.hash);
   }

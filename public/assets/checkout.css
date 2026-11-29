@@ -332,3 +332,10 @@ h1, h2, h3, b, strong { font-family: Arial, sans-serif; }
 
 /* celular: partes que se redesenham (resumo, frete, Pix) não puxam a rolagem */
 .ck-ship,.ck-sum-body,.ck-mobile-sum,#ck-pix,#ck-expire{overflow-anchor:none}
+
+/* − / + nos itens do resumo (iguais ao seletor de quantidade do site) */
+.ck-item__qty{display:inline-flex;align-items:center;gap:8px;margin-top:6px}
+.ck-item__qty button{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:1px solid #d9d9d9;border-radius:6px;background:#fff;color:var(--ck-brand);font:700 16px/1 Arial,sans-serif;cursor:pointer}
+.ck-item__qty button:hover{border-color:var(--ck-brand)}
+.ck-item__qty b{min-width:18px;text-align:center;font-size:14px;color:rgba(0,0,0,.88)}
+.ck-locked .ck-item__qty{display:none}
