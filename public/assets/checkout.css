@@ -329,3 +329,6 @@ h1, h2, h3, b, strong { font-family: Arial, sans-serif; }
 .ck-mobile-sum { border-radius: 8px; }
 .ty-steps li.is-done::after { background: var(--ck-brand); border-color: var(--ck-brand); }
 .ty-steps li.is-done::before { background: var(--ck-brand); }
+
+/* celular: partes que se redesenham (resumo, frete, Pix) não puxam a rolagem */
+.ck-ship,.ck-sum-body,.ck-mobile-sum,#ck-pix,#ck-expire{overflow-anchor:none}

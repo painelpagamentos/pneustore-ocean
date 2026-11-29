@@ -106,10 +106,12 @@
   if (hero) {
     var tr = $('.hero-track', hero), n = tr.children.length, k = 0, timer;
     var go = function (d) { k = (k + d + n) % n; tr.style.transform = 'translateX(' + (-100 * k) + '%)'; };
-    var auto = function () { clearInterval(timer); timer = setInterval(function () { go(1); }, 5000); };
+    var seen = true, touching = false;
+    try { new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }).observe(hero); } catch (e) { }
+    var auto = function () { clearInterval(timer); timer = setInterval(function () { if (seen && !touching && !document.hidden) go(1); }, 5000); };
     $('.arr.l', hero).onclick = function () { go(-1); auto(); }; $('.arr.r', hero).onclick = function () { go(1); auto(); };
-    var sx; hero.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
-    hero.addEventListener('touchend', function (e) { var dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) { go(dx < 0 ? 1 : -1); auto(); } });
+    var sx, sy; hero.addEventListener('touchstart', function (e) { touching = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    hero.addEventListener('touchend', function (e) { touching = false; var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) { go(dx < 0 ? 1 : -1); auto(); } }, { passive: true });
     auto();
   }
   $$('[data-car]').forEach(function (car) {
@@ -118,9 +120,10 @@
     var upd = function () { pv.hidden = x <= 0; nx.hidden = x >= max() - 2; tr.style.transform = 'translateX(' + (-x) + 'px)'; };
     nx.onclick = function () { x = Math.min(max(), x + vp.clientWidth); upd(); };
     pv.onclick = function () { x = Math.max(0, x - vp.clientWidth); upd(); };
-    var sx; vp.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
-    vp.addEventListener('touchend', function (e) { var dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) (dx < 0 ? nx : pv).onclick(); });
-    window.addEventListener('resize', function () { x = Math.min(x, max()); upd(); });
+    var sx, sy; vp.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    vp.addEventListener('touchend', function (e) { var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) (dx < 0 ? nx : pv).onclick(); }, { passive: true });
+    // no celular a barra de endereço some/aparece durante a rolagem e dispara "resize" só de altura: ignora, só refaz se a LARGURA mudar
+    var lastW = window.innerWidth; window.addEventListener('resize', function () { if (window.innerWidth === lastW) return; lastW = window.innerWidth; x = Math.min(x, max()); upd(); });
     upd();
   });
 

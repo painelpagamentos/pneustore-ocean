@@ -479,3 +479,6 @@ img{-webkit-user-drag:none;user-select:none}
 .kitq{font-size:16px;font-weight:700;color:var(--p);margin-right:6px;align-self:center}
 .pdp-i .big .kitq{font-size:20px;align-self:baseline}
 .ptag.inl{position:static;display:inline-block;align-self:flex-start;max-width:none;margin:0 0 2px;font-size:10px;line-height:13px;padding:2px 6px}
+
+/* celular: listas e carrosséis que se redesenham não puxam a rolagem */
+.hero,.car,.pl,.drawer,.dr-b{overflow-anchor:none}

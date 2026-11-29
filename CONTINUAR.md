@@ -63,6 +63,10 @@ Observação: o site atual **não é SAP Commerce**; é a plataforma **Verum Com
 - A versão dos arquivos do checkout (?v=) agora muda a cada build, para o navegador não usar o JS antigo guardado (antes ficava ?v=28 com cache de 7 dias).
 - Não confirmado no site publicado (sem acesso aos logs da Cloudflare). Se ainda falhar, o checkout novo mostra o código do erro.
 
+### Celular rolando para cima sozinho (29/11/2026)
+- Não reproduzido no emulador (home, listagem, produto, checkout e tela do Pix ficaram parados, inclusive simulando a barra de endereço). Ajustes preventivos para celular de verdade: banner só troca sozinho quando está na tela e ninguém está tocando; carrosséis só trocam com gesto de lado (rolar para cima/baixo não mexe neles); "resize" só de altura (barra de endereço) é ignorado; o checkout só sobe a tela quando a etapa muda de verdade; `overflow-anchor:none` nos blocos que se redesenham.
+- Se continuar: perguntar em qual página, qual celular/navegador e se acontece parado ou rolando.
+
 ### Testado (local, `wrangler dev` + gateway Pix simulado em 127.0.0.1:9101)
 - (2º teste, depois das páginas e fotos novas: 2 pneus = R$ 473,58, pago no painel.)
 - Produto → carrinho (4 pneus = R$ 947,16, mesmo total do site atual) → checkout com UTMs → Pix gerado → webhook pago → `/api/order` = paid → painel mostra pago com total e UTMs → rastreio por CPF ok. Valor enviado ao gateway: 94716 centavos.

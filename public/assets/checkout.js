@@ -297,13 +297,14 @@
 
   // ------------------------------------------------------------ etapas
   function goStep(n) {
+    var changed = state.step !== n;
     state.step = n;
     ['1', '2', '3'].forEach(function (k) { var el = $('[data-step="' + k + '"].ck-card, #ck-s' + k); if (el) el.hidden = String(n) !== k; });
     $$('#ck-steps li').forEach(function (li) {
       var s = Number(li.dataset.step);
       li.classList.toggle('is-on', s === n); li.classList.toggle('is-done', s < n);
     });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (changed) { var st = $('#ck-steps'); var top = st ? st.getBoundingClientRect().top + window.pageYOffset - 10 : 0; if (window.pageYOffset > top + 40) window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); }
   }
   function formData(form) { var o = {}; $$('input[name]', form).forEach(function (i) { if (i.type === 'radio' && !i.checked) return; o[key(i)] = i.value; }); return o; }
   function saveForm() { store.set('mdn_ck_form', Object.assign(formData($('#ck-s1')), formData($('#ck-s2'))), true); }
