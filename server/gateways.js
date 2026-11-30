@@ -7,9 +7,11 @@
 // O id do pedido no site é  <prefixo><id do gateway>  (Iron Pay sem prefixo, Pixzy "pz_", Invictus "iv_", Legacy "lg_", AssetPay "ap_", BuckPay "bk_", Unipay/FastSoft "fs_", Aura "au_"),
 // então qualquer rota (/pedido/<id>, /api/order/<id>, webhooks) sabe qual gateway consultar sem guardar nada.
 //
-// PRIVACIDADE: nenhum gateway recebe o domínio/origem da loja. Não cadastramos webhook_url/postbackUrl/sourceUrl em nenhum create;
-// a confirmação do pagamento vem sempre da reconsulta ao gateway (página do pedido + cron syncPendingPix). As rotas /webhooks/* ainda
+// PRIVACIDADE: os gateways não recebem o domínio/origem da loja. Não cadastramos webhook_url/postbackUrl/sourceUrl no create;
+// a confirmação do pagamento vem da reconsulta ao gateway (página do pedido + cron syncPendingPix). As rotas /webhooks/* ainda
 // existem e, se algum gateway chamar, só servem para descobrir o id e reconsultar — nunca confiamos no corpo do aviso.
+// EXCEÇÃO: a InfiniGate não tem rota de consulta, então o único jeito de confirmar é pelo aviso dela; por isso o webhookUrl é
+// obrigatório no create da InfiniGate (o domínio vai nele). O aviso da InfiniGate é assinado (HMAC), então é seguro.
 //
 // Variáveis:
 //   Iron Pay : IRONPAY_API_TOKEN  IRONPAY_OFFER_HASH  IRONPAY_PRODUCT_HASH  [IRONPAY_API_BASE]
@@ -816,6 +818,9 @@ const infinigate = {
       document: digits(c.document), name: clip(c.name, 120), email: clip(c.email, 160),
       externalId: String(o.ref || '').slice(0, 255), metadata: { ref: String(o.ref || '').slice(0, 64) }
     };
+    // Exceção à privacidade: a InfiniGate NÃO tem rota de consulta, então o pagamento só pode ser confirmado pelo aviso (webhook). Por isso o webhookUrl é
+    // obrigatório aqui — sem ele a InfiniGate recusa/não gera o Pix e nunca confirmaria. O aviso dela é assinado (HMAC com INFINIGATE_WEBHOOK_KEY), então é seguro.
+    if (isHttps(o.origin)) body.webhookUrl = o.origin + '/webhooks/infinigate';
     let r;
     try { r = await http(igBase(env) + '/deposit', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(body) }); }
     catch (err) { throw new GatewayError('InfiniGate: ' + err.message, 0, 'Não foi possível falar com o gateway de pagamento. Tente novamente.'); }
