@@ -448,7 +448,7 @@ const aura = {
       }
       // sem "tracking": as UTMs ficam só na UTMify e no painel
     };
-    if (isHttps(o.origin)) body.webhook_url = o.origin + '/webhooks/aura';
+    // Sem webhook_url: o webhook por transação da Aura não é assinado (não é seguro), e a confirmação já vem da reconsulta ao gateway (página do pedido + cron syncPendingPix).
     let r;
     try { r = await http(auraBase(env) + '/public-api-create-transaction', { method: 'POST', headers: auraHeaders(env), body: JSON.stringify(body) }); }
     catch (err) { throw new GatewayError('Aura: ' + err.message, 0, 'Não foi possível falar com o gateway de pagamento. Tente novamente.'); }
