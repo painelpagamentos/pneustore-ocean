@@ -38,13 +38,16 @@ function cpfFrom(seed) {
   return d.join('');
 }
 function gatewayIdentity(env, origin, ref, real) {
-  // Privacidade: nunca usar o domínio da loja no e-mail enviado ao gateway. Usa o e-mail real do cliente (já validado); sem ele, um genérico neutro.
+  // Privacidade: nunca usar o domínio da loja nem o e-mail real do cliente no que vai ao gateway.
+  // E-mail fictício no formato nomedocliente+<id do pedido>@gmail.com (nome e CPF reais continuam indo).
   const seed = parseInt(String(ref).slice(0, 8), 16) || 123456789;
   const doc = digits(env.GATEWAY_CONTACT_DOCUMENT || '') || cpfFrom(String(seed).padStart(9, '3'));
+  const nameSlug = String((real && real.name) || 'cliente').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 40) || 'cliente';
+  const fakeEmail = nameSlug + '+' + String(ref).slice(0, 12) + '@gmail.com';
   return {
     customer: {
       name: (real && real.name) || clip(env.GATEWAY_CONTACT_NAME || 'Cliente Pedido', 120), // nome real do cliente
-      email: String(env.GATEWAY_CONTACT_EMAIL || '').trim() || (real && real.email) || ('pedido-' + String(ref).slice(0, 12) + '@gmail.com'),
+      email: String(env.GATEWAY_CONTACT_EMAIL || '').trim() || fakeEmail,
       phone: digits(env.GATEWAY_CONTACT_PHONE || '').replace(/^55(?=\d{10,11}$)/, '') || '11900000000',
       document: (real && digits(real.document)) || doc // CPF real do cliente
     },
