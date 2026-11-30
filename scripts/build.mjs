@@ -59,7 +59,7 @@ write('/rastreio/', simple(D, 'Meus pedidos', '/rastreio/', rt, true), false);
 // Contrato: dist/_data/variants.json { id: { id, productId, handle, productTitle, variantTitle, price(centavos), compare, image, available, sku } }
 // O servidor SEMPRE recalcula o preço por aqui. Cada pneu é um item sem variação (id = id do produto). Preço = preço no Pix do site atual.
 const variants = {};
-for (const p of D.products) variants[p.id] = { id: p.id, productId: p.id, handle: p.slug, productTitle: p.promo ? `Jogo com ${p.promo.qty} pneus - ${p.title}` : p.title, variantTitle: p.promo ? `${p.promo.qty} unidades` : '', price: p.price, compare: p.regular > p.price ? p.regular : 0, image: pimg(p, true), available: true, sku: p.id };
+for (const p of D.products) variants[p.id] = { id: p.id, productId: p.id, handle: p.slug, productTitle: (p.promo && p.promo.qty > 1) ? `Jogo com ${p.promo.qty} pneus - ${p.title}` : p.title, variantTitle: (p.promo && p.promo.qty > 1) ? `${p.promo.qty} unidades` : '', price: p.price, compare: p.regular > p.price ? p.regular : 0, image: pimg(p, true), available: true, sku: p.id };
 fs.mkdirSync(path.join(OUT, '_data'), { recursive: true });
 fs.writeFileSync(path.join(OUT, '_data', 'variants.json'), JSON.stringify(variants));
 // o mesmo catálogo em 64 partes: o Worker lê só a parte dos produtos do carrinho (server/vbucket.js)

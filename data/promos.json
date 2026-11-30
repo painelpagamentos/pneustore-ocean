@@ -1,6 +1,7 @@
 {
   "tag": "Promoção Queima de Estoque Black Friday!",
   "items": [
+    { "id": "MMI16003270", "qty": 1, "price": 18999 },
     { "id": "10070390", "qty": 4, "price": 53999 },
     { "id": "16002501", "qty": 4, "price": 53999 },
     { "id": "16000051", "qty": 4, "price": 53999 },

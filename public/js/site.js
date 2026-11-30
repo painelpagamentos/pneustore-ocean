@@ -181,7 +181,7 @@
     var lc = function (x) {
       return '<article class="lc"><div class="li"><a href="/' + esc(x.s) + '">' + (!x.tg && x.se ? '<img class="seal" src="' + esc(x.se) + '" alt="" loading="lazy">' : '') + '<img src="' + esc(x.im) + '" alt="' + esc(x.t) + '" width="100" height="120" loading="lazy"></a>' + inm(x) + '</div>' +
         '<div class="lb">' + (x.tg ? '<span class="ptag inl">' + esc(x.tg) + '</span>' : '') + (x.bi ? '<img class="blogo" src="' + esc(x.bi) + '" alt="' + esc(x.b) + '" loading="lazy">' : '<span class="blogo" style="font-weight:700;font-size:14px">' + esc(x.b) + '</span>') + '<a href="/' + esc(x.s) + '"><h3>' + esc(x.t) + '</h3></a><div class="lid"><span>ID: ' + esc(x.i) + '</span>' + stars(x) + '</div>' +
-        '<div>' + (x.r > x.p ? '<span class="old">' + brl(x.r) + '</span>' : '') + '<div class="prc">' + (x.kq ? '<span class="kitq">' + x.kq + ' por</span>' : '') + '<b>' + brl(x.p) + '</b><span>à vista no Pix</span></div>' + (x.kq ? '<span class="inst">Jogo com ' + x.kq + ' pneus (' + brl(x.ku) + ' cada)</span>' : '') + '</div></div>' +
+        '<div>' + (x.r > x.p ? '<span class="old">' + brl(x.r) + '</span>' : '') + '<div class="prc">' + (x.kq > 1 ? '<span class="kitq">' + x.kq + ' por</span>' : '') + '<b>' + brl(x.p) + '</b><span>à vista no Pix</span></div>' + (x.kq > 1 ? '<span class="inst">Jogo com ' + x.kq + ' pneus (' + brl(x.ku) + ' cada)</span>' : '') + '</div></div>' +
         '<div class="la"><span class="cmp" title="Comparar">' + ICO.cmp + '</span><button type="button" class="btn btn-s buy" data-add="' + esc(x.i) + '">' + ICO.cart + 'Comprar</button></div></article>';
     };
     var base = [];
