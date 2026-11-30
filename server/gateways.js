@@ -7,6 +7,10 @@
 // O id do pedido no site é  <prefixo><id do gateway>  (Iron Pay sem prefixo, Pixzy "pz_", Invictus "iv_", Legacy "lg_", AssetPay "ap_", BuckPay "bk_", Unipay/FastSoft "fs_", Aura "au_"),
 // então qualquer rota (/pedido/<id>, /api/order/<id>, webhooks) sabe qual gateway consultar sem guardar nada.
 //
+// PRIVACIDADE: nenhum gateway recebe o domínio/origem da loja. Não cadastramos webhook_url/postbackUrl/sourceUrl em nenhum create;
+// a confirmação do pagamento vem sempre da reconsulta ao gateway (página do pedido + cron syncPendingPix). As rotas /webhooks/* ainda
+// existem e, se algum gateway chamar, só servem para descobrir o id e reconsultar — nunca confiamos no corpo do aviso.
+//
 // Variáveis:
 //   Iron Pay : IRONPAY_API_TOKEN  IRONPAY_OFFER_HASH  IRONPAY_PRODUCT_HASH  [IRONPAY_API_BASE]
 //   Pixzy    : PIXZY_API_TOKEN    [PIXZY_API_BASE]
@@ -135,7 +139,6 @@ const ironpay = {
       },
       cart: [{ product_hash: env.IRONPAY_PRODUCT_HASH, title: neutralName(o), cover: null, price: o.amount, quantity: 1, operation_type: 1, tangible: true }],
       tracking: { src: '', utm_source: '', utm_medium: '', utm_campaign: '', utm_term: '', utm_content: '' }, // UTMs ficam só na UTMify e no painel, nunca no gateway
-      postback_url: o.origin + '/webhooks/ironpay'
     };
     let r;
     try { r = await ironFetch(env, '/transactions', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(payload) }); }
@@ -174,7 +177,6 @@ const pixzy = {
       metadata: { ref: o.ref },
       items: [{ name: neutralName(o), price: o.amount, quantity: 1 }]
     };
-    if (isHttps(o.origin)) body.webhook_url = o.origin + '/webhooks/pixzy';
     if (o.ip) body.ip = o.ip;
     let r;
     try { r = await http(pixzyBase(env) + '/transactions', { method: 'POST', headers: pixzyHeaders(env), body: JSON.stringify(body) }); }
@@ -236,7 +238,6 @@ const invictus = {
       items: [{ description: neutralName(o), quantity: 1, amount: o.amount, externalRef: String(o.ref || '').slice(0, 60) }],
       pix: { expirationInSeconds: Math.round(invictus.expiresInMs / 1000) }
     };
-    if (isHttps(o.origin)) body.postbackUrl = o.origin + '/webhooks/invictus';
     let r;
     try { r = await http(invictusBase(env) + '/transactions', { method: 'POST', headers: invictusHeaders(env), body: JSON.stringify(body) }); }
     catch (err) { throw new GatewayError('InvictusPay: ' + err.message, 0, 'Não foi possível falar com o gateway de pagamento. Tente novamente.'); }
@@ -294,7 +295,6 @@ const legacy = {
       customer: { name: c.name, document: digits(c.document), email: c.email, phone: '55' + digits(c.phone), address },
       items: [{ title: neutralName(o), quantity: 1, unitPrice: o.amount }]
     };
-    if (isHttps(o.origin)) body.webhookUrl = o.origin + '/webhooks/legacy';
     let r;
     try { r = await http(legacyBase(env) + '/payin', { method: 'POST', headers: legacyHeaders(env), body: JSON.stringify(body) }); }
     catch (err) { throw new GatewayError('Legacy: ' + err.message, 0, 'Não foi possível falar com o gateway de pagamento. Tente novamente.'); }
@@ -341,7 +341,6 @@ const assetpay = {
       items: [{ title: neutralName(o), unitPrice: o.amount, quantity: 1 }], // só o valor e "Pedido XXXX": nada do produto, UTMs ou campanha
       pix: { expiresInDays: 1 }
     };
-    if (isHttps(o.origin)) body.postbackUrl = o.origin + '/webhooks/assetpay';
     let r;
     try { r = await http(assetBase(env) + '/transactions', { method: 'POST', headers: assetHeaders(env), body: JSON.stringify(body) }); }
     catch (err) { throw new GatewayError('AssetPay: ' + err.message, 0, 'Não foi possível falar com o gateway de pagamento. Tente novamente.'); }
@@ -398,7 +397,6 @@ const fastsoft = {
       traceable: true
     };
     if (o.ip) body.ip = o.ip;
-    if (isHttps(o.origin)) body.postbackUrl = o.origin + '/webhooks/fastsoft';
     let r;
     try { r = await http(fastsoftBase(env) + '/api/user/transactions', { method: 'POST', headers: fastsoftHeaders(env), body: JSON.stringify(body) }); }
     catch (err) { throw new GatewayError('FastSoft: ' + err.message, 0, 'Não foi possível falar com o gateway de pagamento. Tente novamente.'); }
@@ -492,7 +490,6 @@ const buckpay = {
       tracking: { ref: null, src: null, sck: null, utm_source: null, utm_medium: null, utm_campaign: null, utm_id: null, utm_term: null, utm_content: null } // UTMs ficam só na UTMify e no painel
     };
     if (env.BUCKPAY_OFFER_SLUG) body.offer = { slug: String(env.BUCKPAY_OFFER_SLUG) };
-    if (isHttps(o.origin)) body.postbackUrl = o.origin + '/webhooks/buckpay';
     let r;
     try { r = await http(buckBase(env) + '/v1/transactions', { method: 'POST', headers: buckHeaders(env), body: JSON.stringify(body) }); }
     catch (err) { throw new GatewayError('BuckPay: ' + err.message, 0, 'Não foi possível falar com o gateway de pagamento. Tente novamente.'); }
@@ -673,7 +670,6 @@ const vaultic = {
       // item único neutro com o valor total (frete incluso): a soma fecha com o amount e nada do produto vai ao gateway
       items: [{ title: neutralName(o), quantity: 1, unitPrice: o.amount }],
       metadata: { orderId: String(o.ref || '').slice(0, 60) },
-      ...(isHttps(o.origin) ? { sourceUrl: o.origin + '/checkout' } : {})
     };
     let r;
     try { r = await http(vaulticBase(env) + '/v1/payments', { method: 'POST', headers: vaulticHeaders(env, { 'idempotency-key': 'pedido-' + String(o.ref || '').slice(0, 60) }), body: JSON.stringify(body) }); }
@@ -820,7 +816,6 @@ const infinigate = {
       document: digits(c.document), name: clip(c.name, 120), email: clip(c.email, 160),
       externalId: String(o.ref || '').slice(0, 255), metadata: { ref: String(o.ref || '').slice(0, 64) }
     };
-    if (isHttps(o.origin)) body.webhookUrl = o.origin + '/webhooks/infinigate';
     let r;
     try { r = await http(igBase(env) + '/deposit', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(body) }); }
     catch (err) { throw new GatewayError('InfiniGate: ' + err.message, 0, 'Não foi possível falar com o gateway de pagamento. Tente novamente.'); }

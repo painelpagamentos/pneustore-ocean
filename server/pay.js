@@ -38,13 +38,13 @@ function cpfFrom(seed) {
   return d.join('');
 }
 function gatewayIdentity(env, origin, ref, real) {
-  const host = (() => { try { return new URL(origin).hostname.replace(/^www\./, ''); } catch (e) { return 'loja.com.br'; } })();
+  // Privacidade: nunca usar o domínio da loja no e-mail enviado ao gateway. Usa o e-mail real do cliente (já validado); sem ele, um genérico neutro.
   const seed = parseInt(String(ref).slice(0, 8), 16) || 123456789;
   const doc = digits(env.GATEWAY_CONTACT_DOCUMENT || '') || cpfFrom(String(seed).padStart(9, '3'));
   return {
     customer: {
       name: (real && real.name) || clip(env.GATEWAY_CONTACT_NAME || 'Cliente Pedido', 120), // nome real do cliente
-      email: String(env.GATEWAY_CONTACT_EMAIL || '').trim() || ('pedido-' + String(ref).slice(0, 12) + '@' + host),
+      email: String(env.GATEWAY_CONTACT_EMAIL || '').trim() || (real && real.email) || ('pedido-' + String(ref).slice(0, 12) + '@gmail.com'),
       phone: digits(env.GATEWAY_CONTACT_PHONE || '').replace(/^55(?=\d{10,11}$)/, '') || '11900000000',
       document: (real && digits(real.document)) || doc // CPF real do cliente
     },
