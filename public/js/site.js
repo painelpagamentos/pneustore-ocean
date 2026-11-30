@@ -79,7 +79,7 @@
     if ((a = t.closest('.nav-it[data-drop]>button'))) { var it = a.parentNode, was = it.classList.contains('open'); $$('.nav-it.open').forEach(function (x) { x.classList.remove('open'); }); if (!was) it.classList.add('open'); return; }
     // card de produto: tocar em qualquer parte do card abre o produto (menos nos botões, como Comprar)
     if ((a = t.closest('.card, .lc')) && !t.closest('a, button, input, select, label')) { var link = a.querySelector('a[href]'); if (link) { location.href = link.getAttribute('href'); return; } }
-    if (!t.closest('.nav-it')) $('.nav-it.open').forEach(function (x) { x.classList.remove('open'); });
+    if (!t.closest('.nav-it')) $$('.nav-it.open').forEach(function (x) { x.classList.remove('open'); });
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeCart(); $$('.nav-it.open').forEach(function (x) { x.classList.remove('open'); }); } });
   $$('.nav-it[data-drop]').forEach(function (it) {
