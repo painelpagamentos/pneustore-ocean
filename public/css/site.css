@@ -507,3 +507,8 @@ img{-webkit-user-drag:none;user-select:none}
 .op-item small{font-size:12px;color:var(--t45)}
 .op-more{margin-top:16px;height:40px;font-size:14px;padding:0 24px}
 @media (max-width:1024px){.opin{padding:20px 12px;margin-top:16px}.opin h2{font-size:18px}.op-top{gap:20px}.op-avg>b{font-size:44px}.op-bars{min-width:0;width:100%}.op-more{width:100%}}
+
+/* Botão de WhatsApp no rodapé (não há mais balão flutuante) */
+.wabtn { display: inline-flex; align-items: center; gap: 10px; margin-top: 14px; padding: 10px 16px; border-radius: 8px; background: #25d366; color: #fff !important; font-weight: 700; font-size: 14px; text-decoration: none; }
+.wabtn svg { width: 22px; height: 22px; flex: 0 0 22px; }
+.wabtn:hover { background: #1ebe5a; }

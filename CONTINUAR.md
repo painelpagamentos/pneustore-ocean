@@ -122,3 +122,9 @@ Observação: o site atual **não é SAP Commerce**; é a plataforma **Verum Com
 - Já está pronto no código: se a variável `INFINIGATE_WEBHOOK_BASE` (ex.: `https://aviso.dominioneutro.com`, sem barra no fim) existir, o `webhookUrl` usa ela em vez do domínio da loja. Sem a variável, nada muda.
 - Para ligar: (1) registrar um domínio neutro, (2) apontá-lo ao mesmo Worker (Cloudflare → Custom Domains), (3) criar a variável na Cloudflare, (4) testar um Pix e ver se a confirmação chega. As rotas `/webhooks/*` já estão isentas das proteções.
 - Painel: o botão "Testar" de cada gateway agora pergunta o valor (padrão R$ 89,90; DeFlow R$ 10).
+
+## WhatsApp no rodapé, número único e aviso de reembolso
+- Botão verde "Fale conosco pelo WhatsApp" no rodapé (coluna "Central de relacionamento"). Não existe mais balão flutuante.
+- O número vem do painel (/velocidade → WhatsApp). `public/assets/wa.js` troca o link wa.me E o número escrito na tela (topo, rodapé, páginas) pelo número ligado no painel, formatado "(DD) 9XXXX-XXXX". Se mais de um número estiver ligado, o rodízio continua valendo (cada cliente fica com um). Para valer um número só, deixe só um ligado.
+- Sem nenhum número ligado no painel, o site mostra o número antigo (16) 99764-8401 que veio do site original.
+- Checkout: bloco verde "Reembolso facilitado, na hora e sem burocracia" na etapa do Pix (antes de Gerar Pix e na tela do código). CSS em checkout.css (`.ck-refund`, v=12).

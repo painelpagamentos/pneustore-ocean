@@ -339,3 +339,9 @@ h1, h2, h3, b, strong { font-family: Arial, sans-serif; }
 .ck-item__qty button:hover{border-color:var(--ck-brand)}
 .ck-item__qty b{min-width:18px;text-align:center;font-size:14px;color:rgba(0,0,0,.88)}
 .ck-locked .ck-item__qty{display:none}
+
+/* Aviso de reembolso facilitado (etapa do Pix) */
+.ck-refund { display: flex; gap: 12px; align-items: center; margin: 14px 0; padding: 14px 16px; border: 2px solid var(--ck-green); border-radius: 8px; background: #e9f7ef; color: var(--ck-green-d); }
+.ck-refund svg { flex: 0 0 30px; width: 30px; height: 30px; fill: none; stroke: var(--ck-green); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ck-refund b { display: block; font-size: 1rem; line-height: 1.3; }
+.ck-refund span { display: block; margin-top: 2px; font-size: .92rem; line-height: 1.45; color: #1d3b2c; }

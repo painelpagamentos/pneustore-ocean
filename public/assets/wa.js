@@ -10,6 +10,17 @@
       var h = as[i].getAttribute('href'), n = h.replace(/(wa\.me\/)\d*/, '$1' + phone).replace(/(phone=)\d+/, '$1' + phone);
       if (n !== h) as[i].setAttribute('href', n);
     }
+    // texto visível: troca o número antigo (e qualquer telefone dentro de link wa.me) pelo número atual, formatado
+    var f = phone.replace(/^55/, ''), fmt = f.length === 11 ? '(' + f.slice(0, 2) + ') ' + f.slice(2, 7) + '-' + f.slice(7) : f.length === 10 ? '(' + f.slice(0, 2) + ') ' + f.slice(2, 6) + '-' + f.slice(6) : '';
+    if (fmt) {
+      var PH = /\(\d{2}\)\s?9?\d{4}-\d{4}/, OLD = /\(16\) 99764-8401/g, w = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) {
+        var v = n.nodeValue, p = n.parentNode, inWa = p && p.closest && p.closest('a[href*="wa.me/"],a[href*="api.whatsapp.com/send"]');
+        if (!v || v.indexOf('-') < 0 || !p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)) continue;
+        var nv = inWa ? v.replace(PH, fmt) : v.replace(OLD, fmt);
+        if (nv !== v) n.nodeValue = nv;
+      }
+    }
     var ps = document.querySelectorAll('[data-support-phone]');
     for (var j = 0; j < ps.length; j++) if (ps[j].getAttribute('data-support-phone') !== phone) ps[j].setAttribute('data-support-phone', phone);
   }
