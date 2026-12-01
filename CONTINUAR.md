@@ -134,3 +134,10 @@ Observação: o site atual **não é SAP Commerce**; é a plataforma **Verum Com
 - `/rastreio/`: botão verde "Problemas com o pedido?" só aparece se houver WhatsApp ligado no painel (`/api/wa` devolve número; vazio = sem botão). Abre wa.me com o número do pedido na mensagem.
 - Topo: removido "Televendas (47) 3046-2551". Rodapé "Central de relacionamento": removidos (47) 3046-2551 e 4000-2313/0800; ficou "Suporte via WhatsApp" + botão verde, ambos com o número do painel.
 - Ainda existem telefones antigos (0800 602 2013, (47) 3046-2551) dentro do TEXTO de algumas páginas institucionais (`data/pages.json`: faq/contato). Não foram mexidos.
+
+## Etapas de rastreio (novos horários, 2026-12-01)
+Regras em `server/ship.js` (`AUTO_SHIP`), rodando no cron */10, horário de Brasília. A hora gravada é a EXATA da regra (não a da rotina):
+- Em separação: 16 min depois do pagamento confirmado · Embalado: 21 min depois de Em separação.
+- Depois, diário: Enviado 08:52 → Em trânsito 11:28 → Unidade de Tratamento (cidade da loja) 16:08 → Em trânsito (cidade do cliente) 14:17 do dia seguinte → Unidade de Tratamento (cidade do cliente) 17:21 → Saiu para entrega 23:06. Entregue continua manual.
+- Etapas novas: `treatment_store` e `transit_customer` (entre transit e treatment). Pedidos antigos continuam nas etapas em que estavam e seguem o novo fluxo daí em diante.
+- Teste: pedido pago 17:58 → 18:14, 18:35, dia 2: 08:52, 11:28, 16:08; dia 3: 14:17, 17:21, 23:06.

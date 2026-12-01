@@ -12,6 +12,8 @@ export const SHIP_STAGES = [
   { id: 'packed', label: 'Embalado', short: 'Embalado', desc: 'Seu pedido foi embalado e está pronto para postagem.', place: 'store' },
   { id: 'shipped', label: 'Enviado', short: 'Enviado', desc: 'Seu pedido foi postado e saiu do nosso centro.', place: 'store' },
   { id: 'transit', label: 'Em trânsito', short: 'Trânsito', desc: 'O pedido está a caminho, em trânsito.', place: 'store' },
+  { id: 'treatment_store', label: 'Unidade de Tratamento', short: 'Tratamento (loja)', desc: 'O pedido passou pela unidade de tratamento na cidade de origem.', place: 'store' },
+  { id: 'transit_customer', label: 'Em trânsito', short: 'Trânsito (destino)', desc: 'O pedido está a caminho da cidade de destino.', place: 'customer' },
   { id: 'treatment', label: 'Unidade de Tratamento', short: 'Tratamento', desc: 'O pedido chegou na unidade de tratamento da sua região.', place: 'customer' },
   { id: 'out_for_delivery', label: 'Saiu para entrega', short: 'Saiu p/ entrega', desc: 'O pedido saiu para entrega e deve chegar em breve.', place: 'customer' },
   { id: 'delivered', label: 'Entregue', short: 'Entregue', desc: 'Pedido entregue. Obrigado pela compra!', place: 'customer' }
@@ -100,7 +102,7 @@ export async function setShipStage(env, sid, body, deps) {
   }
 
   const note = String(body && body.note || '').trim().slice(0, 200);
-  const now = new Date().toISOString();
+  const now = body && body.at && !isNaN(Date.parse(body.at)) ? new Date(body.at).toISOString() : new Date().toISOString(); // body.at: hora exata da etapa (rotina automática)
   const changed = nextId !== cur;
   const place = stagePlace(nextId, l);
 
@@ -164,16 +166,23 @@ export async function bulkAdvanceStages(env, body, deps) {
 // A cada horário, os pedidos pagos que estão na etapa "de" passam para a etapa "para", desde que tenham entrado nela
 // ANTES desse horário de hoje (assim cada etapa dura até o próximo horário e o pedido nunca pula duas etapas de uma vez).
 // "Saiu para entrega" -> "Entregue" fica sempre manual (pelo painel).
+// Regras (fuso de Brasília):
+//  - "delay" (minutos): a etapa seguinte acontece X minutos depois de entrar na etapa atual (a hora gravada é exata, não a da rotina).
+//  - "at" (HH:MM): a etapa seguinte acontece nesse horário, desde que o pedido tenha entrado na etapa atual ANTES desse horário de hoje
+//    (senão fica para o mesmo horário do dia seguinte). Assim o pedido nunca pula duas etapas de uma vez.
+// "Saiu para entrega" -> "Entregue" fica sempre manual (pelo painel).
 export const AUTO_SHIP = [
-  { from: 'confirmed', to: 'separating', at: '12:44' },
-  { from: 'separating', to: 'packed', at: '16:28' },
-  { from: 'packed', to: 'shipped', at: '17:02' },
-  { from: 'shipped', to: 'transit', at: '11:31' },
-  { from: 'transit', to: 'treatment', at: '07:44' },
-  { from: 'treatment', to: 'out_for_delivery', at: '18:11' }
+  { from: 'confirmed', to: 'separating', delay: 16 },   // Em separação: 16 min depois do pagamento confirmado
+  { from: 'separating', to: 'packed', delay: 21 },      // Embalado: 21 min depois de Em separação
+  { from: 'packed', to: 'shipped', at: '08:52' },       // Enviado
+  { from: 'shipped', to: 'transit', at: '11:28' },      // Em trânsito
+  { from: 'transit', to: 'treatment_store', at: '16:08' },   // Unidade de Tratamento (cidade da loja)
+  { from: 'treatment_store', to: 'transit_customer', at: '14:17' }, // Em trânsito (cidade do cliente)
+  { from: 'transit_customer', to: 'treatment', at: '17:21' },       // Unidade de Tratamento (cidade do cliente)
+  { from: 'treatment', to: 'out_for_delivery', at: '23:06' }        // Saiu para entrega
 ];
 const AUTO_MAX_AGE_DAYS = 45;   // pedidos pagos há mais tempo que isso não entram na rotina
-const AUTO_MAX_PER_RUN = 40;    // limite por execução (a rotina roda a cada 10 min e termina o resto na seguinte)
+const AUTO_MAX_PER_RUN = 60;    // limite por execução (a rotina roda a cada 10 min e termina o resto na seguinte)
 
 export async function autoAdvanceShipping(env, deps, now = Date.now()) {
   const { listLeadMeta, getLead } = deps;
@@ -191,9 +200,9 @@ export async function autoAdvanceShipping(env, deps, now = Date.now()) {
     const stage = (m.ss && IDS.includes(m.ss)) ? m.ss : (m.tc ? 'shipped' : 'confirmed');
     const rule = AUTO_SHIP.find(r => r.from === stage);
     if (!rule) continue; // entregue, saiu para entrega (manual) ou etapa desconhecida
-    const slot = slotOf(rule);
-    if (now < slot) continue;
-    todo.push({ sid: m.sid, rule, slot, paidMs });
+    if (rule.at && now < slotOf(rule)) continue; // ainda não chegou a hora de hoje
+    if (rule.delay && stage === 'confirmed' && now < paidMs + rule.delay * 60e3) continue;
+    todo.push({ sid: m.sid, rule, paidMs });
   }
 
   let advanced = 0, skipped = 0, errors = 0;
@@ -206,8 +215,10 @@ export async function autoAdvanceShipping(env, deps, now = Date.now()) {
       const hist = Array.isArray(l.shipHistory) ? l.shipHistory : [];
       const last = hist.length ? Date.parse(hist[hist.length - 1].at || '') : 0;
       const entered = last || Date.parse(l.paidAt || '') || t.paidMs;
-      if (entered >= t.slot) { skipped++; continue; } // entrou na etapa depois do horário de hoje: espera o de amanhã
-      const r = await setShipStage(env, t.sid, { stage: t.rule.to, note: 'Atualização automática' }, deps);
+      let when;
+      if (t.rule.delay) { when = entered + t.rule.delay * 60e3; if (now < when) { skipped++; continue; } }
+      else { const slot = slotOf(t.rule); if (entered >= slot) { skipped++; continue; } when = Math.max(slot, entered + 60e3); } // entrou depois do horário de hoje: espera o de amanhã
+      const r = await setShipStage(env, t.sid, { stage: t.rule.to, note: 'Atualização automática', at: new Date(when).toISOString() }, deps);
       if (r && r.ok && r.advanced) advanced++; else skipped++;
     } catch (e) { errors++; console.error('autoAdvanceShipping:', e && e.message); }
   }

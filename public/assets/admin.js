@@ -1117,7 +1117,7 @@
   }
 
   // Etapas de envio do pedido pago (rastreio próprio em /rastreio): o cliente vê a etapa atual e o histórico
-  var SHIP_ST = [['confirmed', 'Pedido confirmado'], ['separating', 'Em separação'], ['packed', 'Embalado'], ['shipped', 'Enviado'], ['transit', 'Em trânsito'], ['treatment', 'Unidade de Tratamento'], ['out_for_delivery', 'Saiu para entrega'], ['delivered', 'Entregue']];
+  var SHIP_ST = [['confirmed', 'Pedido confirmado'], ['separating', 'Em separação'], ['packed', 'Embalado'], ['shipped', 'Enviado'], ['transit', 'Em trânsito'], ['treatment_store', 'Unidade de Tratamento (cidade da loja)'], ['transit_customer', 'Em trânsito (cidade do cliente)'], ['treatment', 'Unidade de Tratamento (cidade do cliente)'], ['out_for_delivery', 'Saiu para entrega'], ['delivered', 'Entregue']];
   var shipStageOf = function (l) { var ids = SHIP_ST.map(function (s) { return s[0]; }); return l && ids.indexOf(l.shipStage) >= 0 ? l.shipStage : (l && l.trackCode ? 'shipped' : 'confirmed'); };
   var shipTag = function (r) { if (r.cat !== 'paid') return ''; var id = shipStageOf({ shipStage: r.ss, trackCode: r.tc }), n = SHIP_ST.filter(function (s) { return s[0] === id; })[0]; return '<div class="a-sub">Envio: ' + esc(n ? n[1] : id) + '</div>'; };
   function shipSection(l) {
@@ -1157,7 +1157,7 @@
   // a enviar (confirmado/separação/embalado), em trânsito (enviado/trânsito), em entrega (tratamento/saiu para entrega), entregue
   function stageGroup(r) {
     var i = shipIdx(shipStageOf({ shipStage: r.ss, trackCode: r.tc }));
-    return i <= 2 ? 'toship' : i <= 4 ? 'transit' : i <= 6 ? 'delivery' : 'delivered';
+    return i <= 2 ? 'toship' : i <= 6 ? 'transit' : i <= 8 ? 'delivery' : 'delivered';
   }
 
   function openShip(sid) {
