@@ -52,6 +52,20 @@
     return L.join('\n');
   }
 
+  // Pagou: leva o cliente sozinho para o rastreio (CPF já preenchido), com contagem e botão "Rastrear pedido" para ir na hora
+  function autoTrack(d) {
+    try { if (d.document && digits(d.document).length === 11) sessionStorage.setItem('rt_cpf', digits(d.document)); } catch (e) {}
+    var btn = $('#ty-track'); if (!btn) return;
+    var p = document.createElement('p'); p.className = 'ty-hint'; p.id = 'ty-redir'; p.style.cssText = 'text-align:center;margin:8px 0 0';
+    btn.parentNode.insertBefore(p, btn.nextSibling);
+    var n = 6;
+    (function tick() {
+      p.textContent = 'Levando você para o rastreio do pedido em ' + n + 's…';
+      if (n-- <= 0) { location.href = '/rastreio/'; return; }
+      setTimeout(tick, 1000);
+    })();
+  }
+
   function render(o) {
     var d = o.details || {};
     var first = (d.name || o.name || '').split(' ')[0];
@@ -75,6 +89,7 @@
     $('#ty-cust').innerHTML = [d.name, d.phone ? phone(d.phone) : '', d.email, d.document ? 'CPF ' + cpf(d.document) : ''].filter(Boolean).map(esc).join('<br>');
     show('#ty-ok');
     offerBump(o, d);
+    autoTrack(d);
   }
 
   // Order bump pós-compra: quem pagou o Kit com 6 Taças Esfera Sphere 450 ml leva o Kit para Espumante 300 ml por R$ 59,90 (uma unidade por kit Sphere pago).

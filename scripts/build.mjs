@@ -52,7 +52,7 @@ for (const [p, t] of INST) if (!pages.some(x => '/' + x.slug === p)) write(p, si
 write('/marcas', simple(D, 'Marcas', '/marcas', `<ul style="columns:4;font-size:14px;line-height:28px">${D.brands.map(b => `<li><a href="/marca/${b.slug}" style="color:var(--p)">${esc(b.name)}</a> <small style="color:rgba(0,0,0,.45)">(${b.products.length})</small></li>`).join('')}</ul>`));
 write('/carrinho/', simple(D, 'Carrinho', '/carrinho/', '<div id="cart-root"><p>Carregando…</p></div>', true), false);
 write('/404.html', simple(D, 'Página não encontrada', '/404.html', '<p id="nf">Não encontramos esta página. <a href="/todos" style="color:var(--p)">Ver todos os produtos</a>.</p><script>(function(){var m=location.pathname.match(/-(\\w*\\d{6,})\\/?$/);if(!m)return;document.getElementById("nf").textContent="Procurando o produto…";fetch("/_data/oos.json").then(function(r){return r.json()}).then(function(o){location.replace(o[m[1]]||"/todos")}).catch(function(){location.replace("/todos")})})();</script>', true), false);
-const rt = '<link rel="stylesheet" href="/assets/rastreio.css?v=3"><div id="rastreio-app"></div><script src="/assets/rastreio.js?v=5" defer></script>';
+const rt = '<link rel="stylesheet" href="/assets/rastreio.css?v=4"><div id="rastreio-app"></div><script src="/assets/rastreio.js?v=6" defer></script>';
 write('/rastreio/', simple(D, 'Meus pedidos', '/rastreio/', rt, true), false);
 
 // ---------- Checkout (mesmo da Casa Estrelada) ----------

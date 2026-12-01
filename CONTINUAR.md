@@ -128,3 +128,9 @@ Observação: o site atual **não é SAP Commerce**; é a plataforma **Verum Com
 - O número vem do painel (/velocidade → WhatsApp). `public/assets/wa.js` troca o link wa.me E o número escrito na tela (topo, rodapé, páginas) pelo número ligado no painel, formatado "(DD) 9XXXX-XXXX". Se mais de um número estiver ligado, o rodízio continua valendo (cada cliente fica com um). Para valer um número só, deixe só um ligado.
 - Sem nenhum número ligado no painel, o site mostra o número antigo (16) 99764-8401 que veio do site original.
 - Checkout: bloco verde "Reembolso facilitado, na hora e sem burocracia" na etapa do Pix (antes de Gerar Pix e na tela do código). CSS em checkout.css (`.ck-refund`, v=12).
+
+## Obrigado → rastreio automático, "Problemas com o pedido?" e rodapé só com WhatsApp
+- Pagou (checkout consulta o pedido a cada 5 s) → `/obrigado`. Lá, após 6 s com contagem na tela, vai sozinho para `/rastreio/` (CPF já preenchido). O botão "Rastrear pedido" continua para ir na hora.
+- `/rastreio/`: botão verde "Problemas com o pedido?" só aparece se houver WhatsApp ligado no painel (`/api/wa` devolve número; vazio = sem botão). Abre wa.me com o número do pedido na mensagem.
+- Topo: removido "Televendas (47) 3046-2551". Rodapé "Central de relacionamento": removidos (47) 3046-2551 e 4000-2313/0800; ficou "Suporte via WhatsApp" + botão verde, ambos com o número do painel.
+- Ainda existem telefones antigos (0800 602 2013, (47) 3046-2551) dentro do TEXTO de algumas páginas institucionais (`data/pages.json`: faq/contato). Não foram mexidos.

@@ -110,8 +110,10 @@
 
   function ordersView(list) {
     shell('<div class="rt-bar"><h2>Seus pedidos</h2><button class="rt-link" id="rt-out" type="button">Sair</button></div>' +
-      (list.length ? list.map(orderHtml).join('') : '<div class="rt-card rt-empty"><p><b>Não encontramos pedidos pagos para este CPF.</b></p></div>' + receiptHtml()));
+      (list.length ? list.map(orderHtml).join('') : '<div class="rt-card rt-empty"><p><b>Não encontramos pedidos pagos para este CPF.</b></p></div>' + receiptHtml()) + '<div id="rt-help"></div>');
+    helpRef = list.length ? String(list[0].ref || '') : '';
     if (!list.length) bindReceipt();
+    paintHelp();
     document.getElementById('rt-out').onclick = function () { store.set(''); loginView(); };
   }
 
@@ -126,6 +128,18 @@
       })
       .catch(function () { loginView('Sem conexão. Tente de novo.'); });
   }
+
+  // "Problemas com o pedido?": só aparece se houver WhatsApp ligado no painel (/api/wa devolve o número; vazio = sem botão)
+  var helpPhone = '', helpRef = '';
+  function paintHelp() {
+    var slot = document.getElementById('rt-help'); if (!slot) return;
+    if (!helpPhone) { slot.innerHTML = ''; return; }
+    var txt = 'Olá! Estou com um problema no meu pedido' + (helpRef ? ' (#' + helpRef + ')' : '') + '.';
+    slot.innerHTML = '<a class="rt-help" id="rt-help-btn" href="https://wa.me/' + esc(helpPhone) + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener">Problemas com o pedido?</a>';
+  }
+  fetch('/api/wa', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+    helpPhone = d && d.phone ? String(d.phone).replace(/\D/g, '') : ''; paintHelp();
+  }).catch(function () {});
 
   var saved = store.get();
   if (saved && cpfOk(saved)) { shell('<div class="rt-card rt-empty"><p>Carregando seus pedidos…</p></div>'); lookup(saved); } else loginView();
