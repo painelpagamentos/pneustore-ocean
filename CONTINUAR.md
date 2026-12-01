@@ -141,3 +141,6 @@ Regras em `server/ship.js` (`AUTO_SHIP`), rodando no cron */10, horário de Bras
 - Depois, diário: Enviado 08:52 → Em trânsito 11:28 → Unidade de Tratamento (cidade da loja) 16:08 → Em trânsito (cidade do cliente) 14:17 do dia seguinte → Unidade de Tratamento (cidade do cliente) 17:21 → Saiu para entrega 23:06. Entregue continua manual.
 - Etapas novas: `treatment_store` e `transit_customer` (entre transit e treatment). Pedidos antigos continuam nas etapas em que estavam e seguem o novo fluxo daí em diante.
 - Teste: pedido pago 17:58 → 18:14, 18:35, dia 2: 08:52, 11:28, 16:08; dia 3: 14:17, 17:21, 23:06.
+
+### Atualização (mesmo dia): um passo por dia
+`AUTO_SHIP` agora usa `day` (dia 1 = dia do pagamento) + `at`. Dia 1: confirmado, Em separação (+16 min), Embalado (+21 min). Dia 2 Enviado 08:52 · dia 3 Em trânsito 11:28 · dia 4 Unidade de Tratamento (loja) 16:08 · dia 5 Em trânsito (cliente) 14:17 · dia 6 Unidade de Tratamento (cliente) 17:21 · dia 7 Saiu para entrega 23:06. Pedido que entrou na etapa depois do horário previsto (antigos/rotina parada) espera 24 h para a próxima. Pedidos antigos "se atualizam" para o novo calendário a partir do dia do pagamento deles.

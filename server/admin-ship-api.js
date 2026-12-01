@@ -34,6 +34,6 @@ export async function shipLogApi(env) {
   const log = await dbShipLog(env, 300);
   if (!log) return json({ ok: false, error: 'Não foi possível ler o banco agora. Tente de novo.' }, 503);
   const lastRun = await kvGet(env, 'meta:shipAutoRun');
-  const rules = AUTO_SHIP.map(r => ({ from: r.from, fromLabel: shipLabel(r.from), to: r.to, toLabel: shipLabel(r.to), at: r.at || (r.delay + ' min depois') }));
+  const rules = AUTO_SHIP.map(r => ({ from: r.from, fromLabel: shipLabel(r.from), to: r.to, toLabel: shipLabel(r.to), at: r.at ? 'dia ' + r.day + ' · ' + r.at : r.delay + ' min depois' }));
   return json({ ok: true, now: new Date().toISOString(), rules, lastRun: lastRun || null, log });
 }
