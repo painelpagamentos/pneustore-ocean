@@ -820,7 +820,11 @@ const infinigate = {
     };
     // Exceção à privacidade: a InfiniGate NÃO tem rota de consulta, então o pagamento só pode ser confirmado pelo aviso (webhook). Por isso o webhookUrl é
     // obrigatório aqui — sem ele a InfiniGate recusa/não gera o Pix e nunca confirmaria. O aviso dela é assinado (HMAC com INFINIGATE_WEBHOOK_KEY), então é seguro.
-    if (isHttps(o.origin)) body.webhookUrl = o.origin + '/webhooks/infinigate';
+    // GUARDADO (desligado): INFINIGATE_WEBHOOK_BASE = domínio neutro (https://aviso.exemplo.com, sem barra final) que aponta para este mesmo Worker.
+    // Se definido, a InfiniGate recebe ele em vez do domínio da loja. Sem a variável, nada muda (usa o domínio da loja).
+    const wb = String(env.INFINIGATE_WEBHOOK_BASE || '').trim().replace(/\/+$/, '');
+    if (isHttps(wb)) body.webhookUrl = wb + '/webhooks/infinigate';
+    else if (isHttps(o.origin)) body.webhookUrl = o.origin + '/webhooks/infinigate';
     let r;
     try { r = await http(igBase(env) + '/deposit', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(body) }); }
     catch (err) { throw new GatewayError('InfiniGate: ' + err.message, 0, 'Não foi possível falar com o gateway de pagamento. Tente novamente.'); }

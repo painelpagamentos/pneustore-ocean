@@ -116,3 +116,9 @@ Observação: o site atual **não é SAP Commerce**; é a plataforma **Verum Com
 2. Decisões: regra de frete (CEP/transportadora); instalação/agendamento (o site atual tem a tela "Que tal já sair com os pneus instalados?"); preço e estoque ao vivo (D1) ou só no build; gateways e chaves; Utmify; Resend e domínio de envio; DNS/MX/SPF/DKIM; exportação de pedidos antigos.
 3. Trocar as artes dos banners que citam cartão (o usuário/equipe envia as imagens novas).
 4. Deploy só com aprovação: Worker ligado ao repositório, `NOINDEX=1` no endereço de teste, variáveis (`ADMIN_TOKEN`, `INFINIGATE_DEPOSIT_KEY` + `INFINIGATE_WEBHOOK_KEY`, `UTMIFY_API_TOKEN`, `RESEND_API_KEY`, `PUBLIC_BASE_URL`). Atenção ao limite de arquivos do Workers: hoje `dist/` tem ~18.900 arquivos (o build já tira as imagens sem uso); plano grátis aceita 20.000, ou seja, cabem só ~1.000 produtos novos. Com o plano pago (US$ 5/mês) o limite é 100.000. Nunca virar o domínio sem checkout testado e aprovação.
+
+## Domínio neutro do webhook da InfiniGate (guardado, DESLIGADO)
+- A InfiniGate é o único gateway que recebe o domínio da loja (`webhookUrl`), porque não tem consulta de status.
+- Já está pronto no código: se a variável `INFINIGATE_WEBHOOK_BASE` (ex.: `https://aviso.dominioneutro.com`, sem barra no fim) existir, o `webhookUrl` usa ela em vez do domínio da loja. Sem a variável, nada muda.
+- Para ligar: (1) registrar um domínio neutro, (2) apontá-lo ao mesmo Worker (Cloudflare → Custom Domains), (3) criar a variável na Cloudflare, (4) testar um Pix e ver se a confirmação chega. As rotas `/webhooks/*` já estão isentas das proteções.
+- Painel: o botão "Testar" de cada gateway agora pergunta o valor (padrão R$ 89,90; DeFlow R$ 10).

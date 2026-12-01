@@ -213,6 +213,9 @@
       if (tdoc === null) return;
       tamt = prompt('Valor do teste em reais. A primeira transação da conta DeFlow é limitada a R$ 30.', '10');
       if (tamt === null) return;
+    } else {
+      tamt = prompt('Teste · ' + label + '\nQual valor você quer gerar? (em reais, de 1,00 a 6.000,00)', '89,90');
+      if (tamt === null) return;
     }
     var old = btn.textContent; btn.disabled = true; btn.textContent = 'Gerando…';
     api('/velocidade/api/gateway-test', { body: { gateway: key, document: tdoc, amount: tamt } }).then(function (r) {
