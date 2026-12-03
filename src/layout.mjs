@@ -27,7 +27,6 @@ export function menuData(site) {
     { name: 'Acessórios', href: '/acessorios', groups: (m['Acessórios'] || {}).groups || [] },
     { name: 'Rodas', href: '/rodas', groups: (m.Rodas || {}).groups || [] },
     { name: 'Marcas', brands: MARCAS.map(n => ({ name: n, href: '/marca/' + bslug(n) })) },
-    { name: 'Promoções', href: '/promocoes' },
     { name: 'Revenda', href: 'https://www.speedmaxpneus.com.br/', ext: true },
     { name: 'Serviços', groups: [{ name: 'Contratar serviço', href: '/vitrine-servicos', items: [] }, { name: 'Seja um parceiro', href: 'https://parceiro.pneustore.com.br/', items: [] }] },
     { name: 'Nossas lojas', href: '/nossas-lojas' }

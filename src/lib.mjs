@@ -27,8 +27,20 @@ export function loadData() {
   // Promoção (data/promos.json): o produto passa a ser vendido só em jogo de N pneus por um preço fechado.
   // O carrinho e o checkout cobram esse preço (variants.json); "de" = N x o preço cheio de 1 pneu.
   const PR = fs.existsSync('data/promos.json') ? read('data/promos.json') : null;
+  const hidden = []; // produtos da promoção: ficam fora do menu, listas, busca e sitemap; só abrem pelo link direto
+  const clones = {}; // id da promoção -> id do produto normal (preço cheio)
   if (PR && Array.isArray(PR.items)) for (const it of PR.items) {
     const p = products.find(x => x.id === String(it.id)); if (!p || !(it.qty > 0) || !(it.price > 0)) continue;
+    // Versão normal (fora da promoção), no catálogo e com o preço cheio: jogo de N pneus por N x o preço cheio de 1 pneu (sem tag, sem "de/por")
+    const cid = 'J' + p.id, c = JSON.parse(JSON.stringify(p));
+    c.id = cid; c.slug = (p.slug.endsWith(p.id) ? p.slug.slice(0, -p.id.length) : p.slug + '-') + cid;
+    if (it.qty > 1) {
+      const full = Math.max(p.regular, p.price) * it.qty;
+      c.promo = { qty: it.qty, price: full, tag: '', unit: Math.round(full / it.qty) };
+      c.regular = full; c.price = full; c.pixOff = 0;
+    }
+    products.splice(products.indexOf(p), 1, c); clones[p.id] = cid;
+    p.hidden = true; hidden.push(p);
     p.promo = { qty: it.qty, price: it.price, tag: it.tag || PR.tag || '', unit: Math.round(it.price / it.qty) };
     p.regular = Math.max(p.regular, p.price) * it.qty;
     p.price = it.price;
@@ -37,6 +49,7 @@ export function loadData() {
   const categories = read('data/categories.json');
   const site = fs.existsSync('data/site.json') ? read('data/site.json') : {};
   const reviews = fs.existsSync('data/avaliacoes.json') ? read('data/avaliacoes.json') : {}; // avaliações de clientes por id do produto
+  for (const k in clones) if (reviews[k]) reviews[clones[k]] = reviews[k]; // mesmas avaliações na versão normal
   const byCat = {};
   for (const p of products) {
     let acc = '';
@@ -45,5 +58,5 @@ export function loadData() {
   }
   const brands = {};
   for (const p of products) (brands[p.bslug] = brands[p.bslug] || { slug: p.bslug, name: p.brand, products: [] }).products.push(p);
-  return { products, categories, site, reviews, byCat, brands: Object.values(brands).sort((a, b) => a.name.localeCompare(b.name)) };
+  return { products, hidden, categories, site, reviews, byCat, brands: Object.values(brands).sort((a, b) => a.name.localeCompare(b.name)) };
 }

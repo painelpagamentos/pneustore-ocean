@@ -16,6 +16,7 @@ const urls = [];
 // "/a/b" vira dist/a/b.html (servido em /a/b, sem barra no fim, igual ao site atual); "/x/" vira dist/x/index.html
 const write = (p, html, sitemap = true) => { const f = path.join(OUT, p === '/' ? 'index.html' : p.endsWith('/') ? p + 'index.html' : p.endsWith('.html') ? p : p + '.html'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); if (sitemap) urls.push(p); };
 const byId = new Map(D.products.map(p => [p.id, p]));
+const HID = D.hidden || [];
 const title = s => s.replace(/\b\w/g, c => c.toUpperCase());
 
 // Home: mesmos produtos da vitrine "Aproveite nossos descontos especiais" do site atual (quando ainda têm estoque)
@@ -33,7 +34,8 @@ for (const c of D.categories) {
 }
 write('/todos', listing(D, { title: 'Todos os produtos', path: '/todos', items: D.products, trail: [['Todas as Categorias', '/todos']], scope: {} }));
 const promo = D.products.filter(p => p.regular > p.price).sort((a, b) => ((b.promo ? 1 : 0) - (a.promo ? 1 : 0)) || (b.regular - b.price) / b.regular - (a.regular - a.price) / a.regular); // jogos da Queima de Estoque primeiro
-write('/promocoes', listing(D, { title: 'Promoções', path: '/promocoes', items: promo, trail: [['Todas as Categorias', '/todos'], ['promocoes']], scope: { promo: 1 } }));
+// /promocoes não existe mais (menu removido); os produtos da promoção só abrem pelo link direto
+
 for (const b of D.brands) write(`/marca/${b.slug}`, listing(D, { title: `Pneus ${b.name}`, path: `/marca/${b.slug}`, items: b.products, trail: [['Todas as Categorias', '/todos'], ['marca'], [b.slug]], scope: { brand: b.name } }));
 write('/busca/', listing(D, { title: 'Resultado da busca', path: '/busca/', items: [], trail: [['Todas as Categorias', '/todos'], ['busca']], scope: { search: 1 } }), false);
 
@@ -42,6 +44,11 @@ for (const p of D.products) {
   const same = D.products.filter(x => x.id !== p.id && x.width && x.width === p.width && x.profile === p.profile && x.rim === p.rim);
   const rel = (same.length >= 4 ? same : same.concat(D.products.filter(x => x.id !== p.id && x.catPath === p.catPath && !same.includes(x)))).slice(0, 8);
   write(purl(p), product(D, p, rel));
+}
+// produtos da promoção: a página existe (link direto), mas fora do sitemap, das listas e da busca (e com noindex)
+for (const p of HID) {
+  const rel = D.products.filter(x => x.catPath === p.catPath && x.width && x.width === p.width && x.profile === p.profile && x.rim === p.rim).slice(0, 8);
+  write(purl(p), product(D, p, rel), false);
 }
 
 // Páginas institucionais: texto copiado do site atual (data/pages.json, gerado por scripts/import-pages.mjs)
@@ -59,7 +66,7 @@ write('/rastreio/', simple(D, 'Meus pedidos', '/rastreio/', rt, true), false);
 // Contrato: dist/_data/variants.json { id: { id, productId, handle, productTitle, variantTitle, price(centavos), compare, image, available, sku } }
 // O servidor SEMPRE recalcula o preço por aqui. Cada pneu é um item sem variação (id = id do produto). Preço = preço no Pix do site atual.
 const variants = {};
-for (const p of D.products) variants[p.id] = { id: p.id, productId: p.id, handle: p.slug, productTitle: (p.promo && p.promo.qty > 1) ? `Jogo com ${p.promo.qty} pneus - ${p.title}` : p.title, variantTitle: (p.promo && p.promo.qty > 1) ? `${p.promo.qty} unidades` : '', price: p.price, compare: p.regular > p.price ? p.regular : 0, image: pimg(p, true), available: true, sku: p.id };
+for (const p of D.products.concat(HID)) variants[p.id] = { id: p.id, productId: p.id, handle: p.slug, productTitle: (p.promo && p.promo.qty > 1) ? `Jogo com ${p.promo.qty} pneus - ${p.title}` : p.title, variantTitle: (p.promo && p.promo.qty > 1) ? `${p.promo.qty} unidades` : '', price: p.price, compare: p.regular > p.price ? p.regular : 0, image: pimg(p, true), available: true, sku: p.id };
 fs.mkdirSync(path.join(OUT, '_data'), { recursive: true });
 fs.writeFileSync(path.join(OUT, '_data', 'variants.json'), JSON.stringify(variants));
 // o mesmo catálogo em 64 partes: o Worker lê só a parte dos produtos do carrinho (server/vbucket.js)
@@ -83,7 +90,7 @@ fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="U
 const NOBOTS = ['GPTBot', 'ChatGPT-User', 'OAI-SearchBot', 'CCBot', 'ClaudeBot', 'Claude-Web', 'anthropic-ai', 'Google-Extended', 'PerplexityBot', 'Bytespider', 'Amazonbot', 'Applebot-Extended', 'cohere-ai', 'Diffbot', 'Omgilibot', 'ImagesiftBot', 'Timpibot', 'AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'PetalBot', 'DataForSeoBot', 'BLEXBot', 'serpstatbot', 'ia_archiver', 'archive.org_bot'];
 fs.writeFileSync(path.join(OUT, 'robots.txt'), process.env.NOINDEX === '1' ? 'User-agent: *\nDisallow: /\n' : `${NOBOTS.map(b => `User-agent: ${b}\nDisallow: /\n`).join('\n')}\nUser-agent: *\nAllow: /\nDisallow: /carrinho/\nDisallow: /checkout\nDisallow: /busca/\nDisallow: /_data/\nDisallow: /products-index.json\nDisallow: ${TRAP}\nSitemap: ${SITE.url}/sitemap.xml\n`);
 const redFile = 'data/redirects.txt';
-fs.writeFileSync(path.join(OUT, '_redirects'), (fs.existsSync(redFile) ? fs.readFileSync(redFile, 'utf8').trim() + '\n' : '') + '/cart /carrinho/ 301\n/checkout/v2/* /checkout 302\n/conta/* /rastreio/ 302\n');
+fs.writeFileSync(path.join(OUT, '_redirects'), (fs.existsSync(redFile) ? fs.readFileSync(redFile, 'utf8').trim() + '\n' : '') + '/cart /carrinho/ 301\n/promocoes /todos 302\n/checkout/v2/* /checkout 302\n/conta/* /rastreio/ 302\n');
 fs.writeFileSync(path.join(OUT, '_headers'), ['/img/*', '/css/*', '/js/*'].map(r => r + '\n  Cache-Control: public, max-age=31536000, immutable').join('\n') + '\n/assets/*\n  Cache-Control: public, max-age=604800\n/_data/*\n  Cache-Control: public, max-age=300\n/products-index.json\n  Cache-Control: public, max-age=300\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Content-Security-Policy: frame-ancestors \'self\'; base-uri \'self\'; object-src \'none\'\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n');
 // Tira do dist/ as imagens de site (img/s) que nenhuma página usa: o plano grátis do Workers aceita até 20.000 arquivos
 {

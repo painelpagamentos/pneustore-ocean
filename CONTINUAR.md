@@ -144,3 +144,9 @@ Regras em `server/ship.js` (`AUTO_SHIP`), rodando no cron */10, horário de Bras
 
 ### Atualização (mesmo dia): um passo por dia
 `AUTO_SHIP` agora usa `day` (dia 1 = dia do pagamento) + `at`. Dia 1: confirmado, Em separação (+16 min), Embalado (+21 min). Dia 2 Enviado 08:52 · dia 3 Em trânsito 11:28 · dia 4 Unidade de Tratamento (loja) 16:08 · dia 5 Em trânsito (cliente) 14:17 · dia 6 Unidade de Tratamento (cliente) 17:21 · dia 7 Saiu para entrega 23:06. Pedido que entrou na etapa depois do horário previsto (antigos/rotina parada) espera 24 h para a próxima. Pedidos antigos "se atualizam" para o novo calendário a partir do dia do pagamento deles.
+
+## Promoção escondida + versão normal (2026-12-03)
+- Menu "Promoções" removido; `/promocoes` não existe mais (redireciona 302 para `/todos`).
+- Os 7 produtos de `data/promos.json` continuam abrindo pelo MESMO link de antes, com o preço promocional, mas ficam fora das listas, da busca, da home, do sitemap e das relacionadas, e as páginas têm `noindex` (`D.hidden` em `src/lib.mjs`; páginas escritas em `scripts/build.mjs` com `sitemap=false`).
+- Cada um ganhou uma versão normal no catálogo: id `J<id>` e link `...-J<id>` (ex.: `/pneu-itaro-aro-15-it203-185-65r15-88h-J16000051`), vendida como "Jogo com 4 pneus" por 4 x o preço cheio (Itaro: R$ 1.244,00), sem tag e sem preço riscado. A Michelin City Extra (qty 1) volta ao preço original dela. As avaliações são copiadas para a versão normal.
+- O carrinho aceita os dois (variants.json tem os ids da promoção e os `J...`).
