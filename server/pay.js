@@ -13,6 +13,7 @@
 import { touchLead, getLead, saveLead, addEvent, validSid, shippingFor, shippingOptions, ctxFrom, SHIPPING, resolveSid } from './leads.js';
 import { kvGet, kvPut, dbSaveReceipt, db } from './db.js';
 import { getBumpCfg } from './bump.js';
+import { couponInfo, couponPrice } from './roleta.js';
 import { sendLeadMail } from './mail.js';
 
 // e-mails (Resend) em segundo plano quando possível; nunca atrapalham o pagamento
@@ -238,6 +239,9 @@ export async function createPix(request, env, getVariants, ctx, opts = {}) {
   if (bcfg.checkout) applyBump(items, variants, items.reduce((n, i) => n + (String((variants[i.id] || {}).productId || '') === BUMP.whenProduct ? i.quantity : 0), 0));
   // 2) oferta pós-compra: quem já PAGOU o kit Sphere (bumpRef = pedido pago) volta e leva o espumante a R$ 59,90 (só vale uma vez por kit pago)
   const bumped = bumpRef && bcfg.post ? applyBump(items, variants, await bumpUnits(env, bumpRef, variants)) : 0;
+  // cupom da ROTA PREMIADA (ex.: 90%OFF): desconto no preço de cada unidade (mesmo cálculo do navegador). Pix refeito (pixSwitch) reaproveita o cupom do pedido.
+  const cp = link ? null : (opts.coupon && opts.coupon.percent ? opts.coupon : (b.coupon ? await couponInfo(env, b.coupon) : null));
+  if (cp) for (const i of items) i.price = couponPrice(i.price, cp.percent);
   const subtotal = items.reduce((s, i) => s + i.price * i.quantity, 0);
   const ship = link ? linkShip : await shippingFor(env, b.shipping);
   const amount = subtotal + ship.price; // total cobrado = produtos + frete escolhido
@@ -298,6 +302,7 @@ export async function createPix(request, env, getVariants, ctx, opts = {}) {
   const orderId = gw.prefix + tx.hash;
   tx.hash = orderId;
   const rec = { orderId, gateway: gw.key, linkId: link ? link.id : null, sid, amount, createdAt: toUtcString(''), approvedDate: null, ip, customer, items: items.map(({ image, ...i }) => i), shipping: { name: ship.name, price: ship.price }, tracking, address: { ...a, zip: digits(a.zip) }, pixCode: tx.pixCode };
+  if (cp) rec.coupon = { code: cp.code, percent: cp.percent };
   if (opts.test) rec.test = true; // pedido de teste do painel (botão "Testar" do gateway): sem e-mail e sem Utmify
   await kvPut(env, 'order:' + orderId, rec); // sem validade: é o registro da compra
   if (bumped) await kvPut(env, 'bumpused:' + bumpRef, orderId, 60 * 60 * 24 * 120); // o desconto fica ligado a este pedido; só deixa de valer se ele for pago
@@ -309,7 +314,7 @@ export async function createPix(request, env, getVariants, ctx, opts = {}) {
       customer, address: { ...a, zip: digits(a.zip), state: String(a.state).toUpperCase() }, shipping: ship,
       items: items.map(i => ({ id: i.id, name: i.name, variant: '', handle: (variants[i.id] || {}).handle || '', quantity: i.quantity, price: i.price, image: (variants[i.id] || {}).image || '' })),
       subtotal, total: amount, tracking, ...(opts.skip ? { gwSkip: opts.skip } : {})
-    }, { k: 'pix_generated', x: 'Gerou o Pix de R$ ' + (amount / 100).toFixed(2).replace('.', ',') + ' (' + gw.label + ')' + (opts.skip ? ' · trocou de gateway: copiou o código 3x sem pagar' : ''), always: true }, ctxFrom(request));
+    }, { k: 'pix_generated', x: 'Gerou o Pix de R$ ' + (amount / 100).toFixed(2).replace('.', ',') + ' (' + gw.label + ')' + (cp ? ' · cupom ' + cp.code : '') + (opts.skip ? ' · trocou de gateway: copiou o código 3x sem pagar' : ''), always: true }, ctxFrom(request));
   }
   if (!opts.test) await sendUtmify(env, rec, tx, 'waiting_payment');
   if (sid && !opts.test) await mailLater(env, sid, 'pix', ctx);
@@ -367,7 +372,7 @@ export async function pixSwitch(request, env, getVariants, ctx) {
     link: rec.linkId || undefined, items: rec.items.map(i => ({ id: i.id, quantity: i.quantity })), tracking: rec.tracking || {}
   };
   const req2 = new Request(request.url, { method: 'POST', headers: request.headers, body: JSON.stringify(body) });
-  return createPix(req2, env, getVariants, ctx, { skip });
+  return createPix(req2, env, getVariants, ctx, { skip, coupon: rec.coupon });
 }
 
 // POST /api/pixcopy { order } — o cliente tocou em "Copiar código Pix" (o /velocidade mostra se copiou ou não)

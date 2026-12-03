@@ -49,7 +49,9 @@
           '<div class="pr">' + (v.compare > v.price ? '<div class="o">' + brl(v.compare * l.q) + '</div>' : '') + '<div class="v">' + (off ? '<em>' + off + '% OFF no PIX</em>' : '') + '<b>' + brl(v.price * l.q) + '</b></div>'  + '</div></div></div>';
       }).join('');
       if (!c.length) html = '<p class="dr-empty">Seu carrinho está vazio.</p>';
-      var foot = c.length ? '<div class="tot"><span>Total</span><b>' + brl(tot) + ' <span>no PIX</span></b></div>' + '<p class="n">Pagamento à vista no Pix, com aprovação na hora</p>' + '<button type="button" class="btn o" data-close-cart>Continuar comprando</button><a class="btn f" href="' + ckHref() + '">Finalizar compra</a>'
+      var cpn = window.mdnCoupon && window.mdnCoupon.get(), disc = 0;
+      if (cpn) { c.forEach(function (l) { disc += (Vv[l.id].price - window.mdnCoupon.price(Vv[l.id].price)) * l.q; }); tot -= disc; }
+      var foot = c.length ? (cpn ? '<div class="tot" style="font-size:13px;color:#17603f"><span>Cupom ' + esc(cpn.code) + '</span><b>- ' + brl(disc) + '</b></div>' : '') + '<div class="tot"><span>Total</span><b>' + brl(tot) + ' <span>no PIX</span></b></div>' + '<p class="n">Pagamento à vista no Pix, com aprovação na hora</p>' + '<button type="button" class="btn o" data-close-cart>Continuar comprando</button><a class="btn f" href="' + ckHref() + '">Finalizar compra</a>'
         : '<button type="button" class="btn o" data-close-cart>Continuar comprando</button>';
       if (b) { b.innerHTML = html; f.innerHTML = foot; }
       if (root) root.innerHTML = '<div class="drawer on" style="position:static;transform:none;box-shadow:none;width:100%;max-width:520px">' + '<div class="dr-b">' + html + '</div><div class="dr-f">' + foot.replace('data-close-cart', 'onclick="location.href=\'/\'"') + '</div></div>';

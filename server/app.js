@@ -2,6 +2,7 @@
 // recuperação de carrinho e rastreio. O resto do site é estático (dist/).
 import { isIpBlocked } from './block.js';
 import { waPick } from './whatsapp.js';
+import { roletaState, roletaSpin, couponCheck } from './roleta.js';
 import { linkApi } from './links.js';
 import { bumpConfig, bumpInfo, createPix, pixSwitch, pixState, pixCopyBeacon, orderStatus, gatewayWebhook, uploadReceipt } from './pay.js';
 import { adminRoute, authed } from './admin.js';
@@ -66,6 +67,7 @@ export async function handle(request, env, ctx) {
       if (path === '/api/receipt') return await uploadReceipt(request, env);
       if (path === '/api/rastreio') return await rastreioLookup(request, env);
       if (path === '/api/rastreio/comprovante') return await rastreioComprovante(request, env, uploadReceipt);
+      if (path === '/api/roleta/spin') return await roletaSpin(request, env);
       if (path === '/api/lead') return await leadBeacon(request, env, ids => loadVariants(request, env, ids));
       if (path === '/api/rec') return await recIngest(request, env);
       if (path === '/api/pixcopy') return await pixCopyBeacon(request, env);
@@ -81,6 +83,8 @@ export async function handle(request, env, ctx) {
     if (path === '/api/bumpcfg') return await bumpConfig(env);
     if (path === '/api/shipping') return await shippingBeacon(env);
     if (path === '/api/wa') return await waPick(request, env);
+    if (path === '/api/roleta') return await roletaState(request, env);
+    if (path === '/api/coupon') return await couponCheck(env, new URL(request.url).searchParams.get('t'));
     { const sm = path.match(/^\/api\/pixstate\/([A-Za-z0-9_-]{4,64})$/); if (sm) return await pixState(env, sm[1]); }
     { const lm = path.match(/^\/api\/link\/([a-z0-9]{6,20})$/); if (lm) return await linkApi(env, lm[1]); }
     if (path === '/email/descadastrar') return await unsubPage(request, env);

@@ -14,6 +14,7 @@
     abandonados: '<path d="M3 4h2l2.4 11h11l2-8H6.2M9 20a1 1 0 1 0 0 .01M17 20a1 1 0 1 0 0 .01"/>',
     gravacoes: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>',
     auditoria: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    roleta: '<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4M12 12L5.6 18.4M12 12h9"/>',
     bump: '<path d="M12 3v18M7 8l5-5 5 5M5 21h14"/>',
     envios: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19a1.5 1.5 0 1 0 0-.01M17 19a1.5 1.5 0 1 0 0-.01"/>',
     rotina: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -39,6 +40,7 @@
     ['envios', 'Envios', '/velocidade#envios', 'Logística'],
     ['rotina', 'Rotina automática', '/velocidade/historico-etapas', 'Logística'],
     ['entrega', 'Formas de entrega', '/velocidade#entrega', 'Logística'],
+    ['roleta', 'Roleta (Rota Premiada)', '/velocidade/roleta', 'Marketing'],
     ['bump', 'Order bump', '/velocidade/order-bump', 'Marketing', 'bump'], // só aparece se a loja ligar o recurso (flags.bump em ADM)
     ['gravacoes', 'Ao vivo e gravações', '/velocidade/gravacoes', 'Monitoramento'],
     ['auditoria', 'Auditoria do dia', '/velocidade/auditoria', 'Monitoramento'],

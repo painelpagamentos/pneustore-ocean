@@ -27,11 +27,15 @@
     }
     return v;
   })();
+  // cupom da ROTA PREMIADA (ex.: 90%OFF): desconto no preço de cada unidade, igual ao servidor (nunca em link de pedido)
+  function couponObj() { return LINK || !window.mdnCoupon ? null : window.mdnCoupon.get(); }
+  function couponToken() { var c = couponObj(); return c ? c.token : undefined; }
+  function couponDisc() { var c = couponObj(); if (!c) return 0; return state.items.reduce(function (a, i) { return a + (i.v.price - window.mdnCoupon.price(i.v.price)) * i.q; }, 0); }
   function sendLead(stage) {
     try {
       if (!state.items.length) return;
       var c = formData($('#ck-s1')), a = formData($('#ck-s2'));
-      var body = JSON.stringify({ link: LINK || undefined, sid: sid, stage: stage, customer: c, address: a, shipping: state.ship, items: state.items.map(function (i) { return { id: i.id, quantity: i.q }; }), tracking: tracking() });
+      var body = JSON.stringify({ link: LINK || undefined, sid: sid, stage: stage, customer: c, address: a, shipping: state.ship, items: state.items.map(function (i) { return { id: i.id, quantity: i.q }; }), coupon: couponToken(), tracking: tracking() });
       if (navigator.sendBeacon) navigator.sendBeacon('/api/lead', new Blob([body], { type: 'application/json' }));
       else fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true });
     } catch (e) {}
@@ -301,8 +305,10 @@
   function renderTotals() {
     var sh = SHIPPING[state.ship] || SHIPPING[Object.keys(SHIPPING)[0]], on = zipDone();
     if (LINK) sh = { name: 'Frete Grátis - Pneu Store', price: 0 };
-    state.total = state.subtotal + (on ? sh.price : 0);
+    var cpn = couponObj(), disc = couponDisc();
+    state.total = state.subtotal - disc + (on ? sh.price : 0);
     $('#ck-sub').textContent = money(state.subtotal);
+    var cr = $('#ck-coupon-row'); if (cr) { cr.hidden = !cpn; if (cpn) { $('#ck-coupon-code').textContent = cpn.code; $('#ck-coupon-val').textContent = '- ' + money(disc); } }
     $('#ck-ship-label').textContent = on ? 'Frete · ' + sh.name.replace(/^(Frete Grátis|Transportadora) - /, '') : 'Frete';
     var v = $('#ck-ship-val');
     if (!on) { v.textContent = 'A calcular'; v.className = ''; }
@@ -512,6 +518,7 @@
         address: { zip: a.zip, street: a.street, number: a.number, complement: a.complement, neighborhood: a.neighborhood, city: a.city, state: a.state },
         items: state.items.map(function (i) { return { id: i.id, quantity: i.q }; }),
         bumpRef: store.get('mdn_bump') || undefined,
+        coupon: couponToken(),
         tracking: tracking()
       })
     }).then(function (r) { return r.json().catch(function () { return { ok: false, error: 'Não foi possível gerar o Pix agora (erro ' + r.status + '). Tente novamente.' }; }).then(function (d) { return { ok: r.ok, d: d }; }); }).then(function (res) {

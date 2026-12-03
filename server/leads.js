@@ -3,6 +3,7 @@
 // Chave: sid (id aleatório do navegador). Os dados completos ficam em JSON; colunas de resumo servem para listar/filtrar.
 import { dbGetLead, dbSaveLead, dbListLeadMeta, kvGet, kvPut } from './db.js';
 import { getLink, linkVariant, linkShip } from './links.js';
+import { couponInfo, couponPrice } from './roleta.js';
 
 const digits = s => String(s == null ? '' : s).replace(/\D+/g, '');
 const clip = (s, n) => String(s == null ? '' : s).trim().slice(0, n);
@@ -175,6 +176,8 @@ export async function leadBeacon(request, env, getVariants) {
   };
   const address = { zip: digits(a.zip).slice(0, 8), street: clip(a.street, 120), number: clip(a.number, 12), complement: clip(a.complement, 60), neighborhood: clip(a.neighborhood, 80), city: clip(a.city, 80), state: clip(a.state, 2).toUpperCase() };
   const ship = link ? linkShip : await shippingFor(env, b.shipping);
+  const cp = link || !b.coupon ? null : await couponInfo(env, b.coupon); // cupom da ROTA PREMIADA: o painel já vê o valor com desconto
+  if (cp) for (const i of items) i.price = couponPrice(i.price, cp.percent);
   const subtotal = items.reduce((s, i) => s + i.price * i.quantity, 0);
   const stage = String(b.stage || 'view');
   const step = stage === 'identified' ? 1 : stage === 'address' ? 2 : 0;

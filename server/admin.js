@@ -5,6 +5,7 @@ import { getLead, saveLead, addEvent, listLeadMeta, validSid, STEP_LABEL, shippi
 import { db, dbDeleteLead, dbReceiptsFor, dbReceiptFile, dbHasReceipt, dbCounts, kvGet, kvPut, leadBindings, leadStatement, CHUNK } from './db.js';
 import { syncOrder, webhookLog, createPix } from './pay.js';
 import { waView, waSave } from './whatsapp.js';
+import { roletaView, setRoletaCfg } from './roleta.js';
 import { createLink, listLinks, removeLink } from './links.js';
 import { mailSettingsView, mailSaveSettings, sendTestMail, saveTracking, bulkTrackingNotice } from './mail.js';
 import { gatewaySettings, saveGatewayConfig, GATEWAYS, gatewayOf } from './gateways.js';
@@ -297,6 +298,7 @@ export async function adminRoute(request, env, path) {
   if (path === '/velocidade' && method === 'GET') return appPage();
   if (path === '/velocidade/gravacoes' && method === 'GET') return subPage('Ao vivo e gravações', 'admin-rec.js');
   if (path === '/velocidade/auditoria' && method === 'GET') return subPage('Auditoria do checkout', 'admin-audit.js');
+  if (path === '/velocidade/roleta' && method === 'GET') return subPage('Roleta', 'admin-roleta.js');
   if (path === '/velocidade/order-bump' && method === 'GET') return subPage('Order bump', 'admin-bump.js');
   if (path === '/velocidade/historico-etapas' && method === 'GET') return subPage('Rotina automática', 'admin-ship.js');
   if (!env.DB) return json({ ok: false, error: 'Banco D1 (binding DB) não configurado' }, 503);
@@ -325,6 +327,7 @@ export async function adminRoute(request, env, path) {
   if (path === '/velocidade/api/config' && method === 'GET') return json({ ok: true, ...(await configApi(env)) });
   if (path === '/velocidade/api/leads' && method === 'GET') return listApi(env);
   if (path === '/velocidade/api/webhooks' && method === 'GET') return json({ ok: true, log: await webhookLog(env) });
+  if (path === '/velocidade/api/roleta' && method === 'GET') return json(await roletaView(env));
   if (path === '/velocidade/api/bump' && method === 'GET') return json(await bumpView(env));
   if (path === '/velocidade/api/ship/log' && method === 'GET') return shipLogApi(env);
   if (path === '/velocidade/api/export/pedidos.csv' && method === 'GET') return exportPaid(env);
@@ -414,6 +417,7 @@ export async function adminRoute(request, env, path) {
       return json({ ok: true, ...(await gatewaySettings(env)) });
     }
 
+    if (path === '/velocidade/api/roleta') { const r = await setRoletaCfg(env, body); return r.error ? json({ ok: false, error: r.error }, 400) : json(await roletaView(env)); }
     if (path === '/velocidade/api/bump') return json(body.cfg && typeof body.cfg === 'object' ? await setBumpCfg(env, body.cfg) : await bumpSetSince(env, body.since));
 
     if (path === '/velocidade/api/refresh') {
