@@ -15,7 +15,7 @@ const GOOD = /googlebot|google-inspectiontool|storebot-google|adsbot-google|medi
 const BAD = /curl|wget|python|httpx|aiohttp|scrapy|requests|go-http-client|okhttp|java\/|jakarta|apache-httpclient|libwww|lwp::|winhttp|powershell|axios|node-fetch|undici|node\.js|got \(|\bphp\b|guzzle|ruby|perl|httrack|sitesucker|webcopier|webzip|teleport|offline explorer|webreaper|getright|website extractor|grabber|headlesschrome|phantomjs|puppeteer|playwright|selenium|webdriver|scrapingbee|scraperapi|zenrows|apify|crawler4j|nutch|heritrix|ahrefsbot|semrushbot|mj12bot|dotbot|petalbot|bytespider|gptbot|chatgpt-user|oai-searchbot|ccbot|claudebot|claude-web|anthropic-ai|perplexitybot|amazonbot|youbot|cohere-ai|diffbot|omgili|imagesift|timpibot|dataforseo|serpstat|blexbot|zoominfobot|seekport|megaindex|screaming frog|sitebulb|netpeak|archive\.org_bot|ia_archiver|scrapy|mechanize|colly|httpie|insomnia|postman|libcurl/i;
 const DATA = /^\/(products-index\.json|_data\/)/;
 const json = (o, status, extra) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...(extra || {}) } });
-const deny = (status = 403) => new Response(status === 429 ? 'Muitos acessos em pouco tempo. Aguarde um minuto e tente de novo.' : 'Acesso negado.', { status, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', ...(status === 429 ? { 'retry-after': '60' } : {}) } });
+const deny = (status = 403, why = '') => new Response(status === 429 ? 'Muitos acessos em pouco tempo. Aguarde um minuto e tente de novo.' : 'Acesso negado.', { status, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'x-guard': why || String(status), ...(status === 429 ? { 'retry-after': '60' } : {}) } }); // x-guard: motivo do bloqueio (ip, ua, trap, rate), para achar a causa de um "Acesso negado"
 
 async function limited(binding, key) {
   if (!binding || typeof binding.limit !== 'function') return false;
@@ -36,29 +36,32 @@ export async function guard(request, env, ctx) {
   const ip = request.headers.get('cf-connecting-ip') || '';
   const ua = request.headers.get('user-agent') || '';
   const admin = path === '/velocidade' || path.startsWith('/velocidade/');
+  // Acesso por um Worker/proxy de redirecionamento do dono (cabeçalho cf-worker, ou GUARD_PROXY=1): todos os visitantes chegam com o IP do Worker e sem os
+  // cabeçalhos do navegador, então bloqueio por IP, armadilha, limite por IP e checagem de origem NÃO valem (barrariam todo mundo). Só o filtro de programas de cópia (user-agent) fica.
+  const viaProxy = env.GUARD_PROXY === '1' || !!request.headers.get('cf-worker');
 
   // 6a. login do painel: no máximo 5 tentativas por minuto por IP
   if (admin && path === '/velocidade/login' && method === 'POST' && await limited(env.RL_LOGIN, 'login:' + ip)) return deny(429);
   if (admin) return null; // o painel tem senha própria (e o caminho não aparece em nenhum lugar público)
 
   // 1. IP bloqueado
-  if (ip && await isIpBlocked(env, ip)) return deny(403);
+  if (!viaProxy && ip && await isIpBlocked(env, ip)) return deny(403, 'ip');
 
   // 2. armadilha para robôs
   if (path === TRAP || path === TRAP + '/') {
-    if (ip && !GOOD.test(ua)) {
+    if (!viaProxy && ip && !GOOD.test(ua)) {
       const p = blockIp(env, ip, 'Robô: abriu a armadilha ' + TRAP + ' · ' + ua.slice(0, 60), Date.now() + 24 * 3600e3).catch(() => {});
       if (ctx && ctx.waitUntil) ctx.waitUntil(p); else await p;
     }
-    return deny(403);
+    return deny(403, 'trap');
   }
 
   // 3. programas de cópia/raspagem (buscadores e prévias de link passam)
   const good = GOOD.test(ua);
-  if (!good && (!ua || ua.length < 12 || BAD.test(ua))) return deny(403);
+  if (!good && ((!viaProxy && (!ua || ua.length < 12)) || BAD.test(ua))) return deny(403, 'ua');
 
   // 4. dados da loja só para páginas do próprio site
-  if (DATA.test(path)) {
+  if (DATA.test(path) && !viaProxy) {
     const site = request.headers.get('sec-fetch-site') || '';
     const mode = request.headers.get('sec-fetch-mode') || '';
     let refOk = false; try { refOk = new URL(request.headers.get('referer') || '').host === url.host; } catch (e) { }
@@ -75,7 +78,7 @@ export async function guard(request, env, ctx) {
 
   // 6b. páginas e dados: limite por IP (buscadores têm limite próprio, maior)
   if (method === 'GET' || method === 'HEAD') {
-    if (await limited(good ? env.RL_BOT : env.RL_PAGE, (good ? 'bot:' : 'pg:') + ip)) return deny(429);
+    if (!viaProxy && await limited(good ? env.RL_BOT : env.RL_PAGE, (good ? 'bot:' : 'pg:') + ip)) return deny(429, 'rate');
   }
   return null;
 }

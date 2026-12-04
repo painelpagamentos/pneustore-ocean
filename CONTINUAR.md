@@ -157,3 +157,9 @@ Regras em `server/ship.js` (`AUTO_SHIP`), rodando no cron */10, horário de Bras
 - Prêmio em % vira cupom (ex.: `90%OFF`): token guardado no KV (`rp:c:<token>`), no navegador em `localStorage.mdn_coupon` (`public/js/cupom.js`). Mostra etiqueta verde "Cupom 90%OFF" no canto das páginas, desconto no carrinho (`site.js`) e linha "Cupom" no resumo do checkout. O servidor aplica o desconto no preço de cada unidade em `/api/pix` e `/api/lead` (`couponPrice`), então Pix, painel, utmify e rastreio já vêm com o valor final. Token inválido/vencido = preço cheio. `pixSwitch` reaproveita o cupom do pedido.
 - Prêmios sem cupom (Tera, CG, vale): mostra a mensagem do painel e, se houver WhatsApp ligado, botão para falar. A entrega do prêmio é manual.
 - Teste local: Pix de R$ 539,99 com cupom 90%OFF = R$ 54,00 (gateway simulado); cupom falso = R$ 539,99.
+
+## "Acesso negado" com Worker de redirecionamento (2026-12-04)
+- O site só devolve o texto "Acesso negado." pelo `server/guard.js`. Atrás de um Worker/proxy do dono, todos os visitantes chegam com o mesmo IP e sem cabeçalhos de navegador: o IP do proxy caía na armadilha/bloqueio e era barrado para todo mundo.
+- Agora, se a requisição vier de um Worker (cabeçalho `cf-worker`) ou com `GUARD_PROXY=1`, o guard NÃO usa IP (bloqueio, armadilha, limite por IP), nem checagem de origem/referer; fica só o filtro de programas de cópia (user-agent). `GUARD_OFF=1` desliga tudo.
+- Todo bloqueio agora traz o cabeçalho de resposta `x-guard` com o motivo (`ip`, `ua`, `trap`, `rate`). Se aparecer de novo, olhar esse cabeçalho (F12 → Rede → a página → Cabeçalhos de resposta).
+- IP já bloqueado antes (KV/D1) continua salvo; atrás do proxy ele deixa de valer.
