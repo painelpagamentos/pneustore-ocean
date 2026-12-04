@@ -1,0 +1,23 @@
+# Render Blueprint: no painel da Render, "New > Blueprint" e escolha este repositório.
+# O banco (SQLite) fica no disco persistente /data. Disco só existe em plano pago (starter ou acima).
+services:
+  - type: web
+    name: pneustore
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    region: ohio
+    healthCheckPath: /healthz
+    autoDeploy: true
+    disk:
+      name: pneustore-data
+      mountPath: /data
+      sizeGB: 5
+    envVars:
+      - key: DATA_DIR
+        value: /data
+      - key: PUBLIC_BASE_URL
+        sync: false          # a Render pergunta o valor no 1º deploy (ex.: https://www.seudominio.com.br)
+      - key: ADMIN_TOKEN
+        generateValue: true  # a Render cria uma senha forte; veja em Environment
+      # Cadastre no painel, em Environment (nunca no GitHub): chave do gateway, RESEND_API_KEY, UTMIFY_API_TOKEN...

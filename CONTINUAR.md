@@ -163,3 +163,8 @@ Regras em `server/ship.js` (`AUTO_SHIP`), rodando no cron */10, horário de Bras
 - Agora, se a requisição vier de um Worker (cabeçalho `cf-worker`) ou com `GUARD_PROXY=1`, o guard NÃO usa IP (bloqueio, armadilha, limite por IP), nem checagem de origem/referer; fica só o filtro de programas de cópia (user-agent). `GUARD_OFF=1` desliga tudo.
 - Todo bloqueio agora traz o cabeçalho de resposta `x-guard` com o motivo (`ip`, `ua`, `trap`, `rate`). Se aparecer de novo, olhar esse cabeçalho (F12 → Rede → a página → Cabeçalhos de resposta).
 - IP já bloqueado antes (KV/D1) continua salvo; atrás do proxy ele deixa de valer.
+
+## Versão Render / servidor Node (repositório pneustore-ocean, branch `ocean` local)
+- `ocean/server.mjs` roda o mesmo Worker num servidor Node (SQLite no lugar do D1, `dist/` no lugar do ASSETS, cron de 10 min interno). Não altera `server/`.
+- Deploy na Render: `render.yaml` (Blueprint, Docker, disco persistente `/data`, plano starter). Guia em `RENDER.md`. Também roda com `docker compose up -d --build`.
+- Testado só local (home, carrinho, checkout, painel, roleta, banco). Não testado: `docker build`, deploy na Render, Pix com gateway real.
