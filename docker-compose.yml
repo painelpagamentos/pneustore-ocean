@@ -1,10 +1,24 @@
-# Droplet: docker compose up -d --build   (o banco fica no volume "pneustore-data")
+# VPS (StayCloud ou qualquer outra): docker compose up -d --build
+# O banco fica no volume "pneustore-data". O Caddy cuida do HTTPS sozinho quando DOMAIN estiver no .env.
 services:
   pneustore:
     build: .
     restart: always
-    ports: ["80:8080"]
+    expose: ["8080"]
     env_file: .env
+    environment: { PORT: "8080", DATA_DIR: /data }
     volumes: ["pneustore-data:/data"]
+  caddy:
+    image: caddy:2
+    restart: always
+    depends_on: [pneustore]
+    ports: ["80:80", "443:443"]
+    environment: { DOMAIN: "${DOMAIN:-:80}" }
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
 volumes:
   pneustore-data:
+  caddy-data:
+  caddy-config:
