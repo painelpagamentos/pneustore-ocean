@@ -1,0 +1,10 @@
+# Droplet: docker compose up -d --build   (o banco fica no volume "pneustore-data")
+services:
+  pneustore:
+    build: .
+    restart: always
+    ports: ["80:8080"]
+    env_file: .env
+    volumes: ["pneustore-data:/data"]
+volumes:
+  pneustore-data:

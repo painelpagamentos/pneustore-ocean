@@ -8,3 +8,5 @@ pneustore-ref/cdn/
 pneustore-ref/catalog/
 pneustore-ref/cdn-fail-*.json
 pneustore-ref/assets-prod.json
+.env
+storage/

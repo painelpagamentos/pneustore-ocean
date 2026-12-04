@@ -7,7 +7,8 @@
     "assets": "node scripts/brand-assets.mjs",
     "build": "node scripts/build.mjs",
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "ocean": "node --no-warnings ocean/server.mjs"
   },
   "devDependencies": {
     "sharp": "^0.33.5",
